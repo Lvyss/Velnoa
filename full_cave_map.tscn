@@ -1,0 +1,785 @@
+[gd_scene format=3 uid="uid://c8m2qax4k7r1v"]
+
+[ext_resource type="PackedScene" uid="uid://dlo6fmwe1ls78" path="res://player.tscn" id="1_jmntb"]
+
+[sub_resource type="Environment" id="Environment_dark_cave"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.07, 0.08, 0.11, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 1.3
+glow_bloom = 0.35
+fog_enabled = true
+fog_light_color = Color(0.05, 0.045, 0.055, 1)
+fog_density = 0.025
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.03
+volumetric_fog_albedo = Color(0.22, 0.19, 0.18, 1)
+
+[sub_resource type="Curve3D" id="Curve_Entrance"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -4, -6, 0, 108, 0, 0, 4, 0, 0, -4, -4, 0.1, 88, 0, 0, -4, 0, 0, 4, 10, 0.3, 76, 0, 0, -4, 0, 0, 0, 32, 0.5, 72),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve_SE_Pockets"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2, 0, 2, 32, 0.5, 72, -3, 0, -2, 3, 0, 2, 48, 0.5, 76, -2, 0, -2, 0, 0, 0, 62, 0.5, 86),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve_South_Traverse"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -4, 32, 0.5, 72, 2, 0, 4, -4, 0, -2, 28, 0.6, 54, 5, 0, -1, -5, 0, 1, 8, 0.6, 58, 5, 0, 1, -5, 0, -1, -16, 0.4, 62, 5, 0, 0, 0, 0, 0, -48, 0.2, 60),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve_South_InnerLoop"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -2, 0, 3, -16, 0.4, 62, 3, 0, 0, -3, 0, 0, -28, 0.3, 76, 3, 0, 3, 0, 0, 0, -48, 0.2, 60),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve_SW_Corner"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -2, 0, 4, -48, 0.2, 60, 2, 0, -4, -1, 0, 4, -58, 0.1, 76, 1, 0, -3, 0, 0, 0, -62, 0, 92),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve_West_Outer"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -2, 0, -5, -48, 0.2, 60, 1, 0, 6, -1, 0, -6, -60, 0.3, 34, 1, 0, 6, -1, 0, -6, -62, 0.5, 6, -1, 0, 6, 1, 0, -6, -58, 0.7, -22, 1, 0, 5, -1, 0, -5, -56, 0.9, -46, 1, 0, 5, -1, 0, -5, -62, 0.8, -70, 0, 0, 4, 0, 0, 0, -62, 0.6, -92),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve_West_Pocket"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -3, 0, -1, -60, 0.6, -12, 2, 0, 1, 0, 0, 0, -70, 0.7, -18),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve_North_Outer"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3, 0, -4, -56, 0.9, -46, -4, 0, 4, 4, 0, -4, -44, 1, -64, -5, 0, 3, 5, 0, -3, -24, 1.1, -82, -6, 0, 0, 6, 0, 0, 6, 1.2, -90, -5, 0, -2, 5, 0, 2, 32, 1.1, -76, -4, 0, 2, 4, 0, -2, 50, 1, -86, -3, 0, 2, 0, 0, 0, 66, 0.8, -94),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve_NW_InnerLoop"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3, 0, 0, -56, 0.9, -46, -2, 0, 3, 2, 0, -3, -40, 1.1, -46, 1, 0, 3, -1, 0, -3, -36, 1.2, -58, 2, 0, 1, 0, 0, 0, -44, 1, -64),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve_East_Outer"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 4, 0, 3, 24, 1.1, -82, -4, 0, -4, 4, 0, 4, 44, 1, -62, -3, 0, -5, 3, 0, 5, 62, 0.8, -42, 0, 0, -6, 0, 0, 6, 66, 0.7, -16, 1, 0, -6, -1, 0, 6, 62, 0.6, 14, 2, 0, -6, -2, 0, 6, 56, 0.6, 42, 3, 0, -4, -3, 0, 4, 44, 0.5, 60, 3, 0, -2, 0, 0, 0, 32, 0.5, 72),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="Curve_East_Alcove"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3, 0, 0, 64, 0.7, -32, -2, 0, 0, 0, 0, 0, 74, 0.6, -32),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve_Spoke_N"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 1, 0, -5, 0, 1, 0, -1, 0, 5, 1, 0, -5, 4, 1.3, -24, 0, 0, 4, 0, 0, -4, 8, 1.5, -46, 2, 0, 4, -2, 0, -4, -2, 1.4, -64, 2, 0, 3, 0, 0, 0, -14, 1.2, -84),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve_Spoke_NW"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -4, 0, -4, 0, 1, 0, 4, 0, 4, -4, 0, -4, -18, 1.4, -18, 3, 0, 3, -3, 0, -3, -32, 1.7, -34, 3, 0, 2, 0, 0, 0, -56, 0.9, -46),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve_Spoke_W"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -5, 0, 0, 0, 1, 0, 5, 0, 0, -5, 0, 0, -24, 0.8, 2, 4, 0, 0, 0, 0, 0, -45, 0.6, 2),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve_Spoke_SW"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -2, 0, 4, 0, 1, 0, 2, 0, -4, -2, 0, 4, -10, 0.8, 18, 2, 0, -4, -3, 0, 3, -18, 0.6, 36, 4, 0, -2, -4, 0, 2, -34, 0.4, 52, 3, 0, -2, 0, 0, 0, -48, 0.2, 60),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve_Spoke_SE"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 4, 0, 3, 0, 1, 0, -4, 0, -3, 4, 0, 3, 16, 1.4, 14, -2, 0, -3, 0, 0, 4, 32, 1.8, 26, 1, 0, -4, 0, 0, 4, 28, 1, 42, 0, 0, -3, 0, 0, 0, 28, 0.6, 54),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve_Spoke_E"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 5, 0, -1, 0, 1, 0, -5, 0, 1, 5, 0, -1, 24, 1.1, -6, -4, 0, 1, 4, 0, 0, 44, 1.2, -14, -4, 0, 0, 0, 0, 0, 66, 0.7, -16),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_rock"]
+noise_type = 3
+frequency = 0.045
+fractal_type = 2
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_normal"]
+noise = SubResource("FastNoiseLite_rock")
+as_normal_map = true
+bump_strength = 14.0
+
+[sub_resource type="StandardMaterial3D" id="Material_dark_rock"]
+albedo_color = Color(0.08, 0.085, 0.1, 1)
+metallic = 0.06
+roughness = 0.45
+normal_enabled = true
+normal_scale = 2.2
+normal_texture = SubResource("NoiseTexture2D_normal")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_SafetyFloor"]
+size = Vector3(180, 2, 225)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallNS"]
+size = Vector3(180, 24, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallEW"]
+size = Vector3(4, 24, 225)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_Entrance"]
+height = 6.0
+radius = 8.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_Hub"]
+height = 6.0
+radius = 11.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_Chamber"]
+height = 6.0
+radius = 10.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_torch"]
+radius = 0.3
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Material_torch"]
+shading_mode = 0
+albedo_color = Color(2.6, 1.1, 0.3, 1)
+
+[node name="FullCaveDungeon" type="Node3D" unique_id=1900616493]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=722544288]
+environment = SubResource("Environment_dark_cave")
+
+[node name="Paths" type="Node3D" parent="." unique_id=951381089]
+
+[node name="Path_Entrance" type="Path3D" parent="Paths" unique_id=1842093715]
+curve = SubResource("Curve_Entrance")
+
+[node name="Path_SE_Pockets" type="Path3D" parent="Paths" unique_id=1898108661]
+curve = SubResource("Curve_SE_Pockets")
+
+[node name="Path_South_Traverse" type="Path3D" parent="Paths" unique_id=1140239146]
+curve = SubResource("Curve_South_Traverse")
+
+[node name="Path_South_InnerLoop" type="Path3D" parent="Paths" unique_id=255040128]
+curve = SubResource("Curve_South_InnerLoop")
+
+[node name="Path_SW_Corner" type="Path3D" parent="Paths" unique_id=1959460084]
+curve = SubResource("Curve_SW_Corner")
+
+[node name="Path_West_Outer" type="Path3D" parent="Paths" unique_id=25568830]
+curve = SubResource("Curve_West_Outer")
+
+[node name="Path_West_Pocket" type="Path3D" parent="Paths" unique_id=2129701696]
+curve = SubResource("Curve_West_Pocket")
+
+[node name="Path_North_Outer" type="Path3D" parent="Paths" unique_id=132110181]
+curve = SubResource("Curve_North_Outer")
+
+[node name="Path_NW_InnerLoop" type="Path3D" parent="Paths" unique_id=132229017]
+curve = SubResource("Curve_NW_InnerLoop")
+
+[node name="Path_East_Outer" type="Path3D" parent="Paths" unique_id=1391789012]
+curve = SubResource("Curve_East_Outer")
+
+[node name="Path_East_Alcove" type="Path3D" parent="Paths" unique_id=914208746]
+curve = SubResource("Curve_East_Alcove")
+
+[node name="Path_Spoke_N" type="Path3D" parent="Paths" unique_id=1591360583]
+curve = SubResource("Curve_Spoke_N")
+
+[node name="Path_Spoke_NW" type="Path3D" parent="Paths" unique_id=194780313]
+curve = SubResource("Curve_Spoke_NW")
+
+[node name="Path_Spoke_W" type="Path3D" parent="Paths" unique_id=1201066484]
+curve = SubResource("Curve_Spoke_W")
+
+[node name="Path_Spoke_SW" type="Path3D" parent="Paths" unique_id=420400852]
+curve = SubResource("Curve_Spoke_SW")
+
+[node name="Path_Spoke_SE" type="Path3D" parent="Paths" unique_id=366641634]
+curve = SubResource("Curve_Spoke_SE")
+
+[node name="Path_Spoke_E" type="Path3D" parent="Paths" unique_id=1876951574]
+curve = SubResource("Curve_Spoke_E")
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=1536129970]
+use_collision = true
+
+[node name="RockMass" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1886336179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -2)
+size = Vector3(175, 22, 220)
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Entrance" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=100972755]
+operation = 2
+polygon = PackedVector2Array(3.4, -1.6, 3.6, 0.8, 2.3, 2.6, 0, 3.3, -2.3, 2.6, -3.6, 0.8, -3.4, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Entrance")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_SE_Pockets" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1363958938]
+operation = 2
+polygon = PackedVector2Array(3, -1.6, 3.2, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.2, 0.8, -3, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_SE_Pockets")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_South_Traverse" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=780975275]
+operation = 2
+polygon = PackedVector2Array(3.2, -1.6, 3.4, 0.8, 2.2, 2.5, 0, 3.1, -2.2, 2.5, -3.4, 0.8, -3.2, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_South_Traverse")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_South_InnerLoop" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1106980058]
+operation = 2
+polygon = PackedVector2Array(2.8, -1.6, 3, 0.7, 1.9, 2.3, 0, 2.9, -1.9, 2.3, -3, 0.7, -2.8, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_South_InnerLoop")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_SW_Corner" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1000372741]
+operation = 2
+polygon = PackedVector2Array(3, -1.6, 3.2, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.2, 0.8, -3, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_SW_Corner")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_West_Outer" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=705726889]
+operation = 2
+polygon = PackedVector2Array(3.2, -1.6, 3.4, 0.8, 2.2, 2.5, 0, 3.1, -2.2, 2.5, -3.4, 0.8, -3.2, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_West_Outer")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_West_Pocket" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1797954648]
+operation = 2
+polygon = PackedVector2Array(2.6, -1.6, 2.8, 0.7, 1.8, 2.2, 0, 2.8, -1.8, 2.2, -2.8, 0.7, -2.6, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_West_Pocket")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_North_Outer" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=364194563]
+operation = 2
+polygon = PackedVector2Array(3.2, -1.6, 3.4, 0.8, 2.2, 2.5, 0, 3.1, -2.2, 2.5, -3.4, 0.8, -3.2, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_North_Outer")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_NW_InnerLoop" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1982757185]
+operation = 2
+polygon = PackedVector2Array(2.6, -1.6, 2.8, 0.7, 1.8, 2.2, 0, 2.8, -1.8, 2.2, -2.8, 0.7, -2.6, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_NW_InnerLoop")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_East_Outer" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1093662607]
+operation = 2
+polygon = PackedVector2Array(3.2, -1.6, 3.4, 0.8, 2.2, 2.5, 0, 3.1, -2.2, 2.5, -3.4, 0.8, -3.2, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_East_Outer")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_East_Alcove" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1024881431]
+operation = 2
+polygon = PackedVector2Array(2.6, -1.6, 2.8, 0.7, 1.8, 2.2, 0, 2.8, -1.8, 2.2, -2.8, 0.7, -2.6, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_East_Alcove")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Spoke_N" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1241536499]
+operation = 2
+polygon = PackedVector2Array(2.8, -1.6, 3, 0.8, 1.9, 2.4, 0, 3, -1.9, 2.4, -3, 0.8, -2.8, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Spoke_N")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Spoke_NW" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1615846756]
+operation = 2
+polygon = PackedVector2Array(2.9, -1.6, 3.1, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.1, 0.8, -2.9, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Spoke_NW")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Spoke_W" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=2015550072]
+operation = 2
+polygon = PackedVector2Array(2.9, -1.6, 3.1, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.1, 0.8, -2.9, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Spoke_W")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Spoke_SW" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1563656049]
+operation = 2
+polygon = PackedVector2Array(2.9, -1.6, 3.1, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.1, 0.8, -2.9, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Spoke_SW")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Spoke_SE" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=2078941933]
+operation = 2
+polygon = PackedVector2Array(2.9, -1.6, 3.1, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.1, 0.8, -2.9, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Spoke_SE")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Carve_Spoke_E" type="CSGPolygon3D" parent="CSGCombiner3D" unique_id=1161849207]
+operation = 2
+polygon = PackedVector2Array(2.9, -1.6, 3.1, 0.8, 2, 2.4, 0, 3, -2, 2.4, -3.1, 0.8, -2.9, -1.6)
+mode = 2
+path_node = NodePath("../../Paths/Path_Spoke_E")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = false
+path_continuous_u = true
+path_u_distance = 3.0
+path_joined = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_CentralHub_4" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=938179886]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 1.05, 0, 2.2, 0)
+operation = 2
+radius = 11.5
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_North_6" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1998141940]
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.7, -46)
+operation = 2
+radius = 11.0
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_NW_7" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=783132273]
+transform = Transform3D(1.05, 0, -0.25, 0, 1, 0, 0.25, 0, 1.15, -32, 2.9, -34)
+operation = 2
+radius = 10.5
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_West_3" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1414867485]
+transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1.3, -45, 1.8, 2)
+operation = 2
+radius = 10.0
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_SW_3" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1043546955]
+transform = Transform3D(1.2, 0, 0.2, 0, 1, 0, -0.2, 0, 1.05, -18, 1.8, 36)
+operation = 2
+radius = 11.0
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_SE_8" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=201291621]
+transform = Transform3D(1.05, 0, 0.3, 0, 1, 0, -0.3, 0, 1.2, 32, 3, 26)
+operation = 2
+radius = 10.5
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Chamber_East_5" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=151571963]
+transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1.3, 44, 2.4, -14)
+operation = 2
+radius = 10.5
+height = 5.6
+sides = 14
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Corner_SW_3" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=209585138]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -62, 1.2, 92)
+operation = 2
+radius = 7.5
+height = 5.6
+sides = 12
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Pocket_West_5" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=652932648]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1.2, -70, 1.9, -18)
+operation = 2
+radius = 5.5
+height = 5.6
+sides = 10
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Corner_NW_4" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=95631199]
+transform = Transform3D(1.1, 0, 0.2, 0, 1, 0, -0.2, 0, 1.1, -62, 1.8, -92)
+operation = 2
+radius = 7.5
+height = 5.6
+sides = 12
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Corner_NE_4" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=697159561]
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2, -94)
+operation = 2
+radius = 7.5
+height = 5.6
+sides = 12
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Alcove_East_4" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1975669392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.25, 74, 1.8, -32)
+operation = 2
+radius = 6.0
+height = 5.6
+sides = 10
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Corner_SE_4" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1480832969]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 1.05, 62, 1.7, 86)
+operation = 2
+radius = 7.0
+height = 5.6
+sides = 12
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="Pocket_SE_5" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1809367900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.15, 54, 1.9, 63)
+operation = 2
+radius = 5.0
+height = 5.6
+sides = 10
+smooth_faces = false
+material = SubResource("Material_dark_rock")
+
+[node name="MapBoundaries" type="StaticBody3D" parent="." unique_id=1333873872]
+
+[node name="FloorSafetyShape" type="CollisionShape3D" parent="MapBoundaries" unique_id=1783955059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.65, -2)
+shape = SubResource("BoxShape3D_SafetyFloor")
+
+[node name="NorthBoundaryShape" type="CollisionShape3D" parent="MapBoundaries" unique_id=1989938134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -112)
+shape = SubResource("BoxShape3D_WallNS")
+
+[node name="SouthBoundaryShape" type="CollisionShape3D" parent="MapBoundaries" unique_id=1984902746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 110)
+shape = SubResource("BoxShape3D_WallNS")
+
+[node name="WestBoundaryShape" type="CollisionShape3D" parent="MapBoundaries" unique_id=2131930405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88, 2, -2)
+shape = SubResource("BoxShape3D_WallEW")
+
+[node name="EastBoundaryShape" type="CollisionShape3D" parent="MapBoundaries" unique_id=23708633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 2, -2)
+shape = SubResource("BoxShape3D_WallEW")
+
+[node name="RoomAreas" type="Node3D" parent="." unique_id=961885583]
+
+[node name="Area_Entrance" type="Area3D" parent="RoomAreas" unique_id=1559945994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 98)
+
+[node name="Shape_Entrance" type="CollisionShape3D" parent="RoomAreas/Area_Entrance" unique_id=1538778639]
+shape = SubResource("CylinderShape3D_Entrance")
+
+[node name="Area_CentralHub_4" type="Area3D" parent="RoomAreas" unique_id=1368412598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+
+[node name="Shape_CentralHub" type="CollisionShape3D" parent="RoomAreas/Area_CentralHub_4" unique_id=1877358309]
+shape = SubResource("CylinderShape3D_Hub")
+
+[node name="Area_North_6" type="Area3D" parent="RoomAreas" unique_id=1033236194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.7, -46)
+
+[node name="Shape_North6" type="CollisionShape3D" parent="RoomAreas/Area_North_6" unique_id=1302909863]
+shape = SubResource("CylinderShape3D_Chamber")
+
+[node name="Area_NW_7" type="Area3D" parent="RoomAreas" unique_id=2020303299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 2.9, -34)
+
+[node name="Shape_NW7" type="CollisionShape3D" parent="RoomAreas/Area_NW_7" unique_id=1149269620]
+shape = SubResource("CylinderShape3D_Chamber")
+
+[node name="Area_West_3" type="Area3D" parent="RoomAreas" unique_id=548739802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 1.8, 2)
+
+[node name="Shape_West3" type="CollisionShape3D" parent="RoomAreas/Area_West_3" unique_id=1283925089]
+shape = SubResource("CylinderShape3D_Chamber")
+
+[node name="Area_SW_3" type="Area3D" parent="RoomAreas" unique_id=1780560538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.8, 36)
+
+[node name="Shape_SW3" type="CollisionShape3D" parent="RoomAreas/Area_SW_3" unique_id=172523730]
+shape = SubResource("CylinderShape3D_Chamber")
+
+[node name="Area_SE_8" type="Area3D" parent="RoomAreas" unique_id=1919809648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 3, 26)
+
+[node name="Shape_SE8" type="CollisionShape3D" parent="RoomAreas/Area_SE_8" unique_id=840904772]
+shape = SubResource("CylinderShape3D_Chamber")
+
+[node name="Area_East_5" type="Area3D" parent="RoomAreas" unique_id=1547629951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 2.4, -14)
+
+[node name="Shape_East5" type="CollisionShape3D" parent="RoomAreas/Area_East_5" unique_id=2005318688]
+shape = SubResource("CylinderShape3D_Chamber")
+
+[node name="Lights" type="Node3D" parent="." unique_id=513443792]
+
+[node name="Light_Entrance" type="OmniLight3D" parent="Lights" unique_id=1048008902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 95)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 10.0
+omni_range = 24.0
+
+[node name="Light_CentralHub" type="OmniLight3D" parent="Lights" unique_id=641070736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(1, 0.45, 0.15, 1)
+light_energy = 18.0
+shadow_enabled = true
+omni_range = 34.0
+
+[node name="Light_North6" type="OmniLight3D" parent="Lights" unique_id=1491822233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.2, -46)
+light_color = Color(0.95, 0.4, 0.15, 1)
+light_energy = 12.0
+omni_range = 26.0
+
+[node name="Light_NW7" type="OmniLight3D" parent="Lights" unique_id=327634631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 3.4, -34)
+light_color = Color(0.95, 0.42, 0.18, 1)
+light_energy = 12.0
+omni_range = 26.0
+
+[node name="Light_SE8" type="OmniLight3D" parent="Lights" unique_id=611059117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 3.5, 26)
+light_color = Color(1, 0.42, 0.14, 1)
+light_energy = 14.0
+omni_range = 28.0
+
+[node name="Light_SW3" type="OmniLight3D" parent="Lights" unique_id=1802171501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.5, 36)
+light_color = Color(0.9, 0.4, 0.16, 1)
+light_energy = 10.0
+omni_range = 24.0
+
+[node name="Light_East5" type="OmniLight3D" parent="Lights" unique_id=2097483039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 3, -14)
+light_color = Color(0.95, 0.45, 0.18, 1)
+light_energy = 10.0
+omni_range = 24.0
+
+[node name="Light_NorthLoop" type="OmniLight3D" parent="Lights" unique_id=192517072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5, -90)
+light_color = Color(0.85, 0.38, 0.15, 1)
+light_energy = 9.0
+omni_range = 26.0
+
+[node name="HubEmberCore" type="MeshInstance3D" parent="Lights" unique_id=2023851169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("SphereMesh_torch")
+surface_material_override/0 = SubResource("Material_torch")
+
+[node name="EntranceCamera" type="Camera3D" parent="." unique_id=684049276]
+transform = Transform3D(0.9983917, -0.0037078785, 0.056571305, 0, 0.99785894, 0.06540312, -0.056692686, -0.06529793, 0.9962541, 1.3284931, 8.96344, 75.16412)
+
+[node name="Player" parent="." unique_id=285961488 instance=ExtResource("1_jmntb")]
+transform = Transform3D(0.9983917, -0.0037078785, 0.0565713, 0, 0.99785894, 0.06540312, -0.056692686, -0.06529793, 0.9962541, -3.9802923, -1.243773, 95.181816)

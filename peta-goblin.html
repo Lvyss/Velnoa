@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peta Gua Sarang Goblin</title>
+<style>
+:root{--ink:#2f2015;--paper:#ead9ae;--paper2:#dcc791;--accent:#a3361f}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:radial-gradient(circle at 50% 0,#33220f,#150d06 70%);color:var(--ink);
+  font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;line-height:1.45}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:.03em}
+header{max-width:1200px;margin:0 auto 14px;color:#ecd9a8;text-align:center}
+header h1{font-size:clamp(22px,4vw,34px);text-shadow:0 2px 0 #000}
+header p{margin:4px 0 0;color:#c9b283;font-size:14px}
+.layout{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card,.mapcard,.panel{background:linear-gradient(160deg,#efdfb5,#dfca94);border:1px solid #6b4a24;border-radius:6px;
+  box-shadow:0 6px 22px rgba(0,0,0,.55),inset 0 0 40px rgba(110,70,20,.25);padding:14px}
+.card{max-width:1200px;margin:16px auto 0}
+.mapcard{padding:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:6px}
+.toolbar label{cursor:pointer;user-select:none}
+svg#map{width:100%;height:auto;display:block;border-radius:4px}
+.hit{cursor:pointer}
+.hit.t{fill:none;stroke:rgba(0,0,0,0);pointer-events:stroke}
+.hit.t:hover{stroke:rgba(163,54,31,.28)}
+.hit.r{fill:rgba(0,0,0,0);pointer-events:fill}
+.hit.r:hover{fill:rgba(163,54,31,.18)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;margin-top:8px;align-items:center}
+.legend i{display:inline-block;background:#3a2a1a;border-radius:3px;vertical-align:middle;margin-right:5px}
+.panel{position:sticky;top:12px}
+.panel h3{font-size:20px;border-bottom:2px solid #6b4a24;padding-bottom:6px;margin-bottom:8px}
+.panel .sub{margin:0 0 8px;font-style:italic}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14.5px}
+dt{font-weight:700}dd{margin:0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#5b3d1c;color:#f3e3b8;font-size:12px;margin:2px 3px 2px 0}
+.warn{color:var(--accent);font-weight:700}
+button,select{font:inherit;font-size:14px;padding:5px 9px;border:1px solid #6b4a24;background:#f3e6c0;border-radius:4px;color:var(--ink);cursor:pointer}
+button.link{padding:1px 6px;font-size:13px;margin:1px 2px}
+button:hover{background:#fff3cc}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid #9a7a46;padding:4px 7px;text-align:left;vertical-align:top}
+th{background:#c8ad72;position:sticky;top:0}
+tbody tr:nth-child(even){background:rgba(120,80,30,.08)}
+tr[data-t],tr[data-r]{cursor:pointer}
+tr[data-t]:hover,tr[data-r]:hover{background:rgba(163,54,31,.15)}
+.scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid #9a7a46;border-radius:5px;padding:8px 10px;background:rgba(255,255,255,.25)}
+.stat b{display:block;font-size:22px}
+ul.notes{margin:6px 0 0;padding-left:20px;font-size:14px}
+.route-out{margin-top:10px;font-size:14.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔ Peta Gua Sarang Goblin</h1>
+  <p>Klik lorong atau ruang di peta untuk lihat detailnya · atas = utara · skala 1 unit gambar = 0,5 m</p>
+</header>
+
+<div class="layout">
+  <section class="mapcard">
+    <div class="toolbar">
+      <label><input type="checkbox" id="chkId" checked> ID lorong</label>
+      <label><input type="checkbox" id="chkW" checked> Lebar (m)</label>
+      <label><input type="checkbox" id="chkTorch" checked> Obor</label>
+    </div>
+    <svg id="map" viewBox="-8 -8 360 508" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend" id="legend"></div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<section class="card"><h2>Ringkasan Gua</h2><div class="stats" id="stats" style="margin-top:10px"></div></section>
+
+<section class="card">
+  <h2>Perencana Rute dari Pintu Masuk</h2>
+  <p style="margin:6px 0 8px;font-size:14px">Pilih tujuan, rute terpendek dihitung dan digambar di peta.</p>
+  <select id="dest"></select> <button id="clearRoute">Hapus rute</button>
+  <div class="route-out" id="routeOut"></div>
+</section>
+
+<section class="card"><h2>Tabel Ruang</h2><div class="scroll" style="margin-top:10px"><table id="tblRooms"></table></div></section>
+<section class="card"><h2>Tabel Lorong</h2><div class="scroll" style="margin-top:10px"><table id="tblTun"></table></div></section>
+
+<section class="card">
+  <h2>Catatan Pemetaan</h2>
+  <ul class="notes">
+    <li><b>Panjang total</b> diukur dari titik tengah ke titik tengah (ruang dihitung dari pusatnya). <b>Panjang bersih</b> sudah dikurangi jari-jari ruang di ujung lorong, jadi itu panjang lorong murni.</li>
+    <li><b>Lebar</b> adalah lebar nominal. Di beberapa titik lorong melebar sekitar 30%, tapi tidak pernah lebih sempit dari angkanya.</li>
+    <li><b>Tinggi langit-langit</b>: 2–3 m di lorong, 2,5–3,5 m di ruang besar. Rendah, jadi senjata panjang atau tombak sulit dipakai di lorong sempit.</li>
+    <li><b>Chokepoint</b> adalah lorong yang kalau diblok memutus sebagian gua dari pintu masuk. Cek di panel lorong.</li>
+    <li>Nama dan peran ruang hanya saran, bebas kamu ubah di bagian data <code>roomDefs</code> di script.</li>
+  </ul>
+</section>
+
+<script>
+(()=>{
+/* ================= KONFIGURASI ================= */
+const M=0.5;                 // meter per unit gambar (30 m = 60 unit pada scale bar)
+const SPEED=1.0;             // m/detik, jalan hati-hati di gua gelap
+const INK='#2f2015', FLOOR='#ecdcae', ROCK='#8d7347';
+
+/* ================= UTIL ================= */
+const $=id=>document.getElementById(id);
+const svg=$('map');
+const NS='http://www.w3.org/2000/svg';
+const f=(n,d=1)=>n.toFixed(d).replace('.',',');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in (a||{}))e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function rng(s){return ()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function smooth(pts,closed){
+  const n=pts.length,g=i=>closed?pts[((i%n)+n)%n]:pts[Math.max(0,Math.min(n-1,i))];
+  let d='M'+pts[0][0].toFixed(2)+','+pts[0][1].toFixed(2);
+  const s=closed?n:n-1;
+  for(let i=0;i<s;i++){
+    const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);
+    d+='C'+(b[0]+(c[0]-a[0])/6).toFixed(2)+','+(b[1]+(c[1]-a[1])/6).toFixed(2)+' '+
+        (c[0]-(e[0]-b[0])/6).toFixed(2)+','+(c[1]-(e[1]-b[1])/6).toFixed(2)+' '+c[0].toFixed(2)+','+c[1].toFixed(2);
+  }
+  return closed?d+'Z':d;
+}
+function wobble(pts,r){
+  const out=[pts[0]];
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+    if(L>16){const o=(r()-.5)*Math.min(7,L*.18);out.push([(a[0]+b[0])/2-dy/L*o,(a[1]+b[1])/2+dx/L*o])}
+    out.push(b);
+  }
+  return out;
+}
+
+/* ================= DATA ================= */
+const nodes={};
+function addJ(id,name,x,y){nodes[id]={id,name,kind:'j',x,y}}
+addJ('IN','Pintu Masuk',165,462);
+addJ('JA','Simpang A (depan hub)',170,400);
+addJ('JB','Simpang B',62,365);
+addJ('JC','Simpang C',30,255);
+addJ('JD','Simpang D',48,100);
+addJ('JE','Simpang E',316,148);
+addJ('JF','Simpang F',293,290);
+
+const roomDefs=[
+ {id:'H', lab:'H',kind:'c',name:'Hub · Aula Persimpangan',x:172,y:228,rx:32,ry:28,seed:11,
+  role:'Persimpangan utama, 7 lorong bertemu di sini. 4 pilar batu untuk berlindung.',
+  pillars:[[-13,-7,3.4],[11,-10,2.8],[-3,11,3.2],[15,7,2.5]]},
+ {id:'R1',lab:'1',kind:'c',name:'Ruang 1 · Atas',x:190,y:125,rx:28,ry:25,seed:12,role:'Hanya tersambung ke hub. Cocok untuk ruang bos atau tempat sunyi.'},
+ {id:'R2',lab:'2',kind:'c',name:'Ruang 2 · Barat Laut',x:118,y:158,rx:24,ry:21,seed:13,role:'Terhubung ke hub dan ke lorong luar. Cocok untuk barak jaga.'},
+ {id:'R3',lab:'3',kind:'c',name:'Ruang 3 · Barat',x:85,y:238,rx:24,ry:23,seed:14,role:'Terhubung ke hub dan celah sempit ke lorong luar. Cocok untuk gudang.'},
+ {id:'R4',lab:'4',kind:'c',name:'Ruang 4 · Timur',x:255,y:190,rx:27,ry:24,seed:15,role:'Terhubung ke hub dan ke lorong luar. Cocok untuk sarang utama.'},
+ {id:'R5',lab:'5',kind:'c',name:'Ruang 5 · Barat Daya',x:135,y:305,rx:24,ry:22,seed:16,role:'Hanya tersambung ke hub, buntu. Cocok untuk jebakan atau harta.'},
+ {id:'R6',lab:'6',kind:'c',name:'Ruang 6 · Tenggara',x:240,y:290,rx:23,ry:21,seed:17,role:'Terhubung ke hub dan ke lorong luar. Cocok untuk gua aliran air.'},
+ {id:'P1',lab:'p1',kind:'p',name:'Kantong 1 · Barat Laut',x:40,y:45,rx:9,ry:8,seed:21,role:'Kantong kecil di ujung lorong luar.'},
+ {id:'P2',lab:'p2',kind:'p',name:'Kantong 2 · Timur Laut',x:300,y:40,rx:9,ry:9,seed:22,role:'Kantong kecil di ujung lorong luar.'},
+ {id:'P3',lab:'p3',kind:'p',name:'Kantong 3 · Barat',x:25,y:185,rx:7,ry:8,seed:23,role:'Kantong sempit di sisi barat.'},
+ {id:'P4',lab:'p4',kind:'p',name:'Kantong 4 · Timur',x:318,y:165,rx:7,ry:7,seed:24,role:'Kantong sempit di sisi timur.'},
+ {id:'P5',lab:'p5',kind:'p',name:'Kantong 5 · Barat Daya (buntu)',x:40,y:412,rx:9,ry:8,seed:25,role:'Jalan buntu, ujung celah sempit.'},
+ {id:'P6',lab:'p6',kind:'p',name:'Kantong 6 · Tenggara',x:295,y:392,rx:9,ry:8,seed:26,role:'Kantong di sisi tenggara, dekat jalan keluar.'},
+ {id:'P7',lab:'p7',kind:'p',name:'Kantong 7 · Timur Bawah',x:285,y:328,rx:7,ry:7,seed:27,role:'Kantong kecil di jalur timur.'}
+];
+const tunDefs=[ // [dari, ke, titik tengah, lebar m, catatan]
+ ['IN','JA',[[168,432]],6.5,'Mulut gua, lorong utama paling lebar.'],
+ ['JA','H',[[173,350],[170,300],[172,262]],5.5,'Jalur utama menuju hub.'],
+ ['H','R1',[[180,185]],5,'Lorong lebar ke ruang atas.'],
+ ['H','R2',[[150,192]],3.5,''],
+ ['H','R3',[[128,236]],5,'Lorong lebar ke sisi barat.'],
+ ['H','R4',[[214,206]],3.5,''],
+ ['H','R5',[[158,268]],2,'Lorong sempit menuju ruang buntu.'],
+ ['H','R6',[[206,264]],3,''],
+ ['JA','JB',[[132,393],[96,386]],3.5,'Lorong luar sisi barat bawah.'],
+ ['JB','P5',[[49,388]],1.3,'Celah sempit buntu.'],
+ ['JB','JC',[[40,332],[28,296]],2.2,''],
+ ['JC','P3',[[22,226]],1.3,'Celah sempit ke kantong barat.'],
+ ['P3','JD',[[32,146],[44,120]],2.2,''],
+ ['JD','P1',[[40,74]],1.3,'Celah sempit ke kantong barat laut.'],
+ ['P1','P2',[[82,34],[120,50],[160,54],[205,60],[250,38]],2.8,'Lorong utara panjang dan berkelok.'],
+ ['P2','JE',[[310,80],[318,112]],2.2,''],
+ ['JE','P4',[],2.2,'Sangat pendek.'],
+ ['P4','JF',[[308,225],[298,268]],2.8,''],
+ ['JF','P7',[[288,310]],1.3,'Celah sempit.'],
+ ['P7','P6',[[292,360]],2.2,''],
+ ['P6','JA',[[250,408],[210,398]],3.5,'Lorong luar sisi timur bawah kembali ke pintu masuk.'],
+ ['R2','JD',[[88,125],[66,110]],2.2,'Tambahan: ruang 2 ke lorong luar.'],
+ ['R3','JC',[[56,250]],1.3,'Tambahan: celah sempit ruang 3 ke lorong luar.'],
+ ['R4','JE',[[288,175],[305,160]],2.2,'Tambahan: ruang 4 ke lorong luar.'],
+ ['R6','JF',[[270,300]],2.5,'Tambahan: ruang 6 ke lorong luar.']
+];
+
+const cat=w=>w>=5?{n:'Lebar',cap:'3–4 orang sejajar'}:w>=3?{n:'Sedang',cap:'2 orang sejajar'}:w>=1.8?{n:'Sempit',cap:'1–2 orang berdempetan'}:{n:'Celah',cap:'1 orang, menyamping/merayap'};
+
+/* ================= RUANG: BENTUK ORGANIK ================= */
+roomDefs.forEach(c=>{
+  const r=rng(c.seed),N=16,a=r()*6,b=r()*6,pts=[];
+  for(let k=0;k<N;k++){const th=k/N*2*Math.PI;
+    const fct=1+.16*Math.sin(2*th+a)+.12*Math.sin(3*th+b)+(r()-.5)*.24;
+    pts.push([c.x+Math.cos(th)*c.rx*fct,c.y+Math.sin(th)*c.ry*fct]);}
+  c.pts=pts;c.d=smooth(pts,true);
+  let A=0;for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];A+=p[0]*q[1]-q[0]*p[1]}
+  c.areaU=Math.abs(A)/2;c.area=c.areaU*M*M;c.reff=Math.sqrt(c.areaU/Math.PI);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  c.w=(Math.max(...xs)-Math.min(...xs))*M;c.h=(Math.max(...ys)-Math.min(...ys))*M;
+  nodes[c.id]=Object.assign(c,{});
+});
+
+/* ================= SVG STATIS (defs, kertas, batu) ================= */
+svg.innerHTML=`
+<defs>
+ <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>
+ <filter id="grain" x="-8" y="-8" width="360" height="508" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .15 0 0 0 0 .05 1.3 0 0 0 -.5"/></filter>
+ <filter id="stain" x="-8" y="-8" width="360" height="508" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="13"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .27 0 0 0 0 .08 1.7 0 0 0 -.65"/></filter>
+ <filter id="blur" x="-10" y="-10" width="370" height="510" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="2.4"/></filter>
+ <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#6b4420" stop-opacity="0"/><stop offset="1" stop-color="#4a2c10" stop-opacity=".65"/></radialGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".8"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+ <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="5" stroke="#4a3320" stroke-width=".45" opacity=".55"/></pattern>
+</defs>
+<g filter="url(#rough)"><rect x="-4" y="-4" width="352" height="498" fill="#e9d7a6"/><rect x="-4" y="-4" width="352" height="498" fill="url(#vig)"/></g>
+<rect x="-8" y="-8" width="360" height="508" filter="url(#stain)" opacity=".5" pointer-events="none"/>
+<g filter="url(#rough)"><rect x="6" y="6" width="332" height="456" fill="#b39868"/><rect x="6" y="6" width="332" height="456" fill="url(#hatch)"/></g>`;
+
+const gShadow=el('g',{filter:'url(#blur)',opacity:.6},svg);
+const gOut=el('g',{},svg), gFloor=el('g',{},svg), gDet=el('g',{},svg);
+const gGrain=el('rect',{x:-8,y:-8,width:360,height:508,filter:'url(#grain)',opacity:.35,style:'mix-blend-mode:multiply;pointer-events:none'},svg);
+const gSel=el('g',{'pointer-events':'none'},svg), gRoute=el('g',{'pointer-events':'none'},svg);
+const gTorch=el('g',{'pointer-events':'none'},svg);
+const gLab=el('g',{'pointer-events':'none'},svg), gTL=el('g',{'pointer-events':'none'},svg), gHit=el('g',{},svg);
+
+/* ================= LORONG ================= */
+const tunnels=tunDefs.map((t,i)=>{
+  const o={i,id:'T'+(i+1),a:t[0],b:t[1],w:t[3],note:t[4],wu:t[3]/M};
+  const r=rng(100+i);
+  const pts=wobble([[nodes[o.a].x,nodes[o.a].y],...t[2],[nodes[o.b].x,nodes[o.b].y]],r);
+  o.d=smooth(pts,false);
+  el('path',{d:o.d,fill:'none',stroke:'#2a1a0c','stroke-width':o.wu+8,'stroke-linecap':'round','stroke-linejoin':'round'},gShadow);
+  el('path',{d:o.d,fill:'none',stroke:INK,'stroke-width':o.wu+2.8,'stroke-linecap':'round','stroke-linejoin':'round'},gOut);
+  o.fp=el('path',{d:o.d,fill:'none',stroke:FLOOR,'stroke-width':o.wu,'stroke-linecap':'round','stroke-linejoin':'round'},gFloor);
+  o.L=o.fp.getTotalLength()*M;
+  const A=nodes[o.a],B=nodes[o.b];
+  o.clean=Math.max(1,o.L-(A.reff?A.reff*M:0)-(B.reff?B.reff*M:0));
+  Object.assign(o,cat(o.w));
+  // pelebaran lokal
+  if(o.w>=2.2){
+    const n=o.w>=3?2:1;
+    for(let k=0;k<n;k++){
+      const tt=(.25+r()*.5)*o.fp.getTotalLength(),p=o.fp.getPointAtLength(tt),rr=o.wu/2*(1.2+r()*.2);
+      el('circle',{cx:p.x,cy:p.y,r:rr+1.4,fill:INK},gOut);
+      el('circle',{cx:p.x,cy:p.y,r:rr,fill:FLOOR},gFloor);
+    }
+  }
+  const mid=o.fp.getPointAtLength(o.fp.getTotalLength()/2);o.mid=mid;
+  const h=el('path',{d:o.d,class:'hit t','stroke-width':o.wu+6,'stroke-linecap':'round','data-t':o.i},gHit);
+  return o;
+});
+
+/* ================= GAMBAR RUANG ================= */
+roomDefs.forEach(c=>{
+  el('path',{d:c.d,fill:'#2a1a0c',stroke:'#2a1a0c','stroke-width':8,'stroke-linejoin':'round'},gShadow);
+  el('path',{d:c.d,fill:INK,stroke:INK,'stroke-width':2.8,'stroke-linejoin':'round'},gOut);
+  el('path',{d:c.d,fill:FLOOR},gFloor);
+  const r=rng(c.seed*7),n=Math.round(c.areaU/70);
+  for(let k=0;k<n;k++){
+    const u=(r()*2-1)*.78,v=(r()*2-1)*.78;if(u*u+v*v>1)continue;
+    const x=c.x+u*c.rx,y=c.y+v*c.ry;
+    if(r()<.55)el('ellipse',{cx:x,cy:y,rx:.6+r()*1.1,ry:.5+r()*.8,fill:'#d8c28f',stroke:INK,'stroke-width':.3,transform:`rotate(${r()*180} ${x} ${y})`},gDet);
+    else el('circle',{cx:x,cy:y,r:.3,fill:INK,opacity:.6},gDet);
+  }
+  (c.pillars||[]).forEach(p=>{
+    const px=c.x+p[0],py=c.y+p[1],rr=p[2],pr=rng(px*13+py),pp=[];
+    for(let k=0;k<8;k++){const th=k/8*2*Math.PI,fc=.8+pr()*.4;pp.push([px+Math.cos(th)*rr*fc,py+Math.sin(th)*rr*fc])}
+    el('path',{d:smooth(pp,true),fill:ROCK,stroke:INK,'stroke-width':.9},gDet);
+    el('path',{d:smooth(pp.map(q=>[q[0]*.6+px*.4,q[1]*.6+py*.4]),true),fill:'url(#hatch)'},gDet);
+  });
+  const h=el('path',{d:c.d,class:'hit r','data-r':c.id},gHit);
+});
+
+/* ================= OBOR ================= */
+function torch(x,y){
+  const g=el('g',{},gTorch);
+  el('circle',{cx:x,cy:y,r:10,fill:'url(#glow)'},g);
+  el('ellipse',{cx:x,cy:y,rx:1.2,ry:1.8,fill:'#f4a22d',stroke:INK,'stroke-width':.3},g);
+  el('ellipse',{cx:x,cy:y+.3,rx:.5,ry:.9,fill:'#fff3b0'},g);
+}
+torch(157,448);torch(173,448);
+['H','R1','R3','R4','R6'].forEach(id=>{const c=nodes[id];torch(c.x+c.rx*.6,c.y-c.ry*.55)});
+
+/* ================= LABEL ================= */
+roomDefs.forEach(c=>{
+  const big=c.kind==='c',rr=big?5.2:3.4;
+  el('circle',{cx:c.x,cy:c.y,r:rr,fill:'#f3e6bf',stroke:INK,'stroke-width':.7},gLab);
+  const t=el('text',{x:c.x,y:c.y+(big?2.1:1.3),'text-anchor':'middle','font-size':big?6:3.6,'font-weight':700,fill:INK,'font-family':'Georgia,serif'},gLab);
+  t.textContent=c.lab;
+});
+tunnels.forEach(t=>{
+  const g=el('g',{},gTL);
+  t.lr=el('rect',{rx:1,fill:'#f3e6bf',opacity:.88,stroke:INK,'stroke-width':.25},g);
+  t.lt=el('text',{x:t.mid.x,y:t.mid.y+1.4,'text-anchor':'middle','font-size':4.1,fill:INK,'font-family':'Georgia,serif'},g);
+  t.lg=g;
+});
+function updLabels(){
+  const a=$('chkId').checked,b=$('chkW').checked;
+  tunnels.forEach(t=>{
+    const s=(a?t.id:'')+(a&&b?' · ':'')+(b?f(t.w)+' m':'');
+    t.lg.style.display=s?'':'none';t.lt.textContent=s;
+    const w=s.length*2.3+3;t.lr.setAttribute('x',t.mid.x-w/2);t.lr.setAttribute('y',t.mid.y-2.6);
+    t.lr.setAttribute('width',w);t.lr.setAttribute('height',5.2);
+  });
+  gTorch.style.display=$('chkTorch').checked?'':'none';
+}
+['chkId','chkW','chkTorch'].forEach(i=>$(i).addEventListener('change',updLabels));updLabels();
+
+/* ================= ELEMEN PETA STATIS ================= */
+(()=>{
+  const s=el('g',{},svg);
+  el('path',{d:'M165,481 L165,468 M161,472 L165,467 L169,472',stroke:INK,'stroke-width':1.3,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},s);
+  const t=el('text',{x:165,y:491,'text-anchor':'middle','font-size':8,'font-style':'italic','font-weight':700,fill:INK,'letter-spacing':1,'font-family':'Georgia,serif'},s);t.textContent='ENTRANCE';
+  for(let k=0;k<3;k++)el('rect',{x:228+k*20,y:482,width:20,height:2.6,fill:k%2?'#f3e6bf':INK,stroke:INK,'stroke-width':.4},s);
+  ['0','10','20','30 m'].forEach((l,k)=>{const x=el('text',{x:228+k*20,y:489.5,'text-anchor':'middle','font-size':4,fill:INK},s);x.textContent=l});
+  const c=el('g',{transform:'translate(322 482)'},s);
+  el('path',{d:'M0,-8 L2,0 L0,8 L-2,0Z M-8,0 L0,-2 L8,0 L0,2Z',fill:'none',stroke:INK,'stroke-width':.6},c);
+  el('path',{d:'M0,-8 L2,0 L-2,0Z',fill:INK},c);
+  const n=el('text',{x:0,y:-10,'text-anchor':'middle','font-size':5,'font-weight':700,fill:INK},c);n.textContent='U';
+})();
+
+/* ================= GRAF & DIJKSTRA ================= */
+const adj={};Object.keys(nodes).forEach(k=>adj[k]=[]);
+tunnels.forEach(t=>{adj[t.a].push({to:t.b,t});adj[t.b].push({to:t.a,t})});
+function dijkstra(src){
+  const dist={},prev={},done={};Object.keys(nodes).forEach(k=>dist[k]=Infinity);dist[src]=0;
+  for(;;){
+    let u=null;for(const k in dist)if(!done[k]&&(u===null||dist[k]<dist[u]))u=k;
+    if(u===null||dist[u]===Infinity)break;done[u]=1;
+    adj[u].forEach(e=>{const nd=dist[u]+e.t.L;if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]={from:u,t:e.t}}});
+  }
+  return {dist,prev};
+}
+const DJ=dijkstra('IN');
+function isBridge(t){
+  const seen={IN:1},st=['IN'];
+  while(st.length){const u=st.pop();adj[u].forEach(e=>{if(e.t!==t&&!seen[e.to]){seen[e.to]=1;st.push(e.to)}})}
+  return Object.keys(nodes).some(k=>!seen[k]);
+}
+tunnels.forEach(t=>t.bridge=isBridge(t));
+const deg=id=>adj[id].length;
+const nm=id=>nodes[id].name;
+
+/* ================= PANEL ================= */
+const panel=$('panel');
+function clearSel(){gSel.innerHTML=''}
+function showHome(){
+  clearSel();
+  panel.innerHTML=`<h3>Info Peta</h3><p class="sub">Klik sebuah lorong atau ruang di peta, atau baris di tabel bawah.</p>
+  <dl><dt>Pintu masuk</dt><dd>Satu saja, di tepi selatan (bawah)</dd>
+  <dt>Ruang besar</dt><dd>Hub + 6 ruang</dd><dt>Kantong</dt><dd>7 kantong kecil</dd><dt>Lorong</dt><dd>${tunnels.length} segmen</dd></dl>`;
+}
+function selTunnel(i){
+  const t=tunnels[i];clearSel();
+  el('path',{d:t.d,fill:'none',stroke:'#d0472b','stroke-width':Math.max(1.6,t.wu*.55),'stroke-linecap':'round',opacity:.7},gSel);
+  const dead=(deg(t.a)===1&&t.a!=='IN')||(deg(t.b)===1&&t.b!=='IN');
+  panel.innerHTML=`<h3>Lorong ${t.id}</h3><p class="sub">${nm(t.a)} → ${nm(t.b)}</p>
+  <dl><dt>Panjang total</dt><dd>${f(t.L)} m <small>(titik tengah ke tengah)</small></dd>
+  <dt>Panjang bersih</dt><dd>${f(t.clean)} m</dd>
+  <dt>Lebar</dt><dd>${f(t.w)} m (±${f(t.w/1.5,1)} kotak 1,5 m)</dd>
+  <dt>Kategori</dt><dd><span class="tag">${t.n}</span>${t.cap}</dd>
+  <dt>Chokepoint</dt><dd>${t.bridge?'<span class="warn">Ya</span>, kalau diblok ada bagian gua yang terputus dari pintu masuk':'Tidak, ada rute alternatif'}</dd>
+  <dt>Status</dt><dd>${dead?'<span class="warn">Menuju jalan buntu</span>':'Tembus'}</dd>
+  <dt>Waktu jalan</dt><dd>±${Math.round(t.L/SPEED)} detik (${SPEED} m/dtk)</dd>
+  <dt>Catatan</dt><dd>${t.note||'-'}</dd></dl>`;
+}
+function selRoom(id){
+  const c=nodes[id];clearSel();
+  el('path',{d:c.d,fill:'rgba(208,71,43,.25)',stroke:'#d0472b','stroke-width':1.4},gSel);
+  const links=adj[id].map(e=>`<button class="link" data-t="${e.t.i}">${e.t.id}</button> ke ${nm(e.to)} <small>(${f(e.t.w)} m lebar, ${f(e.t.L)} m)</small>`).join('<br>');
+  panel.innerHTML=`<h3>${c.name}</h3><p class="sub">${c.role}</p>
+  <dl><dt>Jenis</dt><dd>${c.kind==='c'?(id==='H'?'Hub utama':'Ruang besar'):'Kantong kecil'}</dd>
+  <dt>Ukuran</dt><dd>±${f(c.w)} × ${f(c.h)} m</dd>
+  <dt>Luas</dt><dd>±${f(c.area,0)} m²</dd>
+  <dt>Langit-langit</dt><dd>2,5–3,5 m</dd>
+  <dt>Jumlah pintu</dt><dd>${deg(id)} lorong${deg(id)===1?' <span class="warn">(buntu)</span>':''}</dd>
+  <dt>Jarak dari pintu masuk</dt><dd>${f(DJ.dist[id])} m</dd>
+  <dt>Lorong</dt><dd>${links}</dd></dl>`;
+}
+
+/* ================= TABEL ================= */
+$('tblTun').innerHTML=`<thead><tr><th>ID</th><th>Dari → Ke</th><th>Total (m)</th><th>Bersih (m)</th><th>Lebar (m)</th><th>Kategori</th><th>Muat</th><th>Chokepoint</th><th>Catatan</th></tr></thead><tbody>`+
+ tunnels.map(t=>`<tr data-t="${t.i}"><td><b>${t.id}</b></td><td>${nm(t.a)} → ${nm(t.b)}</td><td>${f(t.L)}</td><td>${f(t.clean)}</td><td>${f(t.w)}</td><td>${t.n}</td><td>${t.cap}</td><td>${t.bridge?'Ya':'-'}</td><td>${t.note}</td></tr>`).join('')+`</tbody>`;
+$('tblRooms').innerHTML=`<thead><tr><th>ID</th><th>Nama</th><th>Ukuran (m)</th><th>Luas (m²)</th><th>Pintu</th><th>Jarak dari masuk (m)</th><th>Peran (saran)</th></tr></thead><tbody>`+
+ roomDefs.map(c=>`<tr data-r="${c.id}"><td><b>${c.lab}</b></td><td>${c.name}</td><td>${f(c.w)} × ${f(c.h)}</td><td>${f(c.area,0)}</td><td>${deg(c.id)}</td><td>${f(DJ.dist[c.id])}</td><td>${c.role}</td></tr>`).join('')+`</tbody>`;
+
+/* ================= RINGKASAN ================= */
+const totClean=tunnels.reduce((s,t)=>s+t.clean,0);
+const V=Object.keys(nodes).length,E=tunnels.length;
+const dead=Object.keys(nodes).filter(k=>k!=='IN'&&deg(k)===1).map(k=>nodes[k].lab||k);
+const byCat={};tunnels.forEach(t=>{(byCat[t.n]=byCat[t.n]||{c:0,l:0});byCat[t.n].c++;byCat[t.n].l+=t.clean});
+const maxD=Math.max(...roomDefs.map(c=>DJ.dist[c.id]));
+$('stats').innerHTML=[
+ ['Luas peta',f(344*M,0)+' × '+f(470*M,0)+' m'],
+ ['Total lorong (bersih)',f(totClean,0)+' m'],
+ ['Segmen lorong',E],
+ ['Loop (rute berputar)',E-V+1],
+ ['Jalan buntu',dead.length+' ('+dead.join(', ')+')'],
+ ['Chokepoint',tunnels.filter(t=>t.bridge).length+' lorong'],
+ ['Titik terjauh',f(maxD,0)+' m dari pintu']
+].map(s=>`<div class="stat">${s[0]}<b>${s[1]}</b></div>`).join('')+
+ Object.keys(byCat).map(k=>`<div class="stat">Lorong ${k}<b>${byCat[k].c} · ${f(byCat[k].l,0)} m</b></div>`).join('');
+
+/* ================= LEGENDA ================= */
+$('legend').innerHTML=[['Lebar ≥5 m','3–4 orang',13],['Sedang 3–5 m','2 orang',8],['Sempit 1,8–3 m','1–2 orang',4.5],['Celah <1,8 m','1 orang',2.5]]
+ .map(l=>`<span><i style="width:26px;height:${l[2]}px"></i>${l[0]} (${l[1]})</span>`).join('');
+
+/* ================= RUTE ================= */
+const dest=$('dest');
+dest.innerHTML='<option value="">— pilih tujuan —</option>'+Object.keys(nodes).filter(k=>k!=='IN').map(k=>`<option value="${k}">${nm(k)}</option>`).join('');
+function drawRoute(id){
+  gRoute.innerHTML='';$('routeOut').innerHTML='';if(!id)return;
+  const steps=[];let u=id;while(u!=='IN'){const p=DJ.prev[u];steps.unshift(p);u=p.from}
+  steps.forEach(s=>el('path',{d:s.t.d,fill:'none',stroke:'#b3261e','stroke-width':1.6,'stroke-dasharray':'3.5 2.5','stroke-linecap':'round'},gRoute));
+  const tot=DJ.dist[id],mn=Math.min(...steps.map(s=>s.t.w));
+  $('routeOut').innerHTML=`<table><thead><tr><th>#</th><th>Lorong</th><th>Dari → Ke</th><th>Panjang (m)</th><th>Lebar (m)</th></tr></thead><tbody>`+
+   steps.map((s,i)=>`<tr data-t="${s.t.i}"><td>${i+1}</td><td>${s.t.id}</td><td>${nm(s.from)} → ${nm(s.from===s.t.a?s.t.b:s.t.a)}</td><td>${f(s.t.L)}</td><td>${f(s.t.w)}</td></tr>`).join('')+`</tbody></table>
+   <p><b>Total ${f(tot)} m</b> · ±${Math.round(tot/SPEED/60*10)/10} menit jalan hati-hati · titik tersempit ${f(mn)} m</p>`;
+}
+dest.addEventListener('change',()=>drawRoute(dest.value));
+$('clearRoute').addEventListener('click',()=>{dest.value='';drawRoute('')});
+
+/* ================= EVENT ================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]'),r=e.target.closest('[data-r]');
+  if(t&&t.getAttribute('data-t')!==''){selTunnel(+t.getAttribute('data-t'));if(!svg.contains(t))panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(r){selRoom(r.getAttribute('data-r'));if(!svg.contains(r))panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
+});
+showHome();
+})();
+</script>
+</body>
+</html>
