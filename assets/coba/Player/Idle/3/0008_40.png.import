@@ -3,16 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqcvy4u3viagg"
-path.s3tc="res://.godot/imported/0008_40.png-0a29739f82af60cd186f3ab5e685b8a8.s3tc.ctex"
+path.s3tc="res://.godot/imported/0008_40.png-e878df1ac86eb11facb8cda8a639d14a.s3tc.ctex"
+path.etc2="res://.godot/imported/0008_40.png-e878df1ac86eb11facb8cda8a639d14a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/Player/Idle/3/0008_40.png"
-dest_files=["res://.godot/imported/0008_40.png-0a29739f82af60cd186f3ab5e685b8a8.s3tc.ctex"]
+source_file="res://assets/coba/Player/Idle/3/0008_40.png"
+dest_files=["res://.godot/imported/0008_40.png-e878df1ac86eb11facb8cda8a639d14a.s3tc.ctex", "res://.godot/imported/0008_40.png-e878df1ac86eb11facb8cda8a639d14a.etc2.ctex"]
 
 [params]
 

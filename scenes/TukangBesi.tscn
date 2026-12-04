@@ -1,0 +1,3929 @@
+[gd_scene format=3]
+
+[sub_resource type="Shader" id="Shader_brick"]
+code = "shader_type spatial;
+render_mode cull_back;
+uniform vec3 color_a : source_color;
+uniform vec3 color_b : source_color;
+uniform vec3 gap_color : source_color;
+uniform vec2 tile = vec2(0.4, 0.25);
+uniform float gap = 0.025;
+varying vec3 p;
+varying vec3 n;
+float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; n = normalize(mat3(MODEL_MATRIX) * NORMAL); }
+void fragment() {
+	vec3 a = abs(n);
+	vec2 uv = a.x > a.z ? p.zy : p.xy;
+	if (a.y > a.x && a.y > a.z) { uv = p.xz; }
+	float row = floor(uv.y / tile.y);
+	float u = uv.x + mod(row, 2.0) * tile.x * 0.5;
+	vec2 id = vec2(floor(u / tile.x), row);
+	vec2 f = vec2(fract(u / tile.x) * tile.x, fract(uv.y / tile.y) * tile.y);
+	float edge = min(min(f.x, tile.x - f.x), min(f.y, tile.y - f.y));
+	float grain = hash(floor(uv * 28.0)) * 0.16 + 0.92;
+	vec3 c = mix(color_a, color_b, hash(id)) * grain;
+	ALBEDO = mix(gap_color, c, smoothstep(gap * 0.5, gap, edge));
+	ROUGHNESS = 0.95;
+}
+"
+
+[sub_resource type="Shader" id="Shader_plank"]
+code = "shader_type spatial;
+render_mode cull_back;
+uniform vec3 color_a : source_color;
+uniform vec3 color_b : source_color;
+uniform vec3 gap_color : source_color;
+uniform vec2 tile = vec2(0.4, 0.25);
+uniform float gap = 0.025;
+varying vec3 p;
+varying vec3 n;
+float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; n = normalize(mat3(MODEL_MATRIX) * NORMAL); }
+void fragment() {
+	vec3 a = abs(n);
+	float u = a.x > a.z ? p.z : p.x;
+	float id = floor(u / tile.x);
+	float f = fract(u / tile.x) * tile.x;
+	float grain = hash(vec2(floor(u * 45.0), floor(p.y * 3.0 + id))) * 0.2 + 0.9;
+	vec3 c = mix(color_a, color_b, hash(vec2(id, 3.0))) * grain;
+	ALBEDO = mix(gap_color, c, smoothstep(gap * 0.5, gap, min(f, tile.x - f)));
+	ROUGHNESS = 0.85;
+}
+"
+
+[sub_resource type="Shader" id="Shader_roof"]
+code = "shader_type spatial;
+render_mode cull_back;
+uniform vec3 color_a : source_color;
+uniform vec3 color_b : source_color;
+uniform vec3 gap_color : source_color;
+uniform vec2 tile = vec2(0.4, 0.25);
+uniform float gap = 0.025;
+varying vec3 p;
+varying vec3 n;
+float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { p = VERTEX; n = NORMAL; }
+void fragment() {
+	float row = floor(p.x / tile.y);
+	float u = p.z + mod(row, 2.0) * tile.x * 0.5 + hash(vec2(row, 7.0)) * 0.08;
+	vec2 id = vec2(floor(u / tile.x), row);
+	float fu = fract(u / tile.x) * tile.x;
+	float fv = fract(p.x / tile.y);
+	vec3 c = mix(color_a, color_b, hash(id));
+	c *= mix(0.62, 1.15, smoothstep(0.0, 0.55, fv));
+	c *= hash(floor(vec2(p.z * 40.0, p.x * 12.0))) * 0.18 + 0.91;
+	ALBEDO = mix(gap_color, c, smoothstep(gap * 0.4, gap, fu));
+	NORMAL_MAP = normalize(vec3((fv - 0.5) * 0.5, 0.0, 1.0)) * 0.5 + 0.5;
+	ROUGHNESS = 0.9;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+shader = SubResource("Shader_brick")
+shader_parameter/color_a = Color(0.498, 0.482, 0.478, 1)
+shader_parameter/color_b = Color(0.369, 0.361, 0.376, 1)
+shader_parameter/gap_color = Color(0.188, 0.18, 0.192, 1)
+shader_parameter/tile = Vector2(0.45, 0.24)
+shader_parameter/gap = 0.026
+
+[sub_resource type="ShaderMaterial" id="Mat_stone_dark"]
+shader = SubResource("Shader_brick")
+shader_parameter/color_a = Color(0.384, 0.361, 0.345, 1)
+shader_parameter/color_b = Color(0.29, 0.275, 0.267, 1)
+shader_parameter/gap_color = Color(0.157, 0.141, 0.137, 1)
+shader_parameter/tile = Vector2(0.48, 0.25)
+shader_parameter/gap = 0.024
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.4, 0.27, 0.17, 1)
+shader_parameter/color_b = Color(0.3, 0.2, 0.13, 1)
+shader_parameter/gap_color = Color(0.11, 0.065, 0.04, 1)
+shader_parameter/tile = Vector2(0.21, 1.0)
+shader_parameter/gap = 0.016
+
+[sub_resource type="ShaderMaterial" id="Mat_wall_light"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.52, 0.36, 0.22, 1)
+shader_parameter/color_b = Color(0.42, 0.28, 0.17, 1)
+shader_parameter/gap_color = Color(0.15, 0.09, 0.055, 1)
+shader_parameter/tile = Vector2(0.2, 1.0)
+shader_parameter/gap = 0.014
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.541, 0.361, 0.22, 1)
+shader_parameter/color_b = Color(0.431, 0.278, 0.169, 1)
+shader_parameter/gap_color = Color(0.173, 0.106, 0.063, 1)
+shader_parameter/tile = Vector2(0.26, 1.0)
+shader_parameter/gap = 0.012
+
+[sub_resource type="ShaderMaterial" id="Mat_barrel"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.541, 0.353, 0.196, 1)
+shader_parameter/color_b = Color(0.42, 0.263, 0.149, 1)
+shader_parameter/gap_color = Color(0.165, 0.098, 0.055, 1)
+shader_parameter/tile = Vector2(0.12, 1.0)
+shader_parameter/gap = 0.012
+
+[sub_resource type="ShaderMaterial" id="Mat_roof"]
+shader = SubResource("Shader_roof")
+shader_parameter/color_a = Color(0.8, 0.62, 0.32, 1)
+shader_parameter/color_b = Color(0.62, 0.45, 0.22, 1)
+shader_parameter/gap_color = Color(0.21, 0.15, 0.075, 1)
+shader_parameter/tile = Vector2(0.3, 0.27)
+shader_parameter/gap = 0.022
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.318, 0.188, 0.11, 1)
+roughness = 0.8
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood_dark"]
+albedo_color = Color(0.22, 0.13, 0.08, 1)
+roughness = 0.85
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.149, 0.141, 0.165, 1)
+roughness = 0.5
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_soot"]
+albedo_color = Color(0.051, 0.039, 0.035, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_cream"]
+albedo_color = Color(0.91, 0.84, 0.67, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_stripe"]
+albedo_color = Color(0.72, 0.36, 0.15, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.549, 0.165, 0.141, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_green"]
+albedo_color = Color(0.247, 0.365, 0.227, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_bread"]
+albedo_color = Color(0.78, 0.54, 0.25, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_clay"]
+albedo_color = Color(0.56, 0.3, 0.2, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_blue"]
+albedo_color = Color(0.184, 0.29, 0.439, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass_blue"]
+albedo_color = Color(0.25, 0.42, 0.48, 1)
+roughness = 0.4
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+albedo_color = Color(1, 0.745, 0.361, 1)
+roughness = 1.0
+metallic = 0.0
+emission_enabled = true
+emission = Color(1, 0.616, 0.18, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_fire"]
+albedo_color = Color(1, 0.478, 0.11, 1)
+roughness = 1.0
+metallic = 0.0
+emission_enabled = true
+emission = Color(1, 0.416, 0.063, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="ShaderMaterial" id="Mat_wall_dark"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.34, 0.24, 0.16, 1)
+shader_parameter/color_b = Color(0.26, 0.18, 0.12, 1)
+shader_parameter/gap_color = Color(0.08, 0.05, 0.03, 1)
+shader_parameter/tile = Vector2(0.21, 1.0)
+shader_parameter/gap = 0.018
+
+[sub_resource type="ShaderMaterial" id="Mat_roof_plank"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.47, 0.33, 0.21, 1)
+shader_parameter/color_b = Color(0.35, 0.24, 0.15, 1)
+shader_parameter/gap_color = Color(0.1, 0.065, 0.04, 1)
+shader_parameter/tile = Vector2(0.26, 1.0)
+shader_parameter/gap = 0.02
+
+[sub_resource type="StandardMaterial3D" id="Mat_beam"]
+albedo_color = Color(0.33, 0.205, 0.115, 1)
+roughness = 0.85
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_beam_dark"]
+albedo_color = Color(0.23, 0.14, 0.085, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.33, 0.34, 0.39, 1)
+roughness = 0.95
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock_dark"]
+albedo_color = Color(0.22, 0.225, 0.265, 1)
+roughness = 0.95
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_coal"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+roughness = 0.6
+metallic = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.725, 0.745, 0.776, 1)
+roughness = 0.35
+metallic = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_ironbar"]
+albedo_color = Color(0.26, 0.25, 0.29, 1)
+roughness = 0.45
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_rust"]
+albedo_color = Color(0.52, 0.21, 0.1, 1)
+roughness = 0.8
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_darkbox"]
+albedo_color = Color(0.18, 0.185, 0.21, 1)
+roughness = 0.5
+metallic = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_logdark"]
+albedo_color = Color(0.3, 0.24, 0.265, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+albedo_color = Color(0.12, 0.22, 0.28, 1)
+roughness = 0.1
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_leather"]
+albedo_color = Color(0.35, 0.2, 0.12, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_ember"]
+albedo_color = Color(0.9, 0.28, 0.06, 1)
+roughness = 1.0
+metallic = 0.0
+emission_enabled = true
+emission = Color(1, 0.3, 0.05, 1)
+emission_energy_multiplier = 4.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_hearth"]
+albedo_color = Color(0.1, 0.07, 0.06, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_floordirt"]
+albedo_color = Color(0.33, 0.23, 0.15, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="Gradient" id="Grad_asap"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.9, 0.9, 0.9, 0, 0.85, 0.85, 0.85, 0.35, 0.7, 0.7, 0.7, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_asap"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="SphereMesh" id="M_asap"]
+material = SubResource("Mat_asap")
+radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="M0"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(3.2, 0.05, 3.1)
+
+[sub_resource type="BoxMesh" id="M1"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(3.65, 0.06, 4.08718)
+
+[sub_resource type="BoxMesh" id="M2"]
+material = SubResource("Mat_roof_plank")
+size = Vector3(3.75, 0.05, 0.52)
+
+[sub_resource type="BoxMesh" id="M3"]
+material = SubResource("Mat_beam")
+size = Vector3(0.1, 0.16, 4.12718)
+
+[sub_resource type="BoxMesh" id="M4"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(3.77, 0.15, 0.14)
+
+[sub_resource type="BoxMesh" id="M5"]
+material = SubResource("Mat_beam")
+size = Vector3(0.22, 3.04025, 0.22)
+
+[sub_resource type="BoxMesh" id="M6"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(0.34, 0.14, 0.34)
+
+[sub_resource type="BoxMesh" id="M7"]
+material = SubResource("Mat_beam")
+size = Vector3(0.22, 2.18962, 0.22)
+
+[sub_resource type="BoxMesh" id="M8"]
+material = SubResource("Mat_beam")
+size = Vector3(3.5, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="M9"]
+material = SubResource("Mat_beam")
+size = Vector3(0.2, 0.2, 3.31113)
+
+[sub_resource type="BoxMesh" id="M10"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(3.3, 2.2, 0.12)
+
+[sub_resource type="BoxMesh" id="M11"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(0.12, 2.2, 3.2)
+
+[sub_resource type="PrismMesh" id="M12"]
+material = SubResource("Mat_wall_dark")
+left_to_right = 1.0
+size = Vector3(3.3, 0.8, 0.1)
+
+[sub_resource type="BoxMesh" id="M13"]
+material = SubResource("Mat_beam")
+size = Vector3(0.16, 0.14, 3.2)
+
+[sub_resource type="BoxMesh" id="M14"]
+material = SubResource("Mat_beam")
+size = Vector3(3.3, 0.14, 0.16)
+
+[sub_resource type="BoxMesh" id="M15"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 2.2, 0.14)
+
+[sub_resource type="BoxMesh" id="M16"]
+material = SubResource("Mat_beam")
+size = Vector3(0.14, 2.2, 0.12)
+
+[sub_resource type="BoxMesh" id="M17"]
+material = SubResource("Mat_beam")
+size = Vector3(0.1, 0.75, 0.1)
+
+[sub_resource type="BoxMesh" id="M18"]
+material = SubResource("Mat_wood")
+size = Vector3(1.9, 0.1, 0.75)
+
+[sub_resource type="BoxMesh" id="M19"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 0.88, 0.12)
+
+[sub_resource type="BoxMesh" id="M20"]
+material = SubResource("Mat_wood")
+size = Vector3(1.7, 0.06, 0.65)
+
+[sub_resource type="BoxMesh" id="M21"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.22, 0.14, 0.2)
+
+[sub_resource type="BoxMesh" id="M22"]
+material = SubResource("Mat_darkbox")
+size = Vector3(0.1, 0.16, 0.12)
+
+[sub_resource type="CylinderMesh" id="M23"]
+material = SubResource("Mat_iron")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.3
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="M24"]
+material = SubResource("Mat_steel")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="M25"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="M26"]
+material = SubResource("Mat_beam")
+size = Vector3(0.4, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="M27"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="M28"]
+material = SubResource("Mat_iron")
+size = Vector3(0.38, 0.02, 0.03)
+
+[sub_resource type="BoxMesh" id="M29"]
+material = SubResource("Mat_wood")
+size = Vector3(3, 0.07, 0.35)
+
+[sub_resource type="BoxMesh" id="M30"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.25, 0.3)
+
+[sub_resource type="BoxMesh" id="M31"]
+material = SubResource("Mat_steel")
+size = Vector3(0.08, 0.08, 0.3)
+
+[sub_resource type="BoxMesh" id="M32"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.08, 0.08, 0.3)
+
+[sub_resource type="BoxMesh" id="M33"]
+material = SubResource("Mat_rust")
+size = Vector3(0.08, 0.08, 0.3)
+
+[sub_resource type="BoxMesh" id="M34"]
+material = SubResource("Mat_darkbox")
+size = Vector3(0.3, 0.2, 0.25)
+
+[sub_resource type="BoxMesh" id="M35"]
+material = SubResource("Mat_iron")
+size = Vector3(1.4, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="M36"]
+material = SubResource("Mat_beam")
+size = Vector3(0.04, 0.42, 0.04)
+
+[sub_resource type="BoxMesh" id="M37"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.16, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="M38"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.025, 0.5, 0.03)
+
+[sub_resource type="CylinderMesh" id="M39"]
+material = SubResource("Mat_rock")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.1
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxMesh" id="M40"]
+material = SubResource("Mat_beam")
+size = Vector3(0.08, 0.6, 0.5)
+
+[sub_resource type="BoxMesh" id="M41"]
+material = SubResource("Mat_darkbox")
+size = Vector3(0.45, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="M42"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.47, 0.04, 0.37)
+
+[sub_resource type="BoxMesh" id="M43"]
+material = SubResource("Mat_steel")
+size = Vector3(0.04, 0.32, 0.38)
+
+[sub_resource type="BoxMesh" id="M44"]
+material = SubResource("Mat_darkbox")
+size = Vector3(0.4, 0.28, 0.32)
+
+[sub_resource type="BoxMesh" id="M45"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.42, 0.04, 0.34)
+
+[sub_resource type="BoxMesh" id="M46"]
+material = SubResource("Mat_steel")
+size = Vector3(0.04, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="M47"]
+material = SubResource("Mat_darkbox")
+size = Vector3(0.5, 0.35, 0.4)
+
+[sub_resource type="BoxMesh" id="M48"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.52, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="M49"]
+material = SubResource("Mat_steel")
+size = Vector3(0.04, 0.37, 0.43)
+
+[sub_resource type="BoxMesh" id="M50"]
+material = SubResource("Mat_wall_light")
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxMesh" id="M51"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.63, 0.07)
+
+[sub_resource type="BoxMesh" id="M52"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.63, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M53"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.63)
+
+[sub_resource type="BoxMesh" id="M54"]
+material = SubResource("Mat_wall_light")
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxMesh" id="M55"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.58, 0.07)
+
+[sub_resource type="BoxMesh" id="M56"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.58, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M57"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.58)
+
+[sub_resource type="BoxMesh" id="M58"]
+material = SubResource("Mat_wall_light")
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="M59"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.53, 0.07)
+
+[sub_resource type="BoxMesh" id="M60"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.53, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M61"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.53)
+
+[sub_resource type="CylinderMesh" id="M62"]
+material = SubResource("Mat_ironbar")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 1
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M63"]
+material = SubResource("Mat_wood")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 1.8
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M64"]
+material = SubResource("Mat_wood")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 1.6
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M65"]
+material = SubResource("Mat_logdark")
+top_radius = 0.11
+bottom_radius = 0.11
+height = 1.9
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M66"]
+material = SubResource("Mat_ironbar")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 1.7
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="M67"]
+material = SubResource("Mat_beam")
+size = Vector3(0.1, 0.1, 3.2)
+
+[sub_resource type="BoxMesh" id="M68"]
+material = SubResource("Mat_beam")
+size = Vector3(0.08, 0.95, 0.08)
+
+[sub_resource type="BoxMesh" id="M69"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(1.5, 0.6, 1.1)
+
+[sub_resource type="BoxMesh" id="M70"]
+material = SubResource("Mat_beam")
+size = Vector3(1.6, 0.08, 1.2)
+
+[sub_resource type="CylinderMesh" id="M71"]
+material = SubResource("Mat_coal")
+top_radius = 0.088
+bottom_radius = 0.11
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="M72"]
+material = SubResource("Mat_wood")
+size = Vector3(1.2, 0.1, 0.6)
+
+[sub_resource type="BoxMesh" id="M73"]
+material = SubResource("Mat_beam")
+size = Vector3(0.1, 0.8, 0.1)
+
+[sub_resource type="BoxMesh" id="M74"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.28, 0.06, 0.12)
+
+[sub_resource type="BoxMesh" id="M75"]
+material = SubResource("Mat_steel")
+size = Vector3(0.28, 0.06, 0.12)
+
+[sub_resource type="BoxMesh" id="M76"]
+material = SubResource("Mat_rust")
+size = Vector3(0.4, 0.04, 0.06)
+
+[sub_resource type="BoxMesh" id="M77"]
+material = SubResource("Mat_steel")
+size = Vector3(0.5, 0.025, 0.08)
+
+[sub_resource type="BoxMesh" id="M78"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(1.1, 0.5, 0.6)
+
+[sub_resource type="BoxMesh" id="M79"]
+material = SubResource("Mat_water")
+size = Vector3(0.96, 0.02, 0.46)
+
+[sub_resource type="BoxMesh" id="M80"]
+material = SubResource("Mat_beam")
+size = Vector3(1.2, 0.07, 0.7)
+
+[sub_resource type="BoxMesh" id="M81"]
+material = SubResource("Mat_steel")
+size = Vector3(0.08, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="M82"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.08, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="M83"]
+material = SubResource("Mat_rust")
+size = Vector3(0.08, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="M84"]
+material = SubResource("Mat_iron")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="M85"]
+material = SubResource("Mat_iron")
+size = Vector3(0.15, 0.15, 0.05)
+
+[sub_resource type="BoxMesh" id="M86"]
+material = SubResource("Mat_stone")
+size = Vector3(2.3, 1.1, 1.9)
+
+[sub_resource type="BoxMesh" id="M87"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(2.5, 0.18, 2.1)
+
+[sub_resource type="PrismMesh" id="M88"]
+material = SubResource("Mat_stone")
+left_to_right = 1.0
+size = Vector3(1.7, 1.15, 2)
+
+[sub_resource type="BoxMesh" id="M89"]
+material = SubResource("Mat_stone")
+size = Vector3(0.95, 2.9, 0.95)
+
+[sub_resource type="BoxMesh" id="M90"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(1.15, 0.16, 1.15)
+
+[sub_resource type="BoxMesh" id="M91"]
+material = SubResource("Mat_stone")
+size = Vector3(1.05, 0.16, 1.05)
+
+[sub_resource type="BoxMesh" id="M92"]
+material = SubResource("Mat_soot")
+size = Vector3(0.55, 0.03, 0.55)
+
+[sub_resource type="BoxMesh" id="M93"]
+material = SubResource("Mat_ironbar")
+size = Vector3(1, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="M94"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(1.25, 0.9, 0.1)
+
+[sub_resource type="BoxMesh" id="M95"]
+material = SubResource("Mat_soot")
+size = Vector3(0.95, 0.68, 0.14)
+
+[sub_resource type="BoxMesh" id="M96"]
+material = SubResource("Mat_ember")
+size = Vector3(0.7, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="M97"]
+material = SubResource("Mat_fire")
+size = Vector3(0.4, 0.22, 0.1)
+
+[sub_resource type="BoxMesh" id="M98"]
+material = SubResource("Mat_fire")
+size = Vector3(0.2, 0.3, 0.08)
+
+[sub_resource type="BoxMesh" id="M99"]
+material = SubResource("Mat_fire")
+size = Vector3(0.18, 0.26, 0.08)
+
+[sub_resource type="BoxMesh" id="M100"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(1.2, 0.1, 0.3)
+
+[sub_resource type="BoxMesh" id="M101"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(1.3, 0.16, 0.2)
+
+[sub_resource type="BoxMesh" id="M102"]
+material = SubResource("Mat_stone_dark")
+size = Vector3(0.14, 0.8, 0.16)
+
+[sub_resource type="BoxMesh" id="M103"]
+material = SubResource("Mat_hearth")
+size = Vector3(2, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="M104"]
+material = SubResource("Mat_ember")
+size = Vector3(0.08, 0.04, 0.08)
+
+[sub_resource type="BoxMesh" id="M105"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.08, 1.1, 0.08)
+
+[sub_resource type="BoxMesh" id="M106"]
+material = SubResource("Mat_wood")
+size = Vector3(0.7, 0.07, 0.95)
+
+[sub_resource type="BoxMesh" id="M107"]
+material = SubResource("Mat_leather")
+size = Vector3(0.62, 0.3, 0.85)
+
+[sub_resource type="BoxMesh" id="M108"]
+material = SubResource("Mat_leather")
+size = Vector3(0.64, 0.05, 0.86)
+
+[sub_resource type="CylinderMesh" id="M109"]
+material = SubResource("Mat_ironbar")
+top_radius = 0.04
+bottom_radius = 0.06
+height = 0.45
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M110"]
+material = SubResource("Mat_beam")
+size = Vector3(0.06, 0.06, 1)
+
+[sub_resource type="CylinderMesh" id="M111"]
+material = SubResource("Mat_wood")
+top_radius = 0.3
+bottom_radius = 0.34
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M112"]
+material = SubResource("Mat_iron")
+top_radius = 0.345
+bottom_radius = 0.345
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M113"]
+material = SubResource("Mat_iron")
+top_radius = 0.315
+bottom_radius = 0.315
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="M114"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.5, 0.1, 0.26)
+
+[sub_resource type="BoxMesh" id="M115"]
+material = SubResource("Mat_steel")
+size = Vector3(0.7, 0.13, 0.28)
+
+[sub_resource type="CylinderMesh" id="M116"]
+material = SubResource("Mat_steel")
+top_radius = 0.015
+bottom_radius = 0.1
+height = 0.3
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="M117"]
+material = SubResource("Mat_soot")
+size = Vector3(0.04, 0.02, 0.04)
+
+[sub_resource type="BoxMesh" id="M118"]
+material = SubResource("Mat_ember")
+size = Vector3(0.3, 0.03, 0.05)
+
+[sub_resource type="BoxMesh" id="M119"]
+material = SubResource("Mat_beam")
+size = Vector3(0.42, 0.035, 0.035)
+
+[sub_resource type="CylinderMesh" id="M120"]
+material = SubResource("Mat_water")
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M121"]
+material = SubResource("Mat_wood")
+top_radius = 0.085
+bottom_radius = 0.08
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M122"]
+material = SubResource("Mat_barrel")
+top_radius = 0.297
+bottom_radius = 0.252
+height = 0.36
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M123"]
+material = SubResource("Mat_barrel")
+top_radius = 0.252
+bottom_radius = 0.297
+height = 0.36
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M124"]
+material = SubResource("Mat_iron")
+top_radius = 0.27662
+bottom_radius = 0.27662
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M125"]
+material = SubResource("Mat_iron")
+top_radius = 0.29688
+bottom_radius = 0.29688
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M126"]
+material = SubResource("Mat_iron")
+top_radius = 0.27663
+bottom_radius = 0.27663
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M127"]
+material = SubResource("Mat_wood")
+top_radius = 0.243
+bottom_radius = 0.243
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M128"]
+material = SubResource("Mat_barrel")
+top_radius = 0.33
+bottom_radius = 0.28
+height = 0.4
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M129"]
+material = SubResource("Mat_barrel")
+top_radius = 0.28
+bottom_radius = 0.33
+height = 0.4
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M130"]
+material = SubResource("Mat_iron")
+top_radius = 0.30625
+bottom_radius = 0.30625
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M131"]
+material = SubResource("Mat_iron")
+top_radius = 0.32875
+bottom_radius = 0.32875
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M132"]
+material = SubResource("Mat_iron")
+top_radius = 0.30625
+bottom_radius = 0.30625
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M133"]
+material = SubResource("Mat_wood")
+top_radius = 0.27
+bottom_radius = 0.27
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M134"]
+material = SubResource("Mat_barrel")
+top_radius = 0.3135
+bottom_radius = 0.266
+height = 0.38
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M135"]
+material = SubResource("Mat_barrel")
+top_radius = 0.266
+bottom_radius = 0.3135
+height = 0.38
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M136"]
+material = SubResource("Mat_iron")
+top_radius = 0.29144
+bottom_radius = 0.29144
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M137"]
+material = SubResource("Mat_iron")
+top_radius = 0.31281
+bottom_radius = 0.31281
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M138"]
+material = SubResource("Mat_iron")
+top_radius = 0.29144
+bottom_radius = 0.29144
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M139"]
+material = SubResource("Mat_wood")
+top_radius = 0.2565
+bottom_radius = 0.2565
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M140"]
+material = SubResource("Mat_iron")
+top_radius = 0.3105
+bottom_radius = 0.3105
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M141"]
+material = SubResource("Mat_rock_dark")
+top_radius = 1
+bottom_radius = 1.1
+height = 0.08
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M142"]
+material = SubResource("Mat_rock_dark")
+top_radius = 0.192
+bottom_radius = 0.24
+height = 0.26
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M143"]
+material = SubResource("Mat_rock")
+top_radius = 0.192
+bottom_radius = 0.24
+height = 0.26
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M144"]
+material = SubResource("Mat_rock_dark")
+top_radius = 0.176
+bottom_radius = 0.22
+height = 0.24
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M145"]
+material = SubResource("Mat_rock")
+top_radius = 0.176
+bottom_radius = 0.22
+height = 0.24
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M146"]
+material = SubResource("Mat_rock_dark")
+top_radius = 0.16
+bottom_radius = 0.2
+height = 0.22
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M147"]
+material = SubResource("Mat_rock")
+top_radius = 0.16
+bottom_radius = 0.2
+height = 0.22
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M148"]
+material = SubResource("Mat_rock_dark")
+top_radius = 0.06053
+bottom_radius = 0.07566
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M149"]
+material = SubResource("Mat_coal")
+top_radius = 0.07693
+bottom_radius = 0.09617
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M150"]
+material = SubResource("Mat_rock_dark")
+top_radius = 0.05681
+bottom_radius = 0.07101
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M151"]
+material = SubResource("Mat_coal")
+top_radius = 0.07868
+bottom_radius = 0.09835
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M152"]
+material = SubResource("Mat_rock_dark")
+top_radius = 0.08311
+bottom_radius = 0.10389
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M153"]
+material = SubResource("Mat_coal")
+top_radius = 0.07754
+bottom_radius = 0.09692
+height = 0.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="M154"]
+material = SubResource("Mat_roof_plank")
+size = Vector3(1.7, 0.05, 0.2)
+
+[sub_resource type="BoxMesh" id="M155"]
+material = SubResource("Mat_wall_dark")
+size = Vector3(0.22, 1.4, 0.04)
+
+[sub_resource type="BoxMesh" id="M156"]
+material = SubResource("Mat_roof_plank")
+size = Vector3(0.5, 0.03, 0.14)
+
+[sub_resource type="CylinderMesh" id="M157"]
+material = SubResource("Mat_wood")
+top_radius = 0.07
+bottom_radius = 0.06
+height = 0.32
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M158"]
+material = SubResource("Mat_rust")
+size = Vector3(0.21895, 0.035, 0.04535)
+
+[sub_resource type="BoxMesh" id="M159"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.26028, 0.035, 0.0486)
+
+[sub_resource type="BoxMesh" id="M160"]
+material = SubResource("Mat_steel")
+size = Vector3(0.31571, 0.035, 0.06316)
+
+[sub_resource type="BoxMesh" id="M161"]
+material = SubResource("Mat_rust")
+size = Vector3(0.15463, 0.035, 0.04523)
+
+[sub_resource type="BoxMesh" id="M162"]
+material = SubResource("Mat_rust")
+size = Vector3(0.33653, 0.035, 0.0648)
+
+[sub_resource type="BoxMesh" id="M163"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.30483, 0.035, 0.04387)
+
+[sub_resource type="BoxMesh" id="M164"]
+material = SubResource("Mat_steel")
+size = Vector3(0.21639, 0.035, 0.04257)
+
+[sub_resource type="BoxMesh" id="M165"]
+material = SubResource("Mat_rust")
+size = Vector3(0.25939, 0.035, 0.06993)
+
+[sub_resource type="BoxMesh" id="M166"]
+material = SubResource("Mat_rust")
+size = Vector3(0.28758, 0.035, 0.06884)
+
+[sub_resource type="BoxMesh" id="M167"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.2227, 0.035, 0.06565)
+
+[sub_resource type="BoxMesh" id="M168"]
+material = SubResource("Mat_steel")
+size = Vector3(0.23565, 0.035, 0.05513)
+
+[sub_resource type="BoxMesh" id="M169"]
+material = SubResource("Mat_rust")
+size = Vector3(0.22075, 0.035, 0.06192)
+
+[sub_resource type="BoxMesh" id="M170"]
+material = SubResource("Mat_rust")
+size = Vector3(0.22073, 0.035, 0.04551)
+
+[sub_resource type="BoxMesh" id="M171"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.33458, 0.035, 0.07682)
+
+[sub_resource type="BoxMesh" id="M172"]
+material = SubResource("Mat_steel")
+size = Vector3(0.16597, 0.035, 0.063)
+
+[sub_resource type="BoxMesh" id="M173"]
+material = SubResource("Mat_rust")
+size = Vector3(0.17647, 0.035, 0.07076)
+
+[sub_resource type="BoxMesh" id="M174"]
+material = SubResource("Mat_rust")
+size = Vector3(0.20118, 0.035, 0.06879)
+
+[sub_resource type="BoxMesh" id="M175"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.35824, 0.035, 0.04986)
+
+[sub_resource type="BoxMesh" id="M176"]
+material = SubResource("Mat_steel")
+size = Vector3(0.25087, 0.035, 0.04493)
+
+[sub_resource type="BoxMesh" id="M177"]
+material = SubResource("Mat_rust")
+size = Vector3(0.29416, 0.035, 0.05063)
+
+[sub_resource type="BoxMesh" id="M178"]
+material = SubResource("Mat_rust")
+size = Vector3(0.25941, 0.035, 0.05582)
+
+[sub_resource type="BoxMesh" id="M179"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.14943, 0.035, 0.07918)
+
+[sub_resource type="BoxMesh" id="M180"]
+material = SubResource("Mat_steel")
+size = Vector3(0.25168, 0.035, 0.0599)
+
+[sub_resource type="BoxMesh" id="M181"]
+material = SubResource("Mat_rust")
+size = Vector3(0.13726, 0.035, 0.04946)
+
+[sub_resource type="BoxMesh" id="M182"]
+material = SubResource("Mat_rust")
+size = Vector3(0.31788, 0.035, 0.06831)
+
+[sub_resource type="BoxMesh" id="M183"]
+material = SubResource("Mat_ironbar")
+size = Vector3(0.16359, 0.035, 0.07026)
+
+[sub_resource type="BoxMesh" id="M184"]
+material = SubResource("Mat_ember")
+size = Vector3(0.2, 0.03, 0.05)
+
+[sub_resource type="BoxMesh" id="M185"]
+material = SubResource("Mat_rust")
+size = Vector3(0.2, 0.03, 0.05)
+
+[sub_resource type="BoxShape3D" id="S_0"]
+size = Vector3(0.22, 3.04025, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_1"]
+size = Vector3(0.22, 3.04025, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_2"]
+size = Vector3(0.22, 2.18962, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_3"]
+size = Vector3(0.22, 2.18962, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_4"]
+size = Vector3(3.3, 2.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="S_5"]
+size = Vector3(0.12, 2.2, 3.2)
+
+[sub_resource type="BoxShape3D" id="S_6"]
+size = Vector3(0.45, 0.3, 0.35)
+
+[sub_resource type="BoxShape3D" id="S_7"]
+size = Vector3(0.4, 0.28, 0.32)
+
+[sub_resource type="BoxShape3D" id="S_8"]
+size = Vector3(0.369, 0.2214, 1)
+
+[sub_resource type="BoxShape3D" id="S_9"]
+size = Vector3(0.22, 3.04025, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_10"]
+size = Vector3(0.22, 3.04025, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_11"]
+size = Vector3(0.22, 2.18962, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_12"]
+size = Vector3(0.22, 2.18962, 0.22)
+
+[sub_resource type="BoxShape3D" id="S_13"]
+size = Vector3(0.12, 1, 3.2)
+
+[sub_resource type="BoxShape3D" id="S_14"]
+size = Vector3(3.3, 2.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="S_15"]
+size = Vector3(0.12, 2.2, 3.2)
+
+[sub_resource type="BoxShape3D" id="S_16"]
+size = Vector3(1.5, 0.7, 1.1)
+
+[sub_resource type="BoxShape3D" id="S_17"]
+size = Vector3(1.2, 0.9, 0.6)
+
+[sub_resource type="BoxShape3D" id="S_18"]
+size = Vector3(1.2, 0.55, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_19"]
+size = Vector3(2.3, 1.1, 1.9)
+
+[sub_resource type="BoxShape3D" id="S_20"]
+size = Vector3(1.7, 1.1, 1.4)
+
+[sub_resource type="BoxShape3D" id="S_21"]
+size = Vector3(0.95, 2.9, 0.95)
+
+[sub_resource type="BoxShape3D" id="S_22"]
+size = Vector3(0.7, 0.5, 0.95)
+
+[sub_resource type="BoxShape3D" id="S_23"]
+size = Vector3(0.8, 1, 0.4)
+
+[sub_resource type="BoxShape3D" id="S_24"]
+size = Vector3(0.63, 0.72, 0.63)
+
+[sub_resource type="BoxShape3D" id="S_25"]
+size = Vector3(0.8, 0.5, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_26"]
+size = Vector3(1.9, 0.7, 1.7)
+
+[sub_resource type="BoxShape3D" id="S_27"]
+size = Vector3(0.82, 0.5535, 1.8)
+
+[sub_resource type="BoxShape3D" id="S_28"]
+size = Vector3(0.5535, 0.3321, 1.6)
+
+[sub_resource type="BoxShape3D" id="S_29"]
+size = Vector3(0.902, 0.8118, 1.9)
+
+[sub_resource type="BoxShape3D" id="S_30"]
+size = Vector3(0.615, 0.5535, 1.7)
+
+[sub_resource type="BoxShape3D" id="S_31"]
+size = Vector3(1.8, 0.4, 1)
+
+[sub_resource type="BoxShape3D" id="S_32"]
+size = Vector3(0.45, 0.3, 0.35)
+
+[sub_resource type="BoxShape3D" id="S_33"]
+size = Vector3(0.4, 0.28, 0.32)
+
+[sub_resource type="BoxShape3D" id="S_34"]
+size = Vector3(0.5, 0.35, 0.4)
+
+[sub_resource type="BoxShape3D" id="S_35"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="S_36"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_37"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_38"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_39"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_40"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_41"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_42"]
+size = Vector3(0.665, 0.76, 0.665)
+
+[sub_resource type="BoxShape3D" id="S_43"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_44"]
+size = Vector3(0.665, 0.76, 0.665)
+
+[sub_resource type="BoxShape3D" id="S_45"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_46"]
+size = Vector3(0.665, 0.76, 0.665)
+
+[sub_resource type="BoxShape3D" id="S_47"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_48"]
+size = Vector3(0.665, 0.76, 0.665)
+
+[sub_resource type="BoxShape3D" id="S_49"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_50"]
+size = Vector3(0.63, 0.72, 0.63)
+
+[sub_resource type="BoxShape3D" id="S_51"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_52"]
+size = Vector3(0.63, 0.63, 0.72)
+
+[sub_resource type="BoxShape3D" id="S_53"]
+size = Vector3(0.63, 0.72, 0.63)
+
+[node name="TukangBesi" type="Node3D"]
+
+[node name="BengkelKiri" type="Node3D" parent="."]
+
+[node name="Lantai" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.3, 0.03, 1.9)
+mesh = SubResource("M0")
+
+[node name="AlasAtap" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -3.27435, 2.675, 1.97048)
+mesh = SubResource("M1")
+
+[node name="Papan" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.86568, 3.1915, 0.34582)
+mesh = SubResource("M2")
+
+[node name="Papan_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.74539, 3.11043, 0.6763)
+mesh = SubResource("M2")
+
+[node name="Papan_3" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.62721, 3.00616, 1.00099)
+mesh = SubResource("M2")
+
+[node name="Papan_4" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.50693, 2.92509, 1.33148)
+mesh = SubResource("M2")
+
+[node name="Papan_5" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.38875, 2.82082, 1.65617)
+mesh = SubResource("M2")
+
+[node name="Papan_6" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.26846, 2.73975, 1.98665)
+mesh = SubResource("M2")
+
+[node name="Papan_7" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.15028, 2.63549, 2.31134)
+mesh = SubResource("M2")
+
+[node name="Papan_8" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -3.03, 2.55441, 2.64183)
+mesh = SubResource("M2")
+
+[node name="Papan_9" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -2.91182, 2.45015, 2.96652)
+mesh = SubResource("M2")
+
+[node name="Papan_10" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -2.79153, 2.36908, 3.297)
+mesh = SubResource("M2")
+
+[node name="Papan_11" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.1022, 0.32639, 0, 0.95431, -0.29881, -0.34202, 0.28079, 0.89676, -2.67336, 2.26481, 3.62169)
+mesh = SubResource("M2")
+
+[node name="Lisplang" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -5.01221, 2.71299, 2.61941)
+mesh = SubResource("M3")
+
+[node name="Lisplang_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -1.52595, 2.71299, 1.35051)
+mesh = SubResource("M3")
+
+[node name="TepiDepan" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -2.61254, 2.17, 3.78878)
+mesh = SubResource("M4")
+
+[node name="TepiBelakang" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -3.93616, 3.18, 0.15217)
+mesh = SubResource("M4")
+
+[node name="Tiang" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.39773, 1.52013, 0.96083)
+mesh = SubResource("M5")
+
+[node name="AlasTiang" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.39773, 0.07, 0.96083)
+mesh = SubResource("M6")
+
+[node name="Tiang_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.29674, 1.52013, -0.16784)
+mesh = SubResource("M5")
+
+[node name="AlasTiang_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.29674, 0.07, -0.16784)
+mesh = SubResource("M6")
+
+[node name="Tiang_3" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.30326, 1.09481, 3.96784)
+mesh = SubResource("M7")
+
+[node name="AlasTiang_3" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.30326, 0.07, 3.96784)
+mesh = SubResource("M6")
+
+[node name="Tiang_4" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -1.20227, 1.09481, 2.83917)
+mesh = SubResource("M7")
+
+[node name="AlasTiang_4" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -1.20227, 0.07, 2.83917)
+mesh = SubResource("M6")
+
+[node name="PlatAtas" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.84723, 2.94025, 0.39649)
+mesh = SubResource("M8")
+
+[node name="PlatAtas_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.75277, 2.08962, 3.40351)
+mesh = SubResource("M8")
+
+[node name="BalokMiring" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -4.85049, 2.51494, 2.46433)
+mesh = SubResource("M9")
+
+[node name="BalokMiring_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0.08787, 0.33054, 0, 0.96644, -0.2569, -0.34202, 0.24141, 0.90815, -1.74951, 2.51494, 1.33567)
+mesh = SubResource("M9")
+
+[node name="DindingBelakang" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.84723, 1.1, 0.39649)
+mesh = SubResource("M10")
+
+[node name="DindingSisi" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.85049, 1.1, 2.46433)
+mesh = SubResource("M11")
+
+[node name="SegitigaSisi" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, -4.85049, 2.6, 2.46433)
+mesh = SubResource("M12")
+
+[node name="RelTengah" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.81291, 1.2, 2.45065)
+mesh = SubResource("M13")
+
+[node name="RelTengahB" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.83355, 1.2, 0.43408)
+mesh = SubResource("M14")
+
+[node name="RelBawah" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.81291, 0.3, 2.45065)
+mesh = SubResource("M13")
+
+[node name="TiangSisi" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.0215, 1.1, 1.99449)
+mesh = SubResource("M15")
+
+[node name="TiangSisi_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.64528, 1.1, 3.02815)
+mesh = SubResource("M15")
+
+[node name="TiangBelakang" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.35038, 1.1, 0.62219)
+mesh = SubResource("M16")
+
+[node name="TiangBelakang_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.31672, 1.1, 0.24597)
+mesh = SubResource("M16")
+
+[node name="SikuSamping" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.66446, -0.66446, 0.34202, 0.70711, 0.70711, 0, -0.24184, 0.24184, 0.93969, -2.65382, 2.49025, -0.03787)
+mesh = SubResource("M17")
+
+[node name="SikuSamping_2" type="MeshInstance3D" parent="BengkelKiri"]
+transform = Transform3D(0.66446, -0.66446, 0.34202, 0.70711, 0.70711, 0, -0.24184, 0.24184, 0.93969, -1.55936, 1.63962, 2.96914)
+mesh = SubResource("M17")
+
+[node name="IsiKiri" type="Node3D" parent="."]
+
+[node name="MejaKerja" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.86416, 0.92, 0.93474)
+mesh = SubResource("M18")
+
+[node name="KakiMeja" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.71852, 0.44, 0.92645)
+mesh = SubResource("M19")
+
+[node name="KakiMeja_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.51331, 0.44, 1.49027)
+mesh = SubResource("M19")
+
+[node name="KakiMeja_3" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.21501, 0.44, 0.37922)
+mesh = SubResource("M19")
+
+[node name="KakiMeja_4" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.0098, 0.44, 0.94303)
+mesh = SubResource("M19")
+
+[node name="RakBawahMeja" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.86416, 0.3, 0.93474)
+mesh = SubResource("M20")
+
+[node name="RagumDasar" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.42798, 1.04, 1.13995)
+mesh = SubResource("M21")
+
+[node name="RagumRahang" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.40746, 1.18, 1.19634)
+mesh = SubResource("M22")
+
+[node name="RagumRahang_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.4485, 1.18, 1.08357)
+mesh = SubResource("M22")
+
+[node name="RagumTuas" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, -4.36983, 1.1, 1.2997)
+mesh = SubResource("M23")
+
+[node name="BesiMeja" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.0008, 1, 1.1441)
+mesh = SubResource("M24")
+
+[node name="BesiMeja_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -3.67785, 1, 1.15426)
+mesh = SubResource("M25")
+
+[node name="BesiMeja_3" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, -3.3549, 1, 1.16441)
+mesh = SubResource("M24")
+
+[node name="Palu" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.46272, 1, 0.57579)
+mesh = SubResource("M26")
+
+[node name="PaluKepala" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.29357, 1.02, 0.51423)
+mesh = SubResource("M27")
+
+[node name="Penjepit" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -3.86848, 0.99, 0.77669)
+mesh = SubResource("M28")
+
+[node name="RakDinding" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.76173, 1.45, 0.63141)
+mesh = SubResource("M29")
+
+[node name="RakSiku" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.98333, 1.3, 1.07604)
+mesh = SubResource("M30")
+
+[node name="RakSiku_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.54013, 1.3, 0.18679)
+mesh = SubResource("M30")
+
+[node name="RakDinding_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.76173, 1.95, 0.63141)
+mesh = SubResource("M29")
+
+[node name="RakSiku_3" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.98333, 1.8, 1.07604)
+mesh = SubResource("M30")
+
+[node name="RakSiku_4" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.54013, 1.8, 0.18679)
+mesh = SubResource("M30")
+
+[node name="BesiRak" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.92387, 0, 0.38271, 0, 1, 0, -0.38271, 0, 0.92387, -4.79539, 1.52, 1.00764)
+mesh = SubResource("M31")
+
+[node name="BesiRak_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.8834, 0, 0.46861, 0, 1, 0, -0.46861, 0, 0.8834, -4.43831, 1.52, 0.87767)
+mesh = SubResource("M32")
+
+[node name="BesiRak_3" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.90248, 0, 0.43073, 0, 1, 0, -0.43073, 0, 0.90248, -4.08122, 1.52, 0.7477)
+mesh = SubResource("M33")
+
+[node name="BesiRak_4" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.96813, 0, 0.25045, 0, 1, 0, -0.25045, 0, 0.96813, -3.72414, 1.52, 0.61773)
+mesh = SubResource("M31")
+
+[node name="BesiRak_5" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.96125, 0, 0.27569, 0, 1, 0, -0.27569, 0, 0.96125, -3.36706, 1.52, 0.48777)
+mesh = SubResource("M32")
+
+[node name="BesiRak_6" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.88724, 0, 0.4613, 0, 1, 0, -0.4613, 0, 0.88724, -3.00997, 1.52, 0.3578)
+mesh = SubResource("M33")
+
+[node name="BesiRak_7" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.98449, 0, 0.17546, 0, 1, 0, -0.17546, 0, 0.98449, -2.65289, 1.52, 0.22783)
+mesh = SubResource("M31")
+
+[node name="KotakRak" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.70142, 2.08, 0.97344)
+mesh = SubResource("M34")
+
+[node name="KotakRak_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.23157, 2.08, 0.80243)
+mesh = SubResource("M34")
+
+[node name="KotakRak_3" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.76173, 2.08, 0.63141)
+mesh = SubResource("M34")
+
+[node name="KotakRak_4" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.29188, 2.08, 0.4604)
+mesh = SubResource("M34")
+
+[node name="KotakRak_5" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.82203, 2.08, 0.28939)
+mesh = SubResource("M34")
+
+[node name="BatangGantung" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.80277, 2.25, 0.51865)
+mesh = SubResource("M35")
+
+[node name="GagangPalu" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.27262, 1.98, 0.68966)
+mesh = SubResource("M36")
+
+[node name="KepalaPalu" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.26578, 2.2, 0.70846)
+mesh = SubResource("M37")
+
+[node name="Penjepit_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93454, -0.09822, 0.34202, 0.10453, 0.99452, 0, -0.34015, 0.03575, 0.93969, -3.96252, 2, 0.5768)
+mesh = SubResource("M38")
+
+[node name="Penjepit_3" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93454, 0.09822, 0.34202, -0.10453, 0.99452, 0, -0.34015, -0.03575, 0.93969, -3.92493, 2, 0.56311)
+mesh = SubResource("M38")
+
+[node name="GagangPalu_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.61483, 1.98, 0.45025)
+mesh = SubResource("M36")
+
+[node name="KepalaPalu_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.60799, 2.2, 0.46904)
+mesh = SubResource("M37")
+
+[node name="Penjepit_4" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93454, -0.09822, 0.34202, 0.10453, 0.99452, 0, -0.34015, 0.03575, 0.93969, -3.30473, 2, 0.33738)
+mesh = SubResource("M38")
+
+[node name="Penjepit_5" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93454, 0.09822, 0.34202, -0.10453, 0.99452, 0, -0.34015, -0.03575, 0.93969, -3.26714, 2, 0.3237)
+mesh = SubResource("M38")
+
+[node name="BatuAsah" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0, -0.93969, 0.34202, 1, 0, 0, 0, 0.34202, 0.93969, -4.35076, 0.62, 2.22924)
+mesh = SubResource("M39")
+
+[node name="BatuAsahKaki" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.46353, 0.3, 2.27028)
+mesh = SubResource("M40")
+
+[node name="BatuAsahKaki_2" type="MeshInstance3D" parent="IsiKiri"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.238, 0.3, 2.1882)
+mesh = SubResource("M40")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="IK1_Kotak" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -3.99181, 0.15, 2.63068)
+mesh = SubResource("M41")
+
+[node name="IK1_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -3.99181, 0.32, 2.63068)
+mesh = SubResource("M42")
+
+[node name="IK1_Sabuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -4.11101, 0.15, 2.69406)
+mesh = SubResource("M43")
+
+[node name="IK1_Sabuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -3.87262, 0.15, 2.5673)
+mesh = SubResource("M43")
+
+[node name="IK2_Kotak" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.73962, 0.14, 3.17739)
+mesh = SubResource("M44")
+
+[node name="IK2_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.73962, 0.3, 3.17739)
+mesh = SubResource("M45")
+
+[node name="IK2_Sabuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.85845, 0.14, 3.1941)
+mesh = SubResource("M46")
+
+[node name="IK2_Sabuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.62079, 0.14, 3.16069)
+mesh = SubResource("M46")
+
+[node name="G1_Kotak" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 2.7, 0.15, 1.1)
+mesh = SubResource("M41")
+
+[node name="G1_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 2.7, 0.32, 1.1)
+mesh = SubResource("M42")
+
+[node name="G1_Sabuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 2.57765, 0.15, 1.04295)
+mesh = SubResource("M43")
+
+[node name="G1_Sabuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 2.82235, 0.15, 1.15705)
+mesh = SubResource("M43")
+
+[node name="G2_Kotak" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 2.75, 0.48, 1.1)
+mesh = SubResource("M44")
+
+[node name="G2_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 2.75, 0.64, 1.1)
+mesh = SubResource("M45")
+
+[node name="G2_Sabuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 2.63046, 0.48, 1.08954)
+mesh = SubResource("M46")
+
+[node name="G2_Sabuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 2.86954, 0.48, 1.11046)
+mesh = SubResource("M46")
+
+[node name="G3_Kotak" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 4.2, 0.175, 2.3)
+mesh = SubResource("M47")
+
+[node name="G3_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 4.2, 0.37, 2.3)
+mesh = SubResource("M48")
+
+[node name="G3_Sabuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 4.05905, 0.175, 2.3513)
+mesh = SubResource("M49")
+
+[node name="G3_Sabuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 4.34095, 0.175, 2.2487)
+mesh = SubResource("M49")
+
+[node name="Tenda0_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.6, 0.3, 3.9)
+mesh = SubResource("M50")
+
+[node name="Tenda0_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.28569, 0.3, 3.69589)
+mesh = SubResource("M51")
+
+[node name="Tenda0_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.39589, 0.3, 4.21431)
+mesh = SubResource("M51")
+
+[node name="Tenda0_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.80411, 0.3, 3.58569)
+mesh = SubResource("M51")
+
+[node name="Tenda0_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.91431, 0.3, 4.10411)
+mesh = SubResource("M51")
+
+[node name="Tenda0_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.5449, 0.035, 3.64079)
+mesh = SubResource("M52")
+
+[node name="Tenda0_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.34079, 0.035, 3.9551)
+mesh = SubResource("M53")
+
+[node name="Tenda0_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.6551, 0.035, 4.15921)
+mesh = SubResource("M52")
+
+[node name="Tenda0_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.85921, 0.035, 3.8449)
+mesh = SubResource("M53")
+
+[node name="Tenda0_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.5449, 0.565, 3.64079)
+mesh = SubResource("M52")
+
+[node name="Tenda0_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.34079, 0.565, 3.9551)
+mesh = SubResource("M53")
+
+[node name="Tenda0_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.6551, 0.565, 4.15921)
+mesh = SubResource("M52")
+
+[node name="Tenda0_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.85921, 0.565, 3.8449)
+mesh = SubResource("M53")
+
+[node name="Tenda1_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.3, 0.275, 4.2)
+mesh = SubResource("M54")
+
+[node name="Tenda1_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.10532, 0.275, 3.92197)
+mesh = SubResource("M55")
+
+[node name="Tenda1_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.02197, 0.275, 4.39468)
+mesh = SubResource("M55")
+
+[node name="Tenda1_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.57803, 0.275, 4.00532)
+mesh = SubResource("M55")
+
+[node name="Tenda1_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.49468, 0.275, 4.47803)
+mesh = SubResource("M55")
+
+[node name="Tenda1_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.34168, 0.035, 3.96365)
+mesh = SubResource("M56")
+
+[node name="Tenda1_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.06365, 0.035, 4.15832)
+mesh = SubResource("M57")
+
+[node name="Tenda1_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.25832, 0.035, 4.43635)
+mesh = SubResource("M56")
+
+[node name="Tenda1_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.53635, 0.035, 4.24168)
+mesh = SubResource("M57")
+
+[node name="Tenda1_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.34168, 0.515, 3.96365)
+mesh = SubResource("M56")
+
+[node name="Tenda1_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.06365, 0.515, 4.15832)
+mesh = SubResource("M57")
+
+[node name="Tenda1_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.25832, 0.515, 4.43635)
+mesh = SubResource("M56")
+
+[node name="Tenda1_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.53635, 0.515, 4.24168)
+mesh = SubResource("M57")
+
+[node name="Tenda2_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.5, 0.25, 4.6)
+mesh = SubResource("M58")
+
+[node name="Tenda2_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.21428, 0.25, 4.49601)
+mesh = SubResource("M59")
+
+[node name="Tenda2_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.39601, 0.25, 4.88572)
+mesh = SubResource("M59")
+
+[node name="Tenda2_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.60399, 0.25, 4.31428)
+mesh = SubResource("M59")
+
+[node name="Tenda2_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.78572, 0.25, 4.70399)
+mesh = SubResource("M59")
+
+[node name="Tenda2_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.40914, 0.035, 4.40514)
+mesh = SubResource("M60")
+
+[node name="Tenda2_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.30514, 0.035, 4.69086)
+mesh = SubResource("M61")
+
+[node name="Tenda2_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.59086, 0.035, 4.79486)
+mesh = SubResource("M60")
+
+[node name="Tenda2_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.69486, 0.035, 4.50914)
+mesh = SubResource("M61")
+
+[node name="Tenda2_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.40914, 0.465, 4.40514)
+mesh = SubResource("M60")
+
+[node name="Tenda2_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.30514, 0.465, 4.69086)
+mesh = SubResource("M61")
+
+[node name="Tenda2_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.59086, 0.465, 4.79486)
+mesh = SubResource("M60")
+
+[node name="Tenda2_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.69486, 0.465, 4.50914)
+mesh = SubResource("M61")
+
+[node name="Tenda3_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.3, 0.25, 3.4)
+mesh = SubResource("M58")
+
+[node name="Tenda3_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.06708, 0.25, 3.20456)
+mesh = SubResource("M59")
+
+[node name="Tenda3_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.10456, 0.25, 3.63292)
+mesh = SubResource("M59")
+
+[node name="Tenda3_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.49544, 0.25, 3.16708)
+mesh = SubResource("M59")
+
+[node name="Tenda3_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.53292, 0.25, 3.59544)
+mesh = SubResource("M59")
+
+[node name="Tenda3_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.28126, 0.035, 3.18582)
+mesh = SubResource("M60")
+
+[node name="Tenda3_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.08582, 0.035, 3.41874)
+mesh = SubResource("M61")
+
+[node name="Tenda3_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.31874, 0.035, 3.61418)
+mesh = SubResource("M60")
+
+[node name="Tenda3_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.51418, 0.035, 3.38126)
+mesh = SubResource("M61")
+
+[node name="Tenda3_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.28126, 0.465, 3.18582)
+mesh = SubResource("M60")
+
+[node name="Tenda3_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.08582, 0.465, 3.41874)
+mesh = SubResource("M61")
+
+[node name="Tenda3_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.31874, 0.465, 3.61418)
+mesh = SubResource("M60")
+
+[node name="Tenda3_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.51418, 0.465, 3.38126)
+mesh = SubResource("M61")
+
+[node name="Tenda4_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.55, 0.85, 3.9)
+mesh = SubResource("M58")
+
+[node name="Tenda4_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.2471, 0.85, 3.8735)
+mesh = SubResource("M59")
+
+[node name="Tenda4_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.5235, 0.85, 4.2029)
+mesh = SubResource("M59")
+
+[node name="Tenda4_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.5765, 0.85, 3.5971)
+mesh = SubResource("M59")
+
+[node name="Tenda4_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.8529, 0.85, 3.9265)
+mesh = SubResource("M59")
+
+[node name="Tenda4_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.4118, 0.635, 3.7353)
+mesh = SubResource("M60")
+
+[node name="Tenda4_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.3853, 0.635, 4.0382)
+mesh = SubResource("M61")
+
+[node name="Tenda4_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.6882, 0.635, 4.0647)
+mesh = SubResource("M60")
+
+[node name="Tenda4_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.7147, 0.635, 3.7618)
+mesh = SubResource("M61")
+
+[node name="Tenda4_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.4118, 1.065, 3.7353)
+mesh = SubResource("M60")
+
+[node name="Tenda4_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.3853, 1.065, 4.0382)
+mesh = SubResource("M61")
+
+[node name="Tenda4_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.6882, 1.065, 4.0647)
+mesh = SubResource("M60")
+
+[node name="Tenda4_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.7147, 1.065, 3.7618)
+mesh = SubResource("M61")
+
+[node name="Tenda5_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.8, 0.275, 4.8)
+mesh = SubResource("M54")
+
+[node name="Tenda5_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.65656, 0.275, 4.49239)
+mesh = SubResource("M55")
+
+[node name="Tenda5_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.49239, 0.275, 4.94344)
+mesh = SubResource("M55")
+
+[node name="Tenda5_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 6.10761, 0.275, 4.65656)
+mesh = SubResource("M55")
+
+[node name="Tenda5_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.94344, 0.275, 5.10761)
+mesh = SubResource("M55")
+
+[node name="Tenda5_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.88208, 0.035, 4.57447)
+mesh = SubResource("M56")
+
+[node name="Tenda5_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.57447, 0.035, 4.71792)
+mesh = SubResource("M57")
+
+[node name="Tenda5_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.71792, 0.035, 5.02553)
+mesh = SubResource("M56")
+
+[node name="Tenda5_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 6.02553, 0.035, 4.88208)
+mesh = SubResource("M57")
+
+[node name="Tenda5_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.88208, 0.515, 4.57447)
+mesh = SubResource("M56")
+
+[node name="Tenda5_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.57447, 0.515, 4.71792)
+mesh = SubResource("M57")
+
+[node name="Tenda5_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.71792, 0.515, 5.02553)
+mesh = SubResource("M56")
+
+[node name="Tenda5_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 6.02553, 0.515, 4.88208)
+mesh = SubResource("M57")
+
+[node name="Tumpukan" type="Node3D" parent="."]
+
+[node name="IK_Batang" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(-0.34202, 0.93969, 0, 0, 0, -1, -0.93969, -0.34202, 0, -1.90799, 0.06, 2.21596)
+mesh = SubResource("M62")
+
+[node name="IK_Batang_2" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(-0.34202, 0.93969, 0, 0, 0, -1, -0.93969, -0.34202, 0, -1.95006, 0.06, 2.10038)
+mesh = SubResource("M62")
+
+[node name="IK_Batang_3" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(-0.34202, 0.93969, 0, 0, 0, -1, -0.93969, -0.34202, 0, -1.99212, 0.06, 1.98479)
+mesh = SubResource("M62")
+
+[node name="IK_Batang_4" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(-0.34202, 0.93969, 0, 0, 0, -1, -0.93969, -0.34202, 0, -1.92902, 0.16701, 2.15817)
+mesh = SubResource("M62")
+
+[node name="IK_Batang_5" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(-0.34202, 0.93969, 0, 0, 0, -1, -0.93969, -0.34202, 0, -1.97109, 0.16701, 2.04258)
+mesh = SubResource("M62")
+
+[node name="KayuBawah_Batang" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.02131, 0.1, 6.62996)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_2" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.2071, 0.1, 6.54332)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_3" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.3929, 0.1, 6.45668)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_4" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.57869, 0.1, 6.37004)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_5" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.11421, 0.27835, 6.58664)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_6" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.3, 0.27835, 6.5)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_7" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.48579, 0.27835, 6.41336)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_8" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.2071, 0.4567, 6.54332)
+mesh = SubResource("M63")
+
+[node name="KayuBawah_Batang_9" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 1.3929, 0.4567, 6.45668)
+mesh = SubResource("M63")
+
+[node name="KayuBawahB_Batang" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, -0.81915, 0, 0, 0, -1, 0.81915, 0.57358, 0, 0.49418, 0.09, 6.04887)
+mesh = SubResource("M64")
+
+[node name="KayuBawahB_Batang_2" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, -0.81915, 0, 0, 0, -1, 0.81915, 0.57358, 0, 0.6, 0.09, 6.2)
+mesh = SubResource("M64")
+
+[node name="KayuBawahB_Batang_3" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, -0.81915, 0, 0, 0, -1, 0.81915, 0.57358, 0, 0.70582, 0.09, 6.35113)
+mesh = SubResource("M64")
+
+[node name="KayuBawahB_Batang_4" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, -0.81915, 0, 0, 0, -1, 0.81915, 0.57358, 0, 0.54709, 0.25051, 6.12443)
+mesh = SubResource("M64")
+
+[node name="KayuBawahB_Batang_5" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, -0.81915, 0, 0, 0, -1, 0.81915, 0.57358, 0, 0.65291, 0.25051, 6.27557)
+mesh = SubResource("M64")
+
+[node name="BatangKanan_Batang" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.70599, 0.11, -1.02292)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_2" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.83533, 0.11, -1.20764)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_3" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.96467, 0.11, -1.39236)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_4" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.09401, 0.11, -1.57708)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_5" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.77066, 0.30618, -1.11528)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_6" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.9, 0.30618, -1.3)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_7" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.02934, 0.30618, -1.48472)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_8" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.83533, 0.50237, -1.20764)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_9" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.96467, 0.50237, -1.39236)
+mesh = SubResource("M65")
+
+[node name="BatangKanan_Batang_10" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 6.9, 0.69855, -1.3)
+mesh = SubResource("M65")
+
+[node name="BatangKananB_Batang" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.18242, 0.1, -2.23207)
+mesh = SubResource("M66")
+
+[node name="BatangKananB_Batang_2" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.3, 0.1, -2.4)
+mesh = SubResource("M66")
+
+[node name="BatangKananB_Batang_3" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.41758, 0.1, -2.56793)
+mesh = SubResource("M66")
+
+[node name="BatangKananB_Batang_4" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.24121, 0.27835, -2.31604)
+mesh = SubResource("M66")
+
+[node name="BatangKananB_Batang_5" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.35879, 0.27835, -2.48396)
+mesh = SubResource("M66")
+
+[node name="BatangKananB_Batang_6" type="MeshInstance3D" parent="Tumpukan"]
+transform = Transform3D(0.57358, 0.81915, 0, 0, 0, -1, -0.81915, 0.57358, 0, 7.3, 0.4567, -2.4)
+mesh = SubResource("M66")
+
+[node name="BengkelKanan" type="Node3D" parent="."]
+
+[node name="Lantai" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.3, 0.03, -3)
+mesh = SubResource("M0")
+
+[node name="AlasAtap" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 2.35303, 2.675, -2.94697)
+mesh = SubResource("M1")
+
+[node name="Papan" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 1.1305, 3.1915, -4.1695)
+mesh = SubResource("M2")
+
+[node name="Papan_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 1.37918, 3.11043, -3.92082)
+mesh = SubResource("M2")
+
+[node name="Papan_3" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 1.62351, 3.00616, -3.67649)
+mesh = SubResource("M2")
+
+[node name="Papan_4" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 1.87219, 2.92509, -3.42781)
+mesh = SubResource("M2")
+
+[node name="Papan_5" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 2.11652, 2.82082, -3.18348)
+mesh = SubResource("M2")
+
+[node name="Papan_6" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 2.3652, 2.73975, -2.9348)
+mesh = SubResource("M2")
+
+[node name="Papan_7" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 2.60953, 2.63549, -2.69047)
+mesh = SubResource("M2")
+
+[node name="Papan_8" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 2.85821, 2.55441, -2.44179)
+mesh = SubResource("M2")
+
+[node name="Papan_9" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 3.10254, 2.45015, -2.19746)
+mesh = SubResource("M2")
+
+[node name="Papan_10" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 3.35122, 2.36908, -1.94878)
+mesh = SubResource("M2")
+
+[node name="Papan_11" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.21129, 0.6748, 0, 0.95431, -0.29881, -0.70711, 0.21129, 0.6748, 3.59555, 2.26481, -1.70445)
+mesh = SubResource("M2")
+
+[node name="Lisplang" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 1.05225, 2.71299, -1.62438)
+mesh = SubResource("M3")
+
+[node name="Lisplang_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 3.67562, 2.71299, -4.24775)
+mesh = SubResource("M3")
+
+[node name="TepiDepan" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 3.72128, 2.17, -1.57872)
+mesh = SubResource("M4")
+
+[node name="TepiBelakang" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 0.98478, 3.18, -4.31522)
+mesh = SubResource("M4")
+
+[node name="Tiang" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.33536, 1.52013, -5.2981)
+mesh = SubResource("M5")
+
+[node name="AlasTiang" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.33536, 0.07, -5.2981)
+mesh = SubResource("M6")
+
+[node name="Tiang_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.0019, 1.52013, -2.96464)
+mesh = SubResource("M5")
+
+[node name="AlasTiang_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.0019, 0.07, -2.96464)
+mesh = SubResource("M6")
+
+[node name="Tiang_3" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 4.5981, 1.09481, -3.03536)
+mesh = SubResource("M7")
+
+[node name="AlasTiang_3" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 4.5981, 0.07, -3.03536)
+mesh = SubResource("M6")
+
+[node name="Tiang_4" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.26464, 1.09481, -0.7019)
+mesh = SubResource("M7")
+
+[node name="AlasTiang_4" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.26464, 0.07, -0.7019)
+mesh = SubResource("M6")
+
+[node name="PlatAtas" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.16863, 2.94025, -4.13137)
+mesh = SubResource("M8")
+
+[node name="PlatAtas_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.43137, 2.08962, -1.86863)
+mesh = SubResource("M8")
+
+[node name="BalokMiring" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 3.46673, 2.51494, -4.16673)
+mesh = SubResource("M9")
+
+[node name="BalokMiring_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0.18166, 0.68337, 0, 0.96644, -0.2569, -0.70711, 0.18166, 0.68337, 1.13327, 2.51494, -1.83327)
+mesh = SubResource("M9")
+
+[node name="DindingBelakang" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.16863, 1.1, -4.13137)
+mesh = SubResource("M10")
+
+[node name="DindingSisi" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.46673, 1.1, -4.16673)
+mesh = SubResource("M11")
+
+[node name="SegitigaSisi" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 3.46673, 2.6, -4.16673)
+mesh = SubResource("M12")
+
+[node name="RelTengah" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.43844, 1.2, -4.13844)
+mesh = SubResource("M13")
+
+[node name="RelTengahB" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.19691, 1.2, -4.10309)
+mesh = SubResource("M14")
+
+[node name="RelBawah" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.43844, 0.3, -4.13844)
+mesh = SubResource("M13")
+
+[node name="TiangSisi" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.11317, 1.1, -4.52028)
+mesh = SubResource("M15")
+
+[node name="TiangSisi_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.89099, 1.1, -3.74246)
+mesh = SubResource("M15")
+
+[node name="TiangBelakang" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.808, 1.1, -3.71418)
+mesh = SubResource("M16")
+
+[node name="TiangBelakang_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.58582, 1.1, -4.492)
+mesh = SubResource("M16")
+
+[node name="SikuSamping" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.5, 0.5, 0.70711, -0.70711, 0.70711, 0, -0.5, -0.5, 0.70711, 0.2706, 2.49025, -3.23335)
+mesh = SubResource("M17")
+
+[node name="SikuSamping_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.5, 0.5, 0.70711, -0.70711, 0.70711, 0, -0.5, -0.5, 0.70711, 2.53335, 1.63962, -0.9706)
+mesh = SubResource("M17")
+
+[node name="PagarRel" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.13327, 0.95, -1.83327)
+mesh = SubResource("M67")
+
+[node name="PagarBalok" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.28475, 0.47, -2.6818)
+mesh = SubResource("M68")
+
+[node name="PagarBalok_2" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.67365, 0.47, -2.29289)
+mesh = SubResource("M68")
+
+[node name="PagarBalok_3" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.06256, 0.47, -1.90398)
+mesh = SubResource("M68")
+
+[node name="PagarBalok_4" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.45147, 0.47, -1.51508)
+mesh = SubResource("M68")
+
+[node name="PagarBalok_5" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.84038, 0.47, -1.12617)
+mesh = SubResource("M68")
+
+[node name="PagarBalok_6" type="MeshInstance3D" parent="BengkelKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.22929, 0.47, -0.73726)
+mesh = SubResource("M68")
+
+[node name="IsiKanan" type="Node3D" parent="."]
+
+[node name="BakArang" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.94645, 0.3, -3.91924)
+mesh = SubResource("M69")
+
+[node name="BakArangBibir" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.94645, 0.62, -3.91924)
+mesh = SubResource("M70")
+
+[node name="Arang" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.14986, -0.13444, 0.97952, -0.12714, 0.98511, 0.11576, -0.9805, -0.10719, -0.16472, 2.17816, 0.71565, -4.18723)
+mesh = SubResource("M71")
+
+[node name="Arang_2" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.72237, -0.06034, -0.68887, 0.06318, 0.98626, -0.15264, 0.68862, -0.15378, -0.70863, 1.93399, 0.68055, -3.84626)
+mesh = SubResource("M71")
+
+[node name="Arang_3" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.85766, -0.31472, 0.40667, -0.2339, 0.94305, 0.23653, -0.45795, 0.10774, -0.88242, 2.13456, 0.64584, -4.49177)
+mesh = SubResource("M71")
+
+[node name="Arang_4" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.92888, 0.00122, 0.37037, -0.00164, 0.99997, -0.00739, -0.37037, -0.00747, -0.92885, 2.19401, 0.67594, -3.69483)
+mesh = SubResource("M71")
+
+[node name="Arang_5" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.97924, -0.09534, 0.17889, -0.06742, 0.98543, 0.15612, -0.19116, 0.14082, -0.9714, 1.57606, 0.62142, -3.89686)
+mesh = SubResource("M71")
+
+[node name="Arang_6" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.05425, 0.19781, 0.97874, 0.00503, 0.98022, -0.19783, -0.99851, -0.00581, -0.05417, 1.36498, 0.71961, -3.7287)
+mesh = SubResource("M71")
+
+[node name="Arang_7" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.4777, 0.01698, 0.87836, 0.00407, 0.99976, -0.02154, -0.87851, 0.01386, 0.47752, 2.35323, 0.69677, -4.05249)
+mesh = SubResource("M71")
+
+[node name="Arang_8" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.5661, 0.00384, 0.82433, -0.09237, 0.99399, 0.0588, -0.81915, -0.10943, 0.56305, 2.29082, 0.66335, -4.15253)
+mesh = SubResource("M71")
+
+[node name="Arang_9" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.75327, 0.01042, -0.65763, 0.05492, 0.99738, -0.0471, 0.65541, -0.0716, -0.75187, 1.60617, 0.71796, -3.71535)
+mesh = SubResource("M71")
+
+[node name="Arang_10" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.55643, -0.14094, 0.81885, -0.05056, 0.98943, 0.13594, -0.82935, 0.03424, -0.55767, 1.85624, 0.70117, -4.22412)
+mesh = SubResource("M71")
+
+[node name="Arang_11" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.95634, 0.16387, 0.24199, 0.19355, 0.97553, 0.10431, -0.21897, 0.14659, -0.96466, 1.47154, 0.73614, -3.76677)
+mesh = SubResource("M71")
+
+[node name="Arang_12" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.8221, -0.09073, -0.56206, 0.03568, 0.97707, -0.20992, 0.56822, -0.19263, -0.80001, 2.26782, 0.63579, -3.85021)
+mesh = SubResource("M71")
+
+[node name="Arang_13" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.81625, 0.06753, 0.57374, 0.19695, 0.96617, 0.16648, -0.54309, 0.24889, -0.80194, 1.91274, 0.6431, -3.40141)
+mesh = SubResource("M71")
+
+[node name="Arang_14" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(-0.44179, -0.23152, 0.86673, -0.2373, 0.96187, 0.13598, -0.86517, -0.1456, -0.47988, 1.98658, 0.68836, -4.09934)
+mesh = SubResource("M71")
+
+[node name="MejaBesi" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.6383, 0.82, -2.96464)
+mesh = SubResource("M72")
+
+[node name="KakiMejaBesi" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.14332, 0.4, -2.75251)
+mesh = SubResource("M73")
+
+[node name="KakiMejaBesi_2" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.42617, 0.4, -2.46967)
+mesh = SubResource("M73")
+
+[node name="KakiMejaBesi_3" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.85043, 0.4, -3.45962)
+mesh = SubResource("M73")
+
+[node name="KakiMejaBesi_4" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.13327, 0.4, -3.17678)
+mesh = SubResource("M73")
+
+[node name="Ingot" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.60294, 0.9, -2.85858)
+mesh = SubResource("M74")
+
+[node name="Ingot_2" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.62932, 0, 0.77715, 0, 1, 0, -0.77715, 0, 0.62932, 0.67365, 0.9, -2.92929)
+mesh = SubResource("M75")
+
+[node name="Ingot_3" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.54464, 0, 0.83867, 0, 1, 0, -0.83867, 0, 0.54464, 0.74437, 0.9, -3)
+mesh = SubResource("M74")
+
+[node name="Ingot_4" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, 0.45399, 0.60294, 0.96, -2.85858)
+mesh = SubResource("M75")
+
+[node name="Ingot_5" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.35837, 0, 0.93358, 0, 1, 0, -0.93358, 0, 0.35837, 0.67365, 0.96, -2.92929)
+mesh = SubResource("M74")
+
+[node name="Hasil" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, 0.42262, 1.02721, 0.89, -3.21213)
+mesh = SubResource("M76")
+
+[node name="Hasil_2" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 0.74437, 0.89, -3.28284)
+mesh = SubResource("M77")
+
+[node name="BakAir" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.04246, 0.25, -2.54038)
+mesh = SubResource("M78")
+
+[node name="Air" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.04246, 0.46, -2.54038)
+mesh = SubResource("M79")
+
+[node name="BakAirBibir" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.04246, 0.51, -2.54038)
+mesh = SubResource("M80")
+
+[node name="RakDinding" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.34541, 1.55, -3.95459)
+mesh = SubResource("M29")
+
+[node name="BesiRak" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.60842, 0, 0.79361, 0, 1, 0, -0.79361, 0, 0.60842, 0.42617, 1.62, -3.03536)
+mesh = SubResource("M81")
+
+[node name="BesiRak_2" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.71503, 0, 0.6991, 0, 1, 0, -0.6991, 0, 0.71503, 0.70901, 1.62, -3.3182)
+mesh = SubResource("M82")
+
+[node name="BesiRak_3" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.69525, 0, 0.71877, 0, 1, 0, -0.71877, 0, 0.69525, 0.99185, 1.62, -3.60104)
+mesh = SubResource("M83")
+
+[node name="BesiRak_4" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.74961, 0, 0.66188, 0, 1, 0, -0.66188, 0, 0.74961, 1.2747, 1.62, -3.88388)
+mesh = SubResource("M81")
+
+[node name="BesiRak_5" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.64243, 0, 0.76634, 0, 1, 0, -0.76634, 0, 0.64243, 1.55754, 1.62, -4.16673)
+mesh = SubResource("M82")
+
+[node name="BesiRak_6" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.81408, 0, 0.58076, 0, 1, 0, -0.58076, 0, 0.81408, 1.84038, 1.62, -4.44957)
+mesh = SubResource("M83")
+
+[node name="BesiRak_7" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.73794, 0, 0.67487, 0, 1, 0, -0.67487, 0, 0.73794, 2.12322, 1.62, -4.73241)
+mesh = SubResource("M81")
+
+[node name="Rantai" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.91109, 2.45, -4.37886)
+mesh = SubResource("M84")
+
+[node name="Pengait" type="MeshInstance3D" parent="IsiKanan"]
+transform = Transform3D(0.5, -0.5, 0.70711, 0.70711, 0.70711, 0, -0.5, 0.5, 0.70711, 1.91109, 2, -4.37886)
+mesh = SubResource("M85")
+
+[node name="Tungku" type="Node3D" parent="."]
+
+[node name="Dasar" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.34279, 0.55, -0.36604)
+mesh = SubResource("M86")
+
+[node name="AlasDasar" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.34279, 0.09, -0.36604)
+mesh = SubResource("M87")
+
+[node name="TudungMiring" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, -0.34279, 1.675, -0.36604)
+mesh = SubResource("M88")
+
+[node name="BadanCerobong" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 2.55, -0.82567)
+mesh = SubResource("M89")
+
+[node name="CincinCerobong" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 4.08, -0.82567)
+mesh = SubResource("M90")
+
+[node name="BibirCerobong" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 4.22, -0.82567)
+mesh = SubResource("M91")
+
+[node name="LubangCerobong" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 4.31, -0.82567)
+mesh = SubResource("M92")
+
+[node name="SabukBesi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 1.9, -0.82567)
+mesh = SubResource("M93")
+
+[node name="SabukBesi_2" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 2.8, -0.82567)
+mesh = SubResource("M93")
+
+[node name="SabukBesi_3" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 3.6, -0.82567)
+mesh = SubResource("M93")
+
+[node name="BingkaiApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.28072, 0.6, 0.37702)
+mesh = SubResource("M94")
+
+[node name="RuangApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.3, 0.55, 0.4)
+mesh = SubResource("M95")
+
+[node name="Bara" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.32571, 0.4, 0.43064)
+mesh = SubResource("M96")
+
+[node name="BaraAtas" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.33214, 0.55, 0.4383)
+mesh = SubResource("M97")
+
+[node name="LidahApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.75441, -0.13302, 0.64279, 0.17365, 0.98481, 0, -0.63302, 0.11162, 0.76604, 0.23652, 0.62, 0.5577)
+mesh = SubResource("M98")
+
+[node name="LidahApi_2" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.7493, 0.15927, 0.64279, -0.20791, 0.97815, 0, -0.62874, -0.13364, 0.76604, 0.48931, 0.6, 0.34558)
+mesh = SubResource("M99")
+
+[node name="AmbangApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.36428, 0.2, 0.4766)
+mesh = SubResource("M100")
+
+[node name="LintelApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.28714, 1, 0.38468)
+mesh = SubResource("M101")
+
+[node name="TiangApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.23377, 0.58, 0.82177)
+mesh = SubResource("M102")
+
+[node name="TiangApi_2" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.80805, 0.58, -0.05242)
+mesh = SubResource("M102")
+
+[node name="AlasApi" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.60854, 0.04, 0.7677)
+mesh = SubResource("M103")
+
+[node name="BaraLantai" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.31498, 0.09, 1.04014)
+mesh = SubResource("M104")
+
+[node name="BaraLantai_2" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 0.908, 0.09, 0.34672)
+mesh = SubResource("M104")
+
+[node name="BaraLantai_3" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, 0.82656, 0.09, 0.87195)
+mesh = SubResource("M104")
+
+[node name="BaraLantai_4" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, -0.0817, 0.09, 1.1119)
+mesh = SubResource("M104")
+
+[node name="Penyangga" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.90718, 0.55, 1.21714)
+mesh = SubResource("M105")
+
+[node name="Penyangga_2" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.31435, 0.55, -0.64695)
+mesh = SubResource("M105")
+
+[node name="BelowBawah" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -1.56846, 0.55, 0.66242)
+mesh = SubResource("M106")
+
+[node name="BelowAtas" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, -0.05602, 0.64034, 0, 0.99619, 0.08716, -0.64279, -0.06677, 0.76313, -1.56846, 0.9, 0.66242)
+mesh = SubResource("M106")
+
+[node name="BelowKulit" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -1.56846, 0.72, 0.66242)
+mesh = SubResource("M107")
+
+[node name="BelowKulitLipat" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -1.56846, 0.66, 0.66242)
+mesh = SubResource("M108")
+
+[node name="BelowMoncong" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0, -0.76604, 0.64279, 1, 0, 0, 0, 0.64279, 0.76604, -1.30034, 0.72, 0.43744)
+mesh = SubResource("M109")
+
+[node name="BelowTuas" type="MeshInstance3D" parent="Tungku"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -1.04807, 1.15, 1.20481)
+mesh = SubResource("M110")
+
+[node name="Landasan" type="Node3D" parent="."]
+
+[node name="Tonggak" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.31, 0.96705)
+mesh = SubResource("M111")
+
+[node name="TonggakCincin" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.12, 0.96705)
+mesh = SubResource("M112")
+
+[node name="TonggakCincin_2" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.5, 0.96705)
+mesh = SubResource("M113")
+
+[node name="Kaki" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.67, 0.96705)
+mesh = SubResource("M114")
+
+[node name="Pinggang" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.79, 0.96705)
+mesh = SubResource("M21")
+
+[node name="Muka" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.92, 0.96705)
+mesh = SubResource("M115")
+
+[node name="Tanduk" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0, 0.76604, 0.64279, -1, 0, 0, 0, -0.64279, 0.76604, 1.44688, 0.92, 0.67779)
+mesh = SubResource("M116")
+
+[node name="LubangAnvil" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.98725, 0.99, 1.06346)
+mesh = SubResource("M117")
+
+[node name="BesiPanas" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.61566, 0, 0.78801, 0, 1, 0, -0.78801, 0, 0.61566, 1.07918, 1, 0.98633)
+mesh = SubResource("M118")
+
+[node name="PaluTempa" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 0.95564, 1, 1.18137)
+mesh = SubResource("M119")
+
+[node name="PaluTempaKepala" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 0.87164, 1.03, 1.33017)
+mesh = SubResource("M27")
+
+[node name="AirQuench" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.7, 2.06462)
+mesh = SubResource("M120")
+
+[node name="KayuBakar" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 1.86242, 0.09, 0.16179)
+mesh = SubResource("M121")
+
+[node name="KayuBakar_2" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 2.01153, 0.09, 0.04391)
+mesh = SubResource("M121")
+
+[node name="KayuBakar_3" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 2.18964, 0.09, -0.03941)
+mesh = SubResource("M121")
+
+[node name="KayuBakar_4" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 1.95939, 0.25, 0.12956)
+mesh = SubResource("M121")
+
+[node name="KayuBakar_5" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 2.09608, 0.25, -0.00312)
+mesh = SubResource("M121")
+
+[node name="KayuBakar_6" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 2.02699, 0.41, 0.06234)
+mesh = SubResource("M121")
+
+[node name="KayuBakar_7" type="MeshInstance3D" parent="Landasan"]
+transform = Transform3D(0.76604, 0.64279, 0, 0, 0, -1, -0.64279, 0.76604, 0, 2.33155, 0.09, -0.16588)
+mesh = SubResource("M121")
+
+[node name="Tong" type="Node3D" parent="."]
+
+[node name="Quench_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.18, 2.06462)
+mesh = SubResource("M122")
+
+[node name="Quench_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.54, 2.06462)
+mesh = SubResource("M123")
+
+[node name="Quench_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.09, 2.06462)
+mesh = SubResource("M124")
+
+[node name="Quench_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.27, 2.06462)
+mesh = SubResource("M125")
+
+[node name="Quench_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.45, 2.06462)
+mesh = SubResource("M125")
+
+[node name="Quench_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.63, 2.06462)
+mesh = SubResource("M126")
+
+[node name="Quench_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.725, 2.06462)
+mesh = SubResource("M127")
+
+[node name="KiriB0_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.2, 4.5)
+mesh = SubResource("M128")
+
+[node name="KiriB0_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.6, 4.5)
+mesh = SubResource("M129")
+
+[node name="KiriB0_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.1, 4.5)
+mesh = SubResource("M130")
+
+[node name="KiriB0_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.3, 4.5)
+mesh = SubResource("M131")
+
+[node name="KiriB0_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.5, 4.5)
+mesh = SubResource("M131")
+
+[node name="KiriB0_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.7, 4.5)
+mesh = SubResource("M132")
+
+[node name="KiriB0_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.805, 4.5)
+mesh = SubResource("M133")
+
+[node name="KiriB1_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.19, 4.5)
+mesh = SubResource("M134")
+
+[node name="KiriB1_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.57, 4.5)
+mesh = SubResource("M135")
+
+[node name="KiriB1_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.095, 4.5)
+mesh = SubResource("M136")
+
+[node name="KiriB1_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.285, 4.5)
+mesh = SubResource("M137")
+
+[node name="KiriB1_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.475, 4.5)
+mesh = SubResource("M137")
+
+[node name="KiriB1_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.665, 4.5)
+mesh = SubResource("M138")
+
+[node name="KiriB1_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.765, 4.5)
+mesh = SubResource("M139")
+
+[node name="KiriB2_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.2, 5.25)
+mesh = SubResource("M128")
+
+[node name="KiriB2_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.6, 5.25)
+mesh = SubResource("M129")
+
+[node name="KiriB2_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.1, 5.25)
+mesh = SubResource("M130")
+
+[node name="KiriB2_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.3, 5.25)
+mesh = SubResource("M131")
+
+[node name="KiriB2_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.5, 5.25)
+mesh = SubResource("M131")
+
+[node name="KiriB2_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.7, 5.25)
+mesh = SubResource("M132")
+
+[node name="KiriB2_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.805, 5.25)
+mesh = SubResource("M133")
+
+[node name="KiriB3_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.19, 5.25)
+mesh = SubResource("M134")
+
+[node name="KiriB3_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.57, 5.25)
+mesh = SubResource("M135")
+
+[node name="KiriB3_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.095, 5.25)
+mesh = SubResource("M136")
+
+[node name="KiriB3_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.285, 5.25)
+mesh = SubResource("M137")
+
+[node name="KiriB3_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.475, 5.25)
+mesh = SubResource("M137")
+
+[node name="KiriB3_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.665, 5.25)
+mesh = SubResource("M138")
+
+[node name="KiriB3_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.765, 5.25)
+mesh = SubResource("M139")
+
+[node name="KiriB4_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.2, 6)
+mesh = SubResource("M128")
+
+[node name="KiriB4_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.6, 6)
+mesh = SubResource("M129")
+
+[node name="KiriB4_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.1, 6)
+mesh = SubResource("M130")
+
+[node name="KiriB4_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.3, 6)
+mesh = SubResource("M131")
+
+[node name="KiriB4_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.5, 6)
+mesh = SubResource("M131")
+
+[node name="KiriB4_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.7, 6)
+mesh = SubResource("M132")
+
+[node name="KiriB4_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.805, 6)
+mesh = SubResource("M133")
+
+[node name="KiriB5_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.19, 6)
+mesh = SubResource("M134")
+
+[node name="KiriB5_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.57, 6)
+mesh = SubResource("M135")
+
+[node name="KiriB5_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.095, 6)
+mesh = SubResource("M136")
+
+[node name="KiriB5_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.285, 6)
+mesh = SubResource("M137")
+
+[node name="KiriB5_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.475, 6)
+mesh = SubResource("M137")
+
+[node name="KiriB5_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.665, 6)
+mesh = SubResource("M138")
+
+[node name="KiriB5_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.765, 6)
+mesh = SubResource("M139")
+
+[node name="KananA0_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.2, -2.4)
+mesh = SubResource("M128")
+
+[node name="KananA0_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.6, -2.4)
+mesh = SubResource("M129")
+
+[node name="KananA0_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.1, -2.4)
+mesh = SubResource("M130")
+
+[node name="KananA0_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.3, -2.4)
+mesh = SubResource("M131")
+
+[node name="KananA0_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -2.4)
+mesh = SubResource("M131")
+
+[node name="KananA0_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.7, -2.4)
+mesh = SubResource("M132")
+
+[node name="KananA0_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.805, -2.4)
+mesh = SubResource("M133")
+
+[node name="KananA1_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.19, -2.95)
+mesh = SubResource("M134")
+
+[node name="KananA1_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.57, -2.95)
+mesh = SubResource("M135")
+
+[node name="KananA1_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.095, -2.95)
+mesh = SubResource("M136")
+
+[node name="KananA1_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.285, -2.95)
+mesh = SubResource("M137")
+
+[node name="KananA1_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.475, -2.95)
+mesh = SubResource("M137")
+
+[node name="KananA1_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.665, -2.95)
+mesh = SubResource("M138")
+
+[node name="KananA1_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.765, -2.95)
+mesh = SubResource("M139")
+
+[node name="KananA2_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.2, -3.15)
+mesh = SubResource("M128")
+
+[node name="KananA2_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.6, -3.15)
+mesh = SubResource("M129")
+
+[node name="KananA2_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.1, -3.15)
+mesh = SubResource("M130")
+
+[node name="KananA2_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.3, -3.15)
+mesh = SubResource("M131")
+
+[node name="KananA2_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.5, -3.15)
+mesh = SubResource("M131")
+
+[node name="KananA2_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.7, -3.15)
+mesh = SubResource("M132")
+
+[node name="KananA2_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.805, -3.15)
+mesh = SubResource("M133")
+
+[node name="KananA3_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.18, -1.8)
+mesh = SubResource("M122")
+
+[node name="KananA3_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.54, -1.8)
+mesh = SubResource("M123")
+
+[node name="KananA3_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.09, -1.8)
+mesh = SubResource("M124")
+
+[node name="KananA3_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.27, -1.8)
+mesh = SubResource("M125")
+
+[node name="KananA3_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.45, -1.8)
+mesh = SubResource("M125")
+
+[node name="KananA3_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.63, -1.8)
+mesh = SubResource("M126")
+
+[node name="KananA3_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.725, -1.8)
+mesh = SubResource("M127")
+
+[node name="KananA4_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.2, -3.5)
+mesh = SubResource("M128")
+
+[node name="KananA4_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.6, -3.5)
+mesh = SubResource("M129")
+
+[node name="KananA4_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.1, -3.5)
+mesh = SubResource("M130")
+
+[node name="KananA4_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.3, -3.5)
+mesh = SubResource("M131")
+
+[node name="KananA4_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.5, -3.5)
+mesh = SubResource("M131")
+
+[node name="KananA4_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.7, -3.5)
+mesh = SubResource("M132")
+
+[node name="KananA4_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.805, -3.5)
+mesh = SubResource("M133")
+
+[node name="KananRbn_Rbn" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, 6.36156, 0.297, -4.03086)
+mesh = SubResource("M122")
+
+[node name="KananRbn_Rbn2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, 6.23844, 0.297, -4.36914)
+mesh = SubResource("M123")
+
+[node name="KananRbn_RGelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, 6.20765, 0.297, -4.45372)
+mesh = SubResource("M140")
+
+[node name="KananRbn_RGelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, 6.26922, 0.297, -4.28457)
+mesh = SubResource("M140")
+
+[node name="KananRbn_RGelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, 6.33078, 0.297, -4.11543)
+mesh = SubResource("M140")
+
+[node name="KananRbn_RGelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(0.93969, 0.34202, 0, 0, 0, -1, -0.34202, 0.93969, 0, 6.39235, 0.297, -3.94628)
+mesh = SubResource("M140")
+
+[node name="TongTambahan_Bwh" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.18, -4.4)
+mesh = SubResource("M122")
+
+[node name="TongTambahan_Ats" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.54, -4.4)
+mesh = SubResource("M123")
+
+[node name="TongTambahan_Gelang" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.09, -4.4)
+mesh = SubResource("M124")
+
+[node name="TongTambahan_Gelang_2" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.27, -4.4)
+mesh = SubResource("M125")
+
+[node name="TongTambahan_Gelang_3" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.45, -4.4)
+mesh = SubResource("M125")
+
+[node name="TongTambahan_Gelang_4" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.63, -4.4)
+mesh = SubResource("M126")
+
+[node name="TongTambahan_Tutup" type="MeshInstance3D" parent="Tong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.725, -4.4)
+mesh = SubResource("M127")
+
+[node name="TumpukanBatu" type="Node3D" parent="."]
+
+[node name="Alas" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.04, 3.8)
+mesh = SubResource("M141")
+
+[node name="Batu" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.28382, 0.05672, 0.9572, -0.06035, 0.99521, -0.07687, -0.95698, -0.07958, -0.27904, 0.9188, 0.19, 3.76525)
+mesh = SubResource("M142")
+
+[node name="Batu_2" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.74897, 0.00567, 0.66258, -0.14351, 0.97484, -0.17056, -0.64688, -0.22283, -0.72931, 0.77189, 0.19, 4.16193)
+mesh = SubResource("M143")
+
+[node name="Batu_3" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.99164, -0.12798, 0.01618, 0.12898, 0.98599, -0.10577, -0.00241, 0.10697, 0.99426, 0.30072, 0.19, 4.358)
+mesh = SubResource("M143")
+
+[node name="Batu_4" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.22108, 0.17572, 0.9593, -0.2003, 0.97085, -0.13167, -0.95446, -0.16304, 0.24983, 0.07101, 0.19, 4.31855)
+mesh = SubResource("M142")
+
+[node name="Batu_5" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.79207, 0.07847, 0.60536, 0.09446, 0.99551, -0.00545, -0.60308, 0.05287, -0.79593, -0.29273, 0.19, 3.96366)
+mesh = SubResource("M143")
+
+[node name="Batu_6" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.80891, 0.07552, 0.58306, -0.13367, 0.98937, 0.0573, -0.57253, -0.12429, 0.81041, -0.30228, 0.19, 3.66756)
+mesh = SubResource("M143")
+
+[node name="Batu_7" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.98487, -0.06108, 0.16218, -0.06691, 0.99729, -0.03071, -0.15986, -0.0411, -0.98628, -0.04245, 0.19, 3.33484)
+mesh = SubResource("M142")
+
+[node name="Batu_8" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.96942, 0.19419, 0.15006, 0.19982, 0.97956, 0.02325, -0.14248, 0.05253, -0.9884, 0.35149, 0.19, 3.24393)
+mesh = SubResource("M143")
+
+[node name="Batu_9" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.04936, 0.17087, 0.98406, 0.10012, 0.98114, -0.16534, -0.99375, 0.09036, -0.06553, 0.77741, 0.19, 3.44399)
+mesh = SubResource("M143")
+
+[node name="Batu_10" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.22256, 0.16193, 0.96138, -0.03654, 0.9868, -0.15775, -0.97423, -0.00002, 0.22554, 0.65981, 0.34, 3.81045)
+mesh = SubResource("M144")
+
+[node name="Batu_11" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.97671, -0.01426, 0.21411, 0.00817, 0.99954, 0.02932, -0.21443, -0.02689, 0.97637, 0.42496, 0.34, 4.10385)
+mesh = SubResource("M145")
+
+[node name="Batu_12" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.70966, 0.03838, 0.7035, 0.07325, 0.98909, -0.12784, -0.70073, 0.14225, 0.6991, 0.06699, 0.34, 4.04698)
+mesh = SubResource("M145")
+
+[node name="Batu_13" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.4077, 0.15202, 0.90037, -0.06867, 0.97815, -0.19624, -0.91053, -0.14184, -0.38836, -0.05864, 0.34, 3.7719)
+mesh = SubResource("M144")
+
+[node name="Batu_14" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.81116, -0.01414, 0.58465, -0.11785, 0.97525, 0.18709, -0.57283, -0.22066, 0.78942, 0.10747, 0.34, 3.52623)
+mesh = SubResource("M145")
+
+[node name="Batu_15" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.87911, -0.03963, 0.47496, 0.04289, 0.98592, 0.16164, -0.47468, 0.16247, -0.86503, 0.52909, 0.34, 3.55007)
+mesh = SubResource("M145")
+
+[node name="Batu_16" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.29729, 0.03982, 0.95396, -0.08072, 0.9945, -0.06667, -0.95137, -0.09682, -0.29244, 0.44, 0.49, 3.79895)
+mesh = SubResource("M146")
+
+[node name="Batu_17" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.10996, 0.04718, 0.99282, 0.05653, 0.99696, -0.05363, -0.99233, 0.06202, 0.10696, 0.20894, 0.49, 3.89571)
+mesh = SubResource("M147")
+
+[node name="Batu_18" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.97439, -0.11541, 0.193, 0.1103, 0.99321, 0.03706, -0.19597, -0.01482, 0.9805, 0.21527, 0.49, 3.6997)
+mesh = SubResource("M147")
+
+[node name="Batu_19" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 0.3, 0.56, 3.8)
+mesh = SubResource("M147")
+
+[node name="BatuLepas" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.96318, 0, 0.26885, 0, 1, 0, -0.26885, 0, -0.96318, 0.75763, 0.06, 2.73899)
+mesh = SubResource("M148")
+
+[node name="BatuLepas_2" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.96508, 0, 0.26195, 0, 1, 0, -0.26195, 0, -0.96508, 0.68478, 0.06, 2.65577)
+mesh = SubResource("M149")
+
+[node name="BatuLepas_3" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.70093, 0, 0.71323, 0, 1, 0, -0.71323, 0, 0.70093, 1.1718, 0.06, 4.06298)
+mesh = SubResource("M150")
+
+[node name="BatuLepas_4" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.99251, 0, 0.12217, 0, 1, 0, -0.12217, 0, 0.99251, 0.30944, 0.06, 4.76558)
+mesh = SubResource("M151")
+
+[node name="BatuLepas_5" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(0.99781, 0, 0.06616, 0, 1, 0, -0.06616, 0, 0.99781, -0.50867, 0.06, 3.28617)
+mesh = SubResource("M152")
+
+[node name="BatuLepas_6" type="MeshInstance3D" parent="TumpukanBatu"]
+transform = Transform3D(-0.82987, 0, 0.55795, 0, 1, 0, -0.55795, 0, -0.82987, -0.15517, 0.06, 4.94098)
+mesh = SubResource("M153")
+
+[node name="Papan" type="Node3D" parent="."]
+
+[node name="Papan" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.05, 1.07)
+mesh = SubResource("M154")
+
+[node name="Papan_2" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.05, 1.29)
+mesh = SubResource("M154")
+
+[node name="Papan_3" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.05, 1.51)
+mesh = SubResource("M154")
+
+[node name="Papan_4" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.05, 1.73)
+mesh = SubResource("M154")
+
+[node name="Papan_5" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.125, 1.07)
+mesh = SubResource("M154")
+
+[node name="Papan_6" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.125, 1.29)
+mesh = SubResource("M154")
+
+[node name="Papan_7" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.125, 1.51)
+mesh = SubResource("M154")
+
+[node name="Papan_8" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.125, 1.73)
+mesh = SubResource("M154")
+
+[node name="Papan_9" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.2, 1.07)
+mesh = SubResource("M154")
+
+[node name="Papan_10" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.2, 1.29)
+mesh = SubResource("M154")
+
+[node name="Papan_11" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.2, 1.51)
+mesh = SubResource("M154")
+
+[node name="Papan_12" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.2, 1.73)
+mesh = SubResource("M154")
+
+[node name="Papan_13" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.275, 1.07)
+mesh = SubResource("M154")
+
+[node name="Papan_14" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.275, 1.29)
+mesh = SubResource("M154")
+
+[node name="Papan_15" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.275, 1.51)
+mesh = SubResource("M154")
+
+[node name="Papan_16" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, 6.9, 0.275, 1.73)
+mesh = SubResource("M154")
+
+[node name="Papan_17" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.35, 1.07)
+mesh = SubResource("M154")
+
+[node name="Papan_18" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.35, 1.29)
+mesh = SubResource("M154")
+
+[node name="Papan_19" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.35, 1.51)
+mesh = SubResource("M154")
+
+[node name="Papan_20" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.35, 1.73)
+mesh = SubResource("M154")
+
+[node name="PapanSandar" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.9703, 0.24192, 0, -0.24192, 0.9703, 0, 0, 0, 1, -6.3, 0.62, 2)
+mesh = SubResource("M155")
+
+[node name="PapanSandar_2" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.9703, 0.24192, 0, -0.24192, 0.9703, 0, 0, 0, 1, -6.3, 0.62, 2.23)
+mesh = SubResource("M155")
+
+[node name="PapanSandar_3" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.9703, 0.24192, 0, -0.24192, 0.9703, 0, 0, 0, 1, -6.3, 0.62, 2.46)
+mesh = SubResource("M155")
+
+[node name="PapanSandar_4" type="MeshInstance3D" parent="Papan"]
+transform = Transform3D(0.9703, 0.24192, 0, -0.24192, 0.9703, 0, 0, 0, 1, -6.3, 0.62, 2.69)
+mesh = SubResource("M155")
+
+[node name="Serpihan" type="Node3D" parent="."]
+
+[node name="PapanPotong" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.82486, 0, 0.56533, 0, 1, 0, -0.56533, 0, 0.82486, 2.30309, 0.03, 2.38795)
+mesh = SubResource("M156")
+
+[node name="PapanPotong_2" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.81208, 0, 0.58355, 0, 1, 0, -0.58355, 0, -0.81208, 2.01038, 0.03, 0.90318)
+mesh = SubResource("M156")
+
+[node name="PapanPotong_3" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.98734, 0, 0.15864, 0, 1, 0, -0.15864, 0, 0.98734, 3.36025, 0.03, 3.02042)
+mesh = SubResource("M156")
+
+[node name="PapanPotong_4" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.93796, 0, 0.34676, 0, 1, 0, -0.34676, 0, 0.93796, 1.18531, 0.03, 1.62681)
+mesh = SubResource("M156")
+
+[node name="PapanPotong_5" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.55238, 0, 0.8336, 0, 1, 0, -0.8336, 0, 0.55238, 2.19314, 0.03, 2.87339)
+mesh = SubResource("M156")
+
+[node name="PapanPotong_6" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.91883, 0, 0.39466, 0, 1, 0, -0.39466, 0, 0.91883, 3.01983, 0.03, 2.87253)
+mesh = SubResource("M156")
+
+[node name="Potongan" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.81401, 0.58086, 0, 0, 0, -1, -0.58086, 0.81401, 0, 2.91406, 0.07, 3.09481)
+mesh = SubResource("M157")
+
+[node name="Potongan_2" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.33677, 0.94159, 0, 0, 0, -1, -0.94159, -0.33677, 0, 2.17984, 0.07, 2.46075)
+mesh = SubResource("M157")
+
+[node name="Potongan_3" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.40278, 0.9153, 0, 0, 0, -1, -0.9153, -0.40278, 0, 0.36573, 0.07, 2.5191)
+mesh = SubResource("M157")
+
+[node name="Potongan_4" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.51668, 0.85618, 0, 0, 0, -1, -0.85618, 0.51668, 0, 3.13076, 0.07, 2.88913)
+mesh = SubResource("M157")
+
+[node name="Potongan_5" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.94398, 0.33001, 0, 0, 0, -1, -0.33001, -0.94398, 0, 2.74378, 0.07, 3.05491)
+mesh = SubResource("M157")
+
+[node name="Potongan_6" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.45625, 0.88985, 0, 0, 0, -1, -0.88985, -0.45625, 0, 0.61375, 0.07, 0.86943)
+mesh = SubResource("M157")
+
+[node name="Potongan_7" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.985, 0.17253, 0, 0, 0, -1, -0.17253, -0.985, 0, 0.81577, 0.07, 2.26565)
+mesh = SubResource("M157")
+
+[node name="Potongan_8" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.1362, 0.99068, 0, 0, 0, -1, -0.99068, 0.1362, 0, 1.44141, 0.07, 1.45721)
+mesh = SubResource("M157")
+
+[node name="PotonganBesi" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.48639, 0.04503, 0.87258, 0.09218, 0.99574, 0, -0.86886, 0.08043, -0.48847, 2.43463, 0.03, 0.78308)
+mesh = SubResource("M158")
+
+[node name="PotonganBesi_2" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.71203, 0.03386, 0.70133, -0.0475, 0.99887, 0, -0.70054, -0.03331, 0.71284, 1.4813, 0.03, 1.54083)
+mesh = SubResource("M159")
+
+[node name="PotonganBesi_3" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.58447, 0.06927, 0.80845, -0.1177, 0.99305, 0, -0.80283, -0.09515, 0.58856, 1.75525, 0.03, 0.72829)
+mesh = SubResource("M160")
+
+[node name="PotonganBesi_4" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.96137, -0.10957, 0.25253, 0.11324, 0.99357, 0, -0.2509, 0.0286, 0.96759, 2.79482, 0.03, 0.86702)
+mesh = SubResource("M161")
+
+[node name="PotonganBesi_5" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.83195, 0.01515, 0.55464, -0.0182, 0.99983, 0, -0.55455, -0.0101, 0.83209, 1.11543, 0.03, 1.35795)
+mesh = SubResource("M162")
+
+[node name="PotonganBesi_6" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.65303, 0.05052, 0.75564, 0.07713, 0.99702, 0, -0.75339, 0.05828, -0.65498, 3.20534, 0.03, 1.55105)
+mesh = SubResource("M163")
+
+[node name="PotonganBesi_7" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.0588, 0.00423, 0.99826, 0.07183, 0.99742, 0, -0.99568, 0.07171, -0.05895, 3.00761, 0.03, 2.38776)
+mesh = SubResource("M164")
+
+[node name="PotonganBesi_8" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.94252, -0.09887, 0.3192, -0.10432, 0.99454, 0, -0.31746, -0.0333, -0.94769, 0.84885, 0.03, 1.24546)
+mesh = SubResource("M165")
+
+[node name="PotonganBesi_9" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.99244, 0.12233, 0.01014, 0.12233, 0.99249, 0, -0.01007, 0.00124, -0.99995, 0.82652, 0.03, 2.7387)
+mesh = SubResource("M166")
+
+[node name="PotonganBesi_10" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.83457, -0.06058, 0.54757, 0.0724, 0.99738, 0, -0.54613, 0.03964, 0.83676, 3.06629, 0.03, 2.67592)
+mesh = SubResource("M167")
+
+[node name="PotonganBesi_11" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.24727, 0.03241, 0.9684, -0.12995, 0.99152, 0, -0.96019, -0.12584, 0.24939, 2.77615, 0.03, 2.51963)
+mesh = SubResource("M168")
+
+[node name="PotonganBesi_12" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.64103, -0.02123, 0.76722, -0.0331, 0.99945, 0, -0.7668, -0.02539, -0.64139, 3.07069, 0.03, 2.01864)
+mesh = SubResource("M169")
+
+[node name="PotonganBesi_13" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.72287, 0.10014, 0.68369, 0.13722, 0.99054, 0, -0.67722, 0.09382, -0.72977, 3.02418, 0.03, 3.0745)
+mesh = SubResource("M170")
+
+[node name="PotonganBesi_14" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.91981, 0.1053, 0.37798, -0.11374, 0.99351, 0, -0.37553, -0.04299, 0.92581, 0.70316, 0.03, 2.49549)
+mesh = SubResource("M171")
+
+[node name="PotonganBesi_15" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.16758, -0.01174, 0.98579, 0.06987, 0.99756, 0, -0.98338, 0.06887, 0.16799, 3.55876, 0.03, 0.82692)
+mesh = SubResource("M172")
+
+[node name="PotonganBesi_16" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.9775, 0.00726, 0.21079, -0.00743, 0.99997, 0, -0.21078, -0.00157, 0.97753, 0.84789, 0.03, 3.0604)
+mesh = SubResource("M173")
+
+[node name="PotonganBesi_17" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.13977, 0.01739, 0.99003, -0.12346, 0.99235, 0, -0.98246, -0.12223, 0.14085, 0.3107, 0.03, 1.37867)
+mesh = SubResource("M174")
+
+[node name="PotonganBesi_18" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.32561, 0.02486, 0.94518, -0.07611, 0.9971, 0, -0.94243, -0.07194, 0.32656, 3.58423, 0.03, 2.98836)
+mesh = SubResource("M175")
+
+[node name="PotonganBesi_19" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.84619, -0.08547, 0.52599, 0.10049, 0.99494, 0, -0.52333, 0.05286, 0.85049, 0.62468, 0.03, 0.59247)
+mesh = SubResource("M176")
+
+[node name="PotonganBesi_20" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.08437, -0.00512, 0.99642, -0.06057, 0.99816, 0, -0.99459, -0.06036, -0.08452, 1.84643, 0.03, 1.01437)
+mesh = SubResource("M177")
+
+[node name="PotonganBesi_21" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.78742, 0.08241, 0.61088, 0.10409, 0.99457, 0, -0.60757, 0.06359, -0.79172, 1.95495, 0.03, 2.25989)
+mesh = SubResource("M178")
+
+[node name="PotonganBesi_22" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.98043, -0.07388, 0.18247, -0.07514, 0.99717, 0, -0.18195, -0.01371, -0.98321, 0.80986, 0.03, 0.88166)
+mesh = SubResource("M179")
+
+[node name="PotonganBesi_23" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.95659, -0.12342, 0.26401, -0.12796, 0.99178, 0, -0.26184, -0.03378, -0.96452, 3.49769, 0.03, 1.08189)
+mesh = SubResource("M180")
+
+[node name="PotonganBesi_24" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.10892, -0.01163, 0.99398, 0.10615, 0.99435, 0, -0.98837, 0.10552, 0.10954, 1.27219, 0.03, 2.17993)
+mesh = SubResource("M181")
+
+[node name="PotonganBesi_25" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.88943, 0.04511, 0.45485, 0.05066, 0.99872, 0, -0.45426, 0.02304, -0.89057, 2.78726, 0.03, 2.82115)
+mesh = SubResource("M182")
+
+[node name="PotonganBesi_26" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.86138, -0.10136, 0.49774, 0.11687, 0.99315, 0, -0.49433, 0.05817, 0.86733, 2.70132, 0.03, 1.3446)
+mesh = SubResource("M183")
+
+[node name="BesiPanasLantai" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.98026, 0, 0.19773, 0, 1, 0, -0.19773, 0, -0.98026, 0.91597, 0.03, 0.72943)
+mesh = SubResource("M184")
+
+[node name="BesiPanasLantai_2" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.95892, 0, 0.28368, 0, 1, 0, -0.28368, 0, 0.95892, 0.38616, 0.03, 0.91447)
+mesh = SubResource("M184")
+
+[node name="BesiPanasLantai_3" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.81573, 0, 0.57843, 0, 1, 0, -0.57843, 0, -0.81573, 1.35851, 0.03, 0.97538)
+mesh = SubResource("M185")
+
+[node name="BesiPanasLantai_4" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(-0.59498, 0, 0.80374, 0, 1, 0, -0.80374, 0, -0.59498, 0.53831, 0.03, 1.2018)
+mesh = SubResource("M185")
+
+[node name="BesiPanasLantai_5" type="MeshInstance3D" parent="Serpihan"]
+transform = Transform3D(0.20743, 0, 0.97825, 0, 1, 0, -0.97825, 0, 0.20743, 0.97242, 0.03, 1.35056)
+mesh = SubResource("M185")
+
+[node name="TempatNPC" type="Node3D" parent="."]
+
+[node name="NPCSpot" type="Marker3D" parent="TempatNPC"]
+transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, 0.52498, 0, 0.66812)
+
+[node name="NPCSpotAlt" type="Marker3D" parent="TempatNPC"]
+transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, -0.21377, 0, 1.81016)
+
+[node name="Asap" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72846, 4.2, -0.82567)
+amount = 14
+lifetime = 4.0
+mesh = SubResource("M_asap")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 10.0
+gravity = Vector3(0.15, 0.45, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.5
+scale_amount_min = 0.8
+scale_amount_max = 1.8
+color_ramp = SubResource("Grad_asap")
+
+[node name="Cahaya" type="Node3D" parent="."]
+
+[node name="LampuTungku" type="OmniLight3D" parent="Cahaya"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74995, 0.7, 0.93623)
+light_color = Color(1.0, 0.45, 0.12, 1)
+light_energy = 3.0
+omni_range = 5.5
+
+[node name="LampuBengkelKiri" type="OmniLight3D" parent="Cahaya"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2829, 2.1, 1.94698)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="LampuBengkelKanan" type="OmniLight3D" parent="Cahaya"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.33536, 2.1, -2.96464)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.7
+omni_range = 4.0
+
+[node name="LampuAnvil" type="OmniLight3D" parent="Cahaya"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.10832, 1.4, 0.8966)
+light_color = Color(1.0, 0.5, 0.2, 1)
+light_energy = 0.9
+omni_range = 3.0
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Tiang_BengkelKiri" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.39773, 1.52013, 0.96083)
+shape = SubResource("S_0")
+
+[node name="Tiang_BengkelKiri_2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.29674, 1.52013, -0.16784)
+shape = SubResource("S_1")
+
+[node name="Tiang_BengkelKiri_3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.30326, 1.09481, 3.96784)
+shape = SubResource("S_2")
+
+[node name="Tiang_BengkelKiri_4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -1.20227, 1.09481, 2.83917)
+shape = SubResource("S_3")
+
+[node name="DindingBelakang_BengkelKiri" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.84723, 1.1, 0.39649)
+shape = SubResource("S_4")
+
+[node name="DindingSisi_BengkelKiri" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -4.85049, 1.1, 2.46433)
+shape = SubResource("S_5")
+
+[node name="Kotak_IK1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -3.99181, 0.15, 2.63068)
+shape = SubResource("S_6")
+
+[node name="Kotak_IK2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.73962, 0.14, 3.17739)
+shape = SubResource("S_7")
+
+[node name="Tumpukan_IK" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, -1.95006, 0.1107, 2.10038)
+shape = SubResource("S_8")
+
+[node name="Tiang_BengkelKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.33536, 1.52013, -5.2981)
+shape = SubResource("S_9")
+
+[node name="Tiang_BengkelKanan_2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.0019, 1.52013, -2.96464)
+shape = SubResource("S_10")
+
+[node name="Tiang_BengkelKanan_3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 4.5981, 1.09481, -3.03536)
+shape = SubResource("S_11")
+
+[node name="Tiang_BengkelKanan_4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.26464, 1.09481, -0.7019)
+shape = SubResource("S_12")
+
+[node name="Pagar_BengkelKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.13327, 0.5, -1.83327)
+shape = SubResource("S_13")
+
+[node name="DindingBelakang_BengkelKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.16863, 1.1, -4.13137)
+shape = SubResource("S_14")
+
+[node name="DindingSisi_BengkelKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.46673, 1.1, -4.16673)
+shape = SubResource("S_15")
+
+[node name="BakArang" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 1.94645, 0.35, -3.91924)
+shape = SubResource("S_16")
+
+[node name="MejaBesi" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.6383, 0.45, -2.96464)
+shape = SubResource("S_17")
+
+[node name="BakAir" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 3.04246, 0.27, -2.54038)
+shape = SubResource("S_18")
+
+[node name="Tungku" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.34279, 0.55, -0.36604)
+shape = SubResource("S_19")
+
+[node name="TudungTungku" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.53562, 1.65, -0.59586)
+shape = SubResource("S_20")
+
+[node name="Cerobong" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72846, 2.55, -0.82567)
+shape = SubResource("S_21")
+
+[node name="Bellow" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -1.56846, 0.72, 0.66242)
+shape = SubResource("S_22")
+
+[node name="Landasan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.10216, 0.5, 0.96705)
+shape = SubResource("S_23")
+
+[node name="Tong_Quench" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0.26084, 0.36, 2.06462)
+shape = SubResource("S_24")
+
+[node name="KayuBakar" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 1.99544, 0.25, 0.08696)
+shape = SubResource("S_25")
+
+[node name="TumpukanBatu" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.35, 3.8)
+shape = SubResource("S_26")
+
+[node name="Tumpukan_KayuBawah" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 1.3, 0.27675, 6.5)
+shape = SubResource("S_27")
+
+[node name="Tumpukan_KayuBawahB" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.57358, 0, -0.81915, 0, 1, 0, 0.81915, 0, 0.57358, 0.6, 0.16605, 6.2)
+shape = SubResource("S_28")
+
+[node name="Tumpukan_BatangKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.57358, 0, 0.81915, 0, 1, 0, -0.81915, 0, 0.57358, 6.9, 0.4059, -1.3)
+shape = SubResource("S_29")
+
+[node name="Tumpukan_BatangKananB" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.57358, 0, 0.81915, 0, 1, 0, -0.81915, 0, 0.57358, 7.3, 0.27675, -2.4)
+shape = SubResource("S_30")
+
+[node name="Papan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, 6.9, 0.2, 1.4)
+shape = SubResource("S_31")
+
+[node name="Kotak_G1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 2.7, 0.15, 1.1)
+shape = SubResource("S_32")
+
+[node name="Kotak_G2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 2.75, 0.48, 1.1)
+shape = SubResource("S_33")
+
+[node name="Kotak_G3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 4.2, 0.175, 2.3)
+shape = SubResource("S_34")
+
+[node name="Peti_Tenda0" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 4.6, 0.3, 3.9)
+shape = SubResource("S_35")
+
+[node name="Peti_Tenda1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.3, 0.275, 4.2)
+shape = SubResource("S_36")
+
+[node name="Peti_Tenda2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 4.5, 0.25, 4.6)
+shape = SubResource("S_37")
+
+[node name="Peti_Tenda3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 5.3, 0.25, 3.4)
+shape = SubResource("S_38")
+
+[node name="Peti_Tenda4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.55, 0.85, 3.9)
+shape = SubResource("S_39")
+
+[node name="Peti_Tenda5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 5.8, 0.275, 4.8)
+shape = SubResource("S_40")
+
+[node name="Tong_KiriB0" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.4, 4.5)
+shape = SubResource("S_41")
+
+[node name="Tong_KiriB1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.38, 4.5)
+shape = SubResource("S_42")
+
+[node name="Tong_KiriB2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.4, 5.25)
+shape = SubResource("S_43")
+
+[node name="Tong_KiriB3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0.38, 5.25)
+shape = SubResource("S_44")
+
+[node name="Tong_KiriB4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.4, 6)
+shape = SubResource("S_45")
+
+[node name="Tong_KiriB5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.38, 6)
+shape = SubResource("S_46")
+
+[node name="Tong_KananA0" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.4, -2.4)
+shape = SubResource("S_47")
+
+[node name="Tong_KananA1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.38, -2.95)
+shape = SubResource("S_48")
+
+[node name="Tong_KananA2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.4, -3.15)
+shape = SubResource("S_49")
+
+[node name="Tong_KananA3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0.36, -1.8)
+shape = SubResource("S_50")
+
+[node name="Tong_KananA4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 0.4, -3.5)
+shape = SubResource("S_51")
+
+[node name="TongRebah_KananRbn" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 6.3, 0.315, -4.2)
+shape = SubResource("S_52")
+
+[node name="Tong_TongTambahan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.36, -4.4)
+shape = SubResource("S_53")

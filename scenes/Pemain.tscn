@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="S_pemain"]
+script/source = "extends CharacterBody3D
+## Karakter pemain. Nama node = ID peer pemilik. Hanya pemilik yang menggerakkan karakter ini.
+
+@export var kecepatan := 3.0
+@export var nama := 'Pemain':
+	set(v):
+		nama = v
+		if is_node_ready():
+			$Nama.text = v
+
+## Diisi oleh joystick layar sentuh (Vector2, panjang 0..1).
+var arah_sentuh := Vector2.ZERO
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(str(name).to_int())
+
+func _ready() -> void:
+	$Nama.text = nama
+	# nama sendiri tidak perlu tampil (kamera ada di belakang karakter)
+	$Nama.visible = not is_multiplayer_authority()
+
+func _physics_process(delta: float) -> void:
+	if not is_multiplayer_authority():
+		return
+	var arah := Input.get_vector('ui_left', 'ui_right', 'ui_up', 'ui_down')
+	var wasd := Vector2(
+		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	arah = (arah + wasd + arah_sentuh).limit_length(1.0)
+
+	# arah jalan mengikuti arah kamera
+	var gerak := Vector3(arah.x, 0.0, arah.y)
+	var kamera := get_viewport().get_camera_3d()
+	if kamera:
+		gerak = gerak.rotated(Vector3.UP, kamera.global_rotation.y)
+
+	velocity.x = gerak.x * kecepatan
+	velocity.z = gerak.z * kecepatan
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	move_and_slide()
+"
+
+[sub_resource type="CapsuleShape3D" id="Shape_pemain"]
+radius = 0.28
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="M_pemain"]
+albedo_color = Color(0.6, 0.62, 0.66, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh_pemain"]
+material = SubResource("M_pemain")
+radius = 0.28
+height = 1.4
+
+[sub_resource type="SceneReplicationConfig" id="Rep_pemain"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:nama")
+properties/1/spawn = true
+properties/1/replication_mode = 0
+
+[node name="Pemain" type="CharacterBody3D" groups=["player"]]
+script = SubResource("S_pemain")
+
+[node name="Bentuk" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Shape_pemain")
+
+[node name="Tampilan" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("Mesh_pemain")
+
+[node name="Nama" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+pixel_size = 0.004
+billboard = 1
+text = "Pemain"
+font_size = 48
+outline_size = 12
+
+[node name="Sinkron" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("Rep_pemain")

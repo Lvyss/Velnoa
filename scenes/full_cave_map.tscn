@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8m2qax4k7r1v"]
 
-[ext_resource type="PackedScene" uid="uid://dlo6fmwe1ls78" path="res://player.tscn" id="1_jmntb"]
+[ext_resource type="PackedScene" uid="uid://dlo6fmwe1ls78" path="res://scenes/player.tscn" id="1_jmntb"]
 
 [sub_resource type="Environment" id="Environment_dark_cave"]
 background_mode = 1
