@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://dqb4u173cj6a6"]
-
-[ext_resource type="Script" uid="uid://bgslij2oiqh3l" path="res://scenes/bake_tool.gd" id="1_s3dkb"]
-[ext_resource type="PackedScene" uid="uid://c5kt410jf4xqj" path="res://scenes/AlchemistHouse.tscn" id="2_2lv3b"]
-
-[node name="Node" type="Node" unique_id=13604028]
-script = ExtResource("1_s3dkb")
-sumber = ExtResource("2_2lv3b")
