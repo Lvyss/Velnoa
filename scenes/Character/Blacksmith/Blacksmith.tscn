@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://cfujk058w61wf"]
+
+[ext_resource type="Texture2D" uid="uid://doghqo5cp7c4d" path="res://assets/Character/Blacksmith/1797135138920.png" id="1_eg02q"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_a4roe"]
+radius = 0.2319336
+height = 1.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3itqh"]
+atlas = ExtResource("1_eg02q")
+region = Rect2(0, 0, 600, 1237)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_a4roe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3itqh")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Backsmith" type="Node3D" unique_id=293040853]
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=193812976]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=1310938069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5035504, 0)
+shape = SubResource("CapsuleShape3D_a4roe")
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="CharacterBody3D" unique_id=550386567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027062893, 0.5321268, 0)
+pixel_size = 0.00095
+texture_filter = 0
+sprite_frames = SubResource("SpriteFrames_a4roe")

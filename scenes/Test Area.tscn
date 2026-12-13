@@ -1,11 +1,16 @@
 [gd_scene format=3 uid="uid://c4twh35syug4s"]
 
-[ext_resource type="PackedScene" path="res://scenes/Guild/Guild.tscn" id="1_guild"]
-[ext_resource type="PackedScene" uid="uid://c5kt410jf4xqj" path="res://scenes/Potion Shop/Potion Shop.tscn" id="1_ksq5s"]
-[ext_resource type="PackedScene" path="res://scenes/KiosMakanan.tscn" id="3_md7kc"]
-[ext_resource type="PackedScene" path="res://scenes/General Store/General Store.tscn" id="4_qxsaa"]
-[ext_resource type="PackedScene" path="res://scenes/Blacksmith/Blacksmith.tscn" id="5_okpsd"]
-[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Food Stall/stand_e06.tscn" id="6_7pbm0"]
+[ext_resource type="PackedScene" path="res://scenes/Elderbrook City/Guild/Guild.tscn" id="1_guild"]
+[ext_resource type="PackedScene" uid="uid://cfujk058w61wf" path="res://scenes/Character/Blacksmith/Blacksmith.tscn" id="4_phwsq"]
+[ext_resource type="PackedScene" uid="uid://563vnj6dih34" path="res://scenes/Character/Player/Player.tscn" id="5_e7fob"]
+[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Elderbrook City/Food Stall/stand_e06.tscn" id="6_7pbm0"]
+[ext_resource type="PackedScene" uid="uid://d32tq2wqmkbpm" path="res://scenes/Character/Food Stall/Food Stall.tscn" id="6_sfxnn"]
+[ext_resource type="PackedScene" uid="uid://l6h8hj2ysrb5" path="res://scenes/Elderbrook City/Blacksmith/smithy.tscn" id="6_y2hnd"]
+[ext_resource type="PackedScene" uid="uid://bnd3q7itk5y0u" path="res://scenes/Character/Potion Shop/Potion Shop.tscn" id="7_d51ey"]
+[ext_resource type="PackedScene" uid="uid://bt7prml3hx2e3" path="res://scenes/Character/Guild/Receptionist/Receptionist.tscn" id="8_g3sis"]
+[ext_resource type="PackedScene" uid="uid://dfp5n7hj2fsgb" path="res://scenes/Character/Guild/Guildmaster/Guildmaster.tscn" id="9_p4qay"]
+[ext_resource type="PackedScene" uid="uid://d1h2ajo4x1x41" path="res://scenes/Elderbrook City/Guild/adventurers_guild_hall (1).tscn" id="10_p4qay"]
+[ext_resource type="PackedScene" uid="uid://cxqrxiysyv4ck" path="res://scenes/Elderbrook City/Potion Shop/potion_shop.tscn" id="11_q4wh2"]
 
 [sub_resource type="GDScript" id="S_jaringan"]
 script/source = "extends Node3D
@@ -14,7 +19,7 @@ script/source = "extends Node3D
 const PORT := 7777
 const MAKS_PEMAIN := 8
 ## Ubah kalau Pemain.tscn kamu simpan di folder lain.
-const SCENE_PEMAIN := 'res://scenes/Pemain.tscn'
+const SCENE_PEMAIN := 'res://scenes/Character/Player/Pemain.tscn'
 
 @export var titik_lahir := Vector3(0.0, 12.1668625, 5.148046)
 
@@ -360,10 +365,8 @@ func _draw() -> void:
 [node name="UjiCobaGuild" type="Node3D" unique_id=813831598]
 script = SubResource("S_jaringan")
 
-[node name="AlchemistHouse" parent="." unique_id=1533579154 instance=ExtResource("1_ksq5s")]
-transform = Transform3D(0.9052637, 0, -0.42485, 0, 1, 0, 0.42485, 0, 0.9052637, 13.0863905, 9.536743e-07, 3.0295897)
-
 [node name="GuildHall" parent="." unique_id=160085264 instance=ExtResource("1_guild")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.650248, -0.0010483265, -12.577121)
 
 [node name="Tanah" type="StaticBody3D" parent="." unique_id=1852767440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
@@ -505,14 +508,32 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="KiosMakanan" parent="." unique_id=645255710 instance=ExtResource("3_md7kc")]
-transform = Transform3D(0.60466677, 0, -0.7964786, 0, 1, 0, 0.7964786, 0, 0.60466677, 19.706234, -2.3841858e-07, 9.114798)
-
-[node name="TokoSerbaAda" parent="." unique_id=2039073437 instance=ExtResource("4_qxsaa")]
-transform = Transform3D(0.14277694, 0, 0.7922371, 0, 0.805, 0, -0.7922371, 0, 0.14277694, -0.85018253, 9.536743e-07, 25.28084)
-
-[node name="TukangBesi" parent="." unique_id=1922447003 instance=ExtResource("5_okpsd")]
-transform = Transform3D(0.26443684, 0, 0.96440303, 0, 1, 0, -0.96440303, 0, 0.26443684, -9.721364, 0, 22.13449)
-
 [node name="Stand_E06" parent="." unique_id=1234631508 instance=ExtResource("6_7pbm0")]
-transform = Transform3D(0.3813149, 0, -0.9244452, 0, 1, 0, 0.9244452, 0, 0.3813149, 21.688562, 0.28828254, 21.913372)
+transform = Transform3D(-0.97652704, 0, 0.21539491, 0, 1, 0, -0.21539491, 0, -0.97652704, -2.71418, 0.28828254, 24.683533)
+
+[node name="Smithy" parent="." unique_id=854021454 instance=ExtResource("6_y2hnd")]
+transform = Transform3D(0.6533088, 0, 0.7570915, 0, 1, 0, -0.7570915, 0, 0.6533088, -8.145805, 0, 15.478063)
+
+[node name="Backsmith" parent="." unique_id=293040853 instance=ExtResource("4_phwsq")]
+transform = Transform3D(1.3595277, 0, -0.5721096, 0, 1.475, 0, 0.5721096, 0, 1.3595277, 1.758, 0.252, -2.04)
+
+[node name="Player" parent="." unique_id=578074402 instance=ExtResource("5_e7fob")]
+transform = Transform3D(1.4127423, 0, 0.42400953, 0, 1.4749999, 0, -0.42400953, 0, 1.4127423, 1.1049974, 0.252383, -1.9583402)
+
+[node name="Food Stall" parent="." unique_id=1738276816 instance=ExtResource("6_sfxnn")]
+transform = Transform3D(1.2407991, 0, 0.797523, 0, 1.4749999, 0, -0.797523, 0, 1.2407991, 0.44301736, 0.252, -1.8383867)
+
+[node name="Potion Shop" parent="." unique_id=1750666510 instance=ExtResource("7_d51ey")]
+transform = Transform3D(1.2906722, 0, 0.71399575, 0, 1.4749999, 0, -0.71399575, 0, 1.2906722, 0.24291861, 0.252, -1.2741274)
+
+[node name="Receptionist" parent="." unique_id=1096090514 instance=ExtResource("8_g3sis")]
+transform = Transform3D(1.34294, 0, -0.358625, 0, 1.3899999, 0, 0.358625, 0, 1.34294, 2.2791138, 0.252, -1.174954)
+
+[node name="Guildmaster" parent="." unique_id=1724759978 instance=ExtResource("9_p4qay")]
+transform = Transform3D(1.4246461, 0, -0.3821102, 0, 1.4749998, 0, 0.3821102, 0, 1.4246461, 2.1028018, 0.252, -1.6029495)
+
+[node name="AdventurersGuildHall" parent="." unique_id=1559673864 instance=ExtResource("10_p4qay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.21001, 1.0953708, -17.877035)
+
+[node name="PotionShop" parent="." unique_id=1752294231 instance=ExtResource("11_q4wh2")]
+transform = Transform3D(0.25861594, 0, -0.96598023, 0, 1, 0, 0.96598023, 0, 0.25861594, 20.995895, -1.9073486e-06, 12.75396)

@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://l6h8hj2ysrb5"]
+
+[ext_resource type="ArrayMesh" path="res://scenes/Elderbrook City/Blacksmith/smithy_body.res" id="1_body"]
+[ext_resource type="Texture2D" uid="uid://cu5sp0ue0iymo" path="res://scenes/Elderbrook City/Blacksmith/smithy_atlas.png" id="2_atlas"]
+[ext_resource type="Texture2D" uid="uid://b3k3g5bxlgpb8" path="res://scenes/Elderbrook City/Blacksmith/smithy_atlas_emission.png" id="3_emis"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Smithy"]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_atlas")
+metallic_specular = 0.15
+emission_enabled = true
+emission_energy_multiplier = 1.8
+emission_texture = ExtResource("3_emis")
+texture_filter = 2
+
+[sub_resource type="Gradient" id="Grad_Glow"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.75, 0.35, 0.85, 1, 0.55, 0.15, 0.3, 1, 0.4, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_Glow"]
+gradient = SubResource("Grad_Glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = SubResource("Tex_Glow")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Quad_Glow"]
+
+[sub_resource type="MultiMesh" id="MM_Glow"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("Quad_Glow")
+buffer = PackedFloat32Array(2.6, 0, 0, -0.6, 0, 2.6, 0, 1.75, 0, 0, 2.6, -0.2, 1.5, 0, 0, -0.6, 0, 1.5, 0, 0.55, 0, 0, 1.5, 0, 1.3, 0, 0, -2.7, 0, 1.3, 0, 2.2, 0, 0, 1.3, -0.4)
+
+[node name="Smithy" type="Node3D" unique_id=854021454]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=870623041]
+material_override = SubResource("Mat_Smithy")
+mesh = ExtResource("1_body")
+
+[node name="FireGlow" type="MultiMeshInstance3D" parent="." unique_id=542566216]
+material_override = SubResource("Mat_Glow")
+cast_shadow = 0
+multimesh = SubResource("MM_Glow")

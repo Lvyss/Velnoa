@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bt7prml3hx2e3"]
+
+[ext_resource type="Texture2D" uid="uid://c17atrg1fm5qn" path="res://assets/Character/guild/Receptionist/1797162637195.png" id="1_7h05p"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_a4roe"]
+radius = 0.2319336
+height = 1.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4ef5"]
+atlas = ExtResource("1_7h05p")
+region = Rect2(0, 0, 450, 1649)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_a4roe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4ef5")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Receptionist" type="Node3D" unique_id=293040853]
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=193812976]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=1310938069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5035504, 0)
+shape = SubResource("CapsuleShape3D_a4roe")
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="CharacterBody3D" unique_id=550386567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011279702, 0.5268657, 0)
+pixel_size = 0.000825
+texture_filter = 0
+sprite_frames = SubResource("SpriteFrames_a4roe")
