@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://be5i7lgmr65br"
-path.s3tc="res://.godot/imported/stand_atlas.png-89379841b7418b2477fdb08e2e68298a.s3tc.ctex"
-path.etc2="res://.godot/imported/stand_atlas.png-89379841b7418b2477fdb08e2e68298a.etc2.ctex"
+uid="uid://c057qorjwfnmc"
+path.s3tc="res://.godot/imported/potion_shop_albedo.png-421c5360d82849768c5d6db18774c188.s3tc.ctex"
+path.etc2="res://.godot/imported/potion_shop_albedo.png-421c5360d82849768c5d6db18774c188.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_atlas.png"
-dest_files=["res://.godot/imported/stand_atlas.png-89379841b7418b2477fdb08e2e68298a.s3tc.ctex", "res://.godot/imported/stand_atlas.png-89379841b7418b2477fdb08e2e68298a.etc2.ctex"]
+source_file="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/contoh/potion_shop_albedo.png"
+dest_files=["res://.godot/imported/potion_shop_albedo.png-421c5360d82849768c5d6db18774c188.s3tc.ctex", "res://.godot/imported/potion_shop_albedo.png-421c5360d82849768c5d6db18774c188.etc2.ctex"]
 
 [params]
 

@@ -1,24 +1,36 @@
 [gd_scene format=3 uid="uid://cfujk058w61wf"]
 
-[ext_resource type="Texture2D" uid="uid://doghqo5cp7c4d" path="res://assets/Character/Blacksmith/1797135138920.png" id="1_eg02q"]
+[ext_resource type="Texture2D" uid="uid://cygnjhprua3tn" path="res://assets/Character/Blacksmith/Proyek Baru 42/0001_0.png" id="1_43tn1"]
+[ext_resource type="Texture2D" uid="uid://fb5lcu1b0ynh" path="res://assets/Character/Blacksmith/Proyek Baru 42/0002_25.png" id="2_un1fi"]
+[ext_resource type="Texture2D" uid="uid://ej6jganp8vis" path="res://assets/Character/Blacksmith/Proyek Baru 42/0003_25.png" id="3_we1t4"]
+[ext_resource type="Texture2D" uid="uid://2i8dvkqu0blv" path="res://assets/Character/Blacksmith/Proyek Baru 42/0004_25.png" id="4_uvpgl"]
+[ext_resource type="Texture2D" uid="uid://c7gw5cp47eeyc" path="res://assets/Character/Blacksmith/Proyek Baru 42/0005_25.png" id="5_pqmc5"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_a4roe"]
 radius = 0.2319336
 height = 1.0
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_3itqh"]
-atlas = ExtResource("1_eg02q")
-region = Rect2(0, 0, 600, 1237)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_a4roe"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3itqh")
+"texture": ExtResource("1_43tn1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_un1fi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_we1t4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_uvpgl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_pqmc5")
 }],
 "loop": 1,
 "name": &"default",
-"speed": 5.0
+"speed": 4.0
 }]
 
 [node name="Backsmith" type="Node3D" unique_id=293040853]
@@ -34,3 +46,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027062893, 0.5321268, 0)
 pixel_size = 0.00095
 texture_filter = 0
 sprite_frames = SubResource("SpriteFrames_a4roe")
+frame_progress = 0.04642062
