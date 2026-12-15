@@ -10,8 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://bt7prml3hx2e3" path="res://scenes/Character/Guild/Receptionist/Receptionist.tscn" id="8_g3sis"]
 [ext_resource type="PackedScene" uid="uid://dfp5n7hj2fsgb" path="res://scenes/Character/Guild/Guildmaster/Guildmaster.tscn" id="9_p4qay"]
 [ext_resource type="PackedScene" uid="uid://d1h2ajo4x1x41" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/adventurers_guild_hall (1).tscn" id="10_p4qay"]
-[ext_resource type="PackedScene" uid="uid://dfxgiino6axpa" path="res://scenes/Character/General Store/General Store.tscn" id="12_q4wh2"]
-[ext_resource type="PackedScene" uid="uid://b1n8anh8l7rae" path="res://scenes/Character/Inn/Inn.tscn" id="13_jv015"]
+[ext_resource type="PackedScene" uid="uid://cuimy37gulo7f" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/potion_shop.tscn" id="11_q4wh2"]
 
 [sub_resource type="GDScript" id="S_jaringan"]
 script/source = "extends Node3D
@@ -396,7 +395,7 @@ current = true
 fov = 65.0
 
 [node name="Matahari" type="DirectionalLight3D" parent="." unique_id=2045833658]
-transform = Transform3D(0.89443, -0.28043, 0.34837, 0, 0.77897, 0.62706, -0.44721, -0.56086, 0.69673, 0, 10, 0)
+transform = Transform3D(-0.6807154, 0.71872336, 0.14162388, -0.5801957, -0.41094267, -0.7032108, -0.44720966, -0.56086147, 0.6967338, 0, 10, 0)
 light_color = Color(1, 0.76, 0.52, 1)
 light_energy = 1.2
 shadow_enabled = true
@@ -536,8 +535,6 @@ transform = Transform3D(1.4246461, 0, -0.3821102, 0, 1.4749998, 0, 0.3821102, 0,
 [node name="AdventurersGuildHall" parent="." unique_id=1559673864 instance=ExtResource("10_p4qay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.21001, 1.0953708, -17.877035)
 
-[node name="General Store" parent="." unique_id=983633618 instance=ExtResource("12_q4wh2")]
-transform = Transform3D(1.3419116, 0, -0.3624541, 0, 1.3899999, 0, 0.3624541, 0, 1.3419116, 2.58, 0, -0.885)
-
-[node name="Inn" parent="." unique_id=1217033006 instance=ExtResource("13_jv015")]
-transform = Transform3D(1.1263942, 0, 0.81445426, 0, 1.3899999, 0, -0.81445426, 0, 1.1263942, -0.021395087, 0, -0.7194692)
+[node name="PotionShop" parent="." unique_id=1752294231 instance=ExtResource("11_q4wh2")]
+position = Vector2(20.995895, -1.9073486e-06)
+scale = Vector2(0.25861594, 1)
