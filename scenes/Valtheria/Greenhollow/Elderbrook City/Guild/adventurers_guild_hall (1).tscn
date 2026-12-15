@@ -14937,6 +14937,7 @@ material_override = SubResource("mat_lamp")
 mesh = SubResource("SphereMesh_235")
 
 [node name="People" type="Node3D" parent="Building" unique_id=578088659]
+visible = false
 
 [node name="Leg" type="MeshInstance3D" parent="Building/People" unique_id=480400341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 0.4, -4.9)

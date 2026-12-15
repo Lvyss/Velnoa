@@ -10,8 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://bt7prml3hx2e3" path="res://scenes/Character/Guild/Receptionist/Receptionist.tscn" id="8_g3sis"]
 [ext_resource type="PackedScene" uid="uid://dfp5n7hj2fsgb" path="res://scenes/Character/Guild/Guildmaster/Guildmaster.tscn" id="9_p4qay"]
 [ext_resource type="PackedScene" uid="uid://d1h2ajo4x1x41" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/adventurers_guild_hall (1).tscn" id="10_p4qay"]
-[ext_resource type="PackedScene" uid="uid://dfxgiino6axpa" path="res://scenes/Character/General Store/General Store.tscn" id="12_q4wh2"]
-[ext_resource type="PackedScene" uid="uid://b1n8anh8l7rae" path="res://scenes/Character/Inn/Inn.tscn" id="13_jv015"]
+[ext_resource type="PackedScene" uid="uid://cuimy37gulo7f" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/potion_shop.tscn" id="11_q4wh2"]
 
 [sub_resource type="GDScript" id="S_jaringan"]
 script/source = "extends Node3D
