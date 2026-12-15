@@ -515,22 +515,22 @@ transform = Transform3D(-0.97652704, 0, 0.21539491, 0, 1, 0, -0.21539491, 0, -0.
 transform = Transform3D(0.6533088, 0, 0.7570915, 0, 1, 0, -0.7570915, 0, 0.6533088, -8.145805, 0, 15.478063)
 
 [node name="Backsmith" parent="." unique_id=293040853 instance=ExtResource("4_phwsq")]
-transform = Transform3D(1.3595277, 0, -0.5721096, 0, 1.475, 0, 0.5721096, 0, 1.3595277, 1.758, 0.252, -2.04)
+transform = Transform3D(1.3595277, 0, -0.5721096, 0, 1.475, 0, 0.5721096, 0, 1.3595277, 1.758, 0, -2.04)
 
 [node name="Player" parent="." unique_id=578074402 instance=ExtResource("5_e7fob")]
-transform = Transform3D(1.4127423, 0, 0.42400953, 0, 1.4749999, 0, -0.42400953, 0, 1.4127423, 1.1049974, 0.252383, -1.9583402)
+transform = Transform3D(1.4127423, 0, 0.42400953, 0, 1.4749999, 0, -0.42400953, 0, 1.4127423, 1.105, 0, -1.958)
 
 [node name="Food Stall" parent="." unique_id=1738276816 instance=ExtResource("6_sfxnn")]
-transform = Transform3D(1.2407991, 0, 0.797523, 0, 1.4749999, 0, -0.797523, 0, 1.2407991, 0.44301736, 0.252, -1.8383867)
+transform = Transform3D(1.2407991, 0, 0.797523, 0, 1.4749999, 0, -0.797523, 0, 1.2407991, 0.443, 0, -1.838)
 
 [node name="Potion Shop" parent="." unique_id=1750666510 instance=ExtResource("7_d51ey")]
-transform = Transform3D(1.2906722, 0, 0.71399575, 0, 1.4749999, 0, -0.71399575, 0, 1.2906722, 0.24291861, 0.252, -1.2741274)
+transform = Transform3D(1.2906722, 0, 0.71399575, 0, 1.4749999, 0, -0.71399575, 0, 1.2906722, 0.243, 0, -1.274)
 
 [node name="Receptionist" parent="." unique_id=1096090514 instance=ExtResource("8_g3sis")]
-transform = Transform3D(1.34294, 0, -0.358625, 0, 1.3899999, 0, 0.358625, 0, 1.34294, 2.2791138, 0.252, -1.174954)
+transform = Transform3D(1.34294, 0, -0.358625, 0, 1.3899999, 0, 0.358625, 0, 1.34294, 2.279, 0, -1.175)
 
 [node name="Guildmaster" parent="." unique_id=1724759978 instance=ExtResource("9_p4qay")]
-transform = Transform3D(1.4246461, 0, -0.3821102, 0, 1.4749998, 0, 0.3821102, 0, 1.4246461, 2.1028018, 0.252, -1.6029495)
+transform = Transform3D(1.4246461, 0, -0.3821102, 0, 1.4749998, 0, 0.3821102, 0, 1.4246461, 2.103, 0, -1.603)
 
 [node name="AdventurersGuildHall" parent="." unique_id=1559673864 instance=ExtResource("10_p4qay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.21001, 1.0953708, -17.877035)
