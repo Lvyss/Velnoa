@@ -266,16 +266,6 @@ func _process(delta: float) -> void:
 	_lengan.spring_length = lerpf(_lengan.spring_length, jarak, halus)
 "
 
-[sub_resource type="Environment" id="Env"]
-background_mode = 1
-background_color = Color(0.35, 0.3, 0.38, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.65, 0.62, 1)
-ambient_light_energy = 0.6
-tonemap_mode = 2
-glow_enabled = true
-glow_intensity = 0.6
-
 [sub_resource type="GDScript" id="S_fps"]
 script/source = "extends Label
 
@@ -362,11 +352,31 @@ func _draw() -> void:
 	draw_circle(pusat + knob, radius * 0.4, Color(1, 1, 1, alfa + 0.25))
 "
 
+[sub_resource type="Environment" id="Environment_q4wh2"]
+background_mode = 1
+background_color = Color(0.22255449, 0.21855181, 0.21188062, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.8, 0.78, 1)
+ambient_light_energy = 0.68
+tonemap_mode = 2
+tonemap_exposure = 1.15
+ssao_radius = 0.8
+ssao_intensity = 1.8
+ssao_light_affect = 0.2
+glow_intensity = 0.25
+glow_strength = 0.8
+glow_bloom = 0.04
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.05
+adjustment_saturation = 1.05
+
 [node name="UjiCobaGuild" type="Node3D" unique_id=813831598]
 script = SubResource("S_jaringan")
 
 [node name="GuildHall" parent="." unique_id=160085264 instance=ExtResource("1_guild")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.650248, -0.0010483265, -12.577121)
+visible = false
 
 [node name="Tanah" type="StaticBody3D" parent="." unique_id=1852767440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
@@ -375,6 +385,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 shape = SubResource("Shape_tanah")
 
 [node name="Tampilan" type="MeshInstance3D" parent="Tanah" unique_id=1475674664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03760767, 0, 0.023499489)
 mesh = SubResource("Mesh_tanah")
 
 [node name="DaftarPemain" type="Node3D" parent="." unique_id=1940632501]
@@ -393,17 +404,6 @@ margin = 0.05
 [node name="Kamera" type="Camera3D" parent="KameraRig/Lengan" unique_id=1835364383]
 current = true
 fov = 65.0
-
-[node name="Matahari" type="DirectionalLight3D" parent="." unique_id=2045833658]
-transform = Transform3D(-0.6807154, 0.71872336, 0.14162388, -0.5801957, -0.41094267, -0.7032108, -0.44720966, -0.56086147, 0.6967338, 0, 10, 0)
-light_color = Color(1, 0.76, 0.52, 1)
-light_energy = 1.2
-shadow_enabled = true
-directional_shadow_mode = 1
-directional_shadow_max_distance = 35.0
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1949318955]
-environment = SubResource("Env")
 
 [node name="Info" type="CanvasLayer" parent="." unique_id=355223606]
 
@@ -508,33 +508,57 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="Stand_E06" parent="." unique_id=1234631508 instance=ExtResource("6_7pbm0")]
-transform = Transform3D(-0.97652704, 0, 0.21539491, 0, 1, 0, -0.21539491, 0, -0.97652704, -2.71418, 0.28828254, 24.683533)
-
 [node name="Smithy" parent="." unique_id=854021454 instance=ExtResource("6_y2hnd")]
 transform = Transform3D(0.6533088, 0, 0.7570915, 0, 1, 0, -0.7570915, 0, 0.6533088, -8.145805, 0, 15.478063)
+visible = false
 
 [node name="Backsmith" parent="." unique_id=293040853 instance=ExtResource("4_phwsq")]
 transform = Transform3D(1.3595277, 0, -0.5721096, 0, 1.475, 0, 0.5721096, 0, 1.3595277, 1.758, 0, -2.04)
+visible = false
 
 [node name="Player" parent="." unique_id=578074402 instance=ExtResource("5_e7fob")]
 transform = Transform3D(1.4127423, 0, 0.42400953, 0, 1.4749999, 0, -0.42400953, 0, 1.4127423, 1.105, 0, -1.958)
+visible = false
 
 [node name="Food Stall" parent="." unique_id=1738276816 instance=ExtResource("6_sfxnn")]
 transform = Transform3D(1.2407991, 0, 0.797523, 0, 1.4749999, 0, -0.797523, 0, 1.2407991, 0.443, 0, -1.838)
+visible = false
 
 [node name="Potion Shop" parent="." unique_id=1750666510 instance=ExtResource("7_d51ey")]
 transform = Transform3D(1.2906722, 0, 0.71399575, 0, 1.4749999, 0, -0.71399575, 0, 1.2906722, 0.243, 0, -1.274)
+visible = false
 
 [node name="Receptionist" parent="." unique_id=1096090514 instance=ExtResource("8_g3sis")]
 transform = Transform3D(1.34294, 0, -0.358625, 0, 1.3899999, 0, 0.358625, 0, 1.34294, 2.279, 0, -1.175)
+visible = false
 
 [node name="Guildmaster" parent="." unique_id=1724759978 instance=ExtResource("9_p4qay")]
 transform = Transform3D(1.4246461, 0, -0.3821102, 0, 1.4749998, 0, 0.3821102, 0, 1.4246461, 2.103, 0, -1.603)
+visible = false
 
-[node name="AdventurersGuildHall" parent="." unique_id=1559673864 instance=ExtResource("10_p4qay")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.21001, 1.0953708, -17.877035)
+[node name="General Store" parent="." unique_id=983633618 instance=ExtResource("12_q4wh2")]
+transform = Transform3D(1.3419116, 0, -0.3624541, 0, 1.3899999, 0, 0.3624541, 0, 1.3419116, 2.58, 0, -0.885)
+visible = false
 
-[node name="PotionShop" parent="." unique_id=1752294231 instance=ExtResource("11_q4wh2")]
-position = Vector2(20.995895, -1.9073486e-06)
-scale = Vector2(0.25861594, 1)
+[node name="Inn" parent="." unique_id=1217033006 instance=ExtResource("13_jv015")]
+transform = Transform3D(1.1263942, 0, 0.81445426, 0, 1.3899999, 0, -0.81445426, 0, 1.1263942, -0.021395087, 0, -0.7194692)
+visible = false
+
+[node name="Stand_E06" parent="." unique_id=1476286584 instance=ExtResource("6_7pbm0")]
+transform = Transform3D(-0.6907142, 0, 0.7231279, 0, 1, 0, -0.7231279, 0, -0.6907142, -1.7279134, 0, 20.50197)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1089473049]
+transform = Transform3D(0.81915236, -0.38379988, 0.42625108, 0, 0.74314934, 0.66913176, -0.5735766, -0.54812306, 0.6087496, 0, 4, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_blur = 2.0
+directional_shadow_max_distance = 25.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=517517936]
+environment = SubResource("Environment_q4wh2")
+
+[node name="AdventurersGuildHall" parent="." unique_id=1028176096 instance=ExtResource("10_p4qay")]
+transform = Transform3D(0.87177277, 0, -0.48991036, 0, 1, 0, 0.48991036, 0, 0.87177277, 8.78692, 0, -7.0516815)
+visible = false

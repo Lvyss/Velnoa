@@ -3,13 +3,7 @@ extends Node3D
 ## Stand E-06 root. Visuals + interaction anchors only. Loads baked resources if they exist,
 ## so the scene opens without errors even before the builder / atlas have been run.
 
-const DIR := "res://scenes/Stand Food/"
-const BODY := DIR + "stand_body.res"
-const STOOL := DIR + "stand_stool.res"
-const BOARD := DIR + "stand_menu_board.res"
-const ATLAS := DIR + "stand_atlas.png"
-const EMISSION := DIR + "stand_atlas_emission.png"
-const MENU_SCRIPT := DIR + "stand_menu_board.gd"
+const FALLBACK_DIR := "res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall"   # only used if the scene has no file path
 
 const STOOL_X := [-1.2, -0.4, 0.4, 1.2]
 const STOOL_YAW := [0.05, -0.04, 0.06, -0.03]
@@ -28,13 +22,19 @@ const GLOW_POS := [Vector3(-2.22, 1.745, 1.31), Vector3(2.22, 1.745, 1.31)]
 			_apply_lights()
 
 
+## Resolve files next to the .tscn, so moving the folder can't break the lookups.
+func _res(file: String) -> String:
+	var d := scene_file_path.get_base_dir() if scene_file_path != "" else FALLBACK_DIR
+	return d + "/" + file
+
+
 func _ready() -> void:
 	_load_visuals()
 	_apply_visibility()
 	_apply_lights()
 	var board := get_node_or_null("MenuBoard")
-	if board and board.get_script() == null and ResourceLoader.exists(MENU_SCRIPT):
-		board.set_script(load(MENU_SCRIPT))
+	if board and board.get_script() == null and ResourceLoader.exists(_res("stand_menu_board.gd")):
+		board.set_script(load(_res("stand_menu_board.gd")))
 
 
 func _place_instances() -> void:
@@ -50,23 +50,23 @@ func _place_instances() -> void:
 
 func _load_visuals() -> void:
 	_place_instances()
-	if ResourceLoader.exists(BODY):
-		$Body.mesh = load(BODY)
-	if ResourceLoader.exists(BOARD):
-		$MenuBoard.mesh = load(BOARD)
-	if ResourceLoader.exists(STOOL):
-		$Stools.multimesh.mesh = load(STOOL)
+	if ResourceLoader.exists(_res("stand_body.res")):
+		$Body.mesh = load(_res("stand_body.res"))
+	if ResourceLoader.exists(_res("stand_menu_board.res")):
+		$MenuBoard.mesh = load(_res("stand_menu_board.res"))
+	if ResourceLoader.exists(_res("stand_stool.res")):
+		$Stools.multimesh.mesh = load(_res("stand_stool.res"))
 	var mat := $Body.material_override as StandardMaterial3D
 	if mat == null:
 		return
-	if ResourceLoader.exists(ATLAS):
-		mat.albedo_texture = load(ATLAS)
+	if ResourceLoader.exists(_res("stand_atlas.png")):
+		mat.albedo_texture = load(_res("stand_atlas.png"))
 		mat.albedo_color = Color.WHITE
-	else:
-		mat.albedo_color = Color(0.62, 0.46, 0.3)   # TODO: paint stand_atlas.png (512x512, 8x8 cells)
-	if ResourceLoader.exists(EMISSION):
+	elif mat.albedo_texture == null:
+		mat.albedo_color = Color(0.62, 0.46, 0.3)   # placeholder tint, ONLY when there is no atlas at all
+	if ResourceLoader.exists(_res("stand_atlas_emission.png")):
 		mat.emission_enabled = true
-		mat.emission_texture = load(EMISSION)
+		mat.emission_texture = load(_res("stand_atlas_emission.png"))
 		mat.emission_energy_multiplier = 1.6
 
 
