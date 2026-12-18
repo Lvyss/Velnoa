@@ -1,215 +1,427 @@
 @tool
 extends EditorScript
-## Generator atlas Stand E-06 (1024x1024) - gaya lukisan bersih, serat lurus, tanpa bercak.
+## Greenhollow Island terrain builder v4 — EditorScript (Ctrl+Shift+X).
+## Output: res://scenes/Valtheria/Greenhollow/Terrain/greenhollow_terrain.res
+## Vertex color per zona (grass/sand/rock/dirt/laut) + UV2 + tangents.
+## Layout mengikuti concept art: kota tengah, ladang selatan, tower hill utara-tengah,
+## cave hill tenggara, mercusuar SW, danau NW, teluk sabit NE, gunung salju NE.
 
-const OUT_DIR := "res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/"
-const SIZE := 1024
-const CELL := 128
+const OUT_DIR := "res://scenes/Valtheria/Greenhollow/Terrain/"
+const OUT_FILE := "greenhollow_terrain.res"
 
-const CELLS := {
-	"wood_plank": Vector2i(0, 0), "rough_beam": Vector2i(1, 0),
-	"canvas_cream": Vector2i(2, 0), "canvas_red": Vector2i(3, 0),
-	"iron": Vector2i(4, 0), "rope": Vector2i(5, 0),
-	"burlap": Vector2i(6, 0), "basket": Vector2i(7, 0),
-	"clay": Vector2i(0, 1), "bread": Vector2i(1, 1),
-	"dried_herbs": Vector2i(2, 1), "lantern_glass": Vector2i(3, 1),
-	"slate": Vector2i(4, 1), "wood_dark": Vector2i(5, 1),
-	"beam_worn": Vector2i(6, 1), "beam_fresh": Vector2i(7, 1),
-	"beam_eroded": Vector2i(0, 2), "plank_worn": Vector2i(1, 2),
-	"plank_fresh": Vector2i(2, 2),
-}
+const WORLD_W := 800.0
+const WORLD_D := 450.0
+const GRID_X := 400
+const GRID_Z := 225
+const LIGHTMAP_TEXEL := 4.0
+const SEA_LEVEL := 0.0
 
-const WOOD_MID := Color(0.47, 0.31, 0.19)
-const WOOD_DARK := Color(0.34, 0.22, 0.13)
-const WOOD_RAW := Color(0.64, 0.49, 0.32)
-const CANVAS_CREAM := Color(0.89, 0.84, 0.72)
-const CANVAS_RED := Color(0.71, 0.35, 0.31)
+const SEA_DEPTH := 13.0
+const PLAIN_H := 4.0
+const TOWER_HILL_H := 24.5
+const CAVE_HILL_H := 11.5
+const NE_MOUNT_H := 70.0
+const EAST_PLATEAU_H := 3.0
 
-var _n := FastNoiseLite.new()
+const ROAD_HALF := 1.75
+const ROAD_BLEND := 5.5
+const RIVER_HALF := 3.2
+const RIVER_DEPTH := 1.2
+const RIVER_BLEND := 2.5
+const FLAT_MARGIN := 12.0
+
+# Warna vertex per zona — INTI yang bikin pulau kelihatan ijo/biru
+const C_GRASS_LUSH  := Color(0.30, 0.52, 0.19)
+const C_GRASS_LIGHT := Color(0.47, 0.62, 0.24)
+const C_GRASS_FLAT  := Color(0.54, 0.58, 0.30)
+const C_SAND        := Color(0.87, 0.80, 0.57)
+const C_ROCK        := Color(0.41, 0.38, 0.35)
+const C_DIRT        := Color(0.58, 0.46, 0.30)
+const C_SHALLOW     := Color(0.16, 0.62, 0.63)
+const C_SEABED      := Color(0.14, 0.42, 0.45)
+const C_SEA_DEEP    := Color(0.05, 0.15, 0.27)
+const C_LAKE        := Color(0.10, 0.38, 0.44)
+const C_SNOW        := Color(0.93, 0.95, 0.97)
+
+var _road_paths := [
+	[Vector2(-15, -5), Vector2(-90, -22), Vector2(-175, -35), Vector2(-265, -85)],
+	[Vector2(-15, -5), Vector2(-45, 42), Vector2(-110, 72), Vector2(-185, 105), Vector2(-245, 125)],
+	[Vector2(-15, -5), Vector2(15, -52), Vector2(52, -95), Vector2(75, -125)],
+	[Vector2(-15, -5), Vector2(95, 5), Vector2(190, 8), Vector2(230, 25)],
+	[Vector2(95, 5), Vector2(155, -55), Vector2(215, -95)],
+	[Vector2(-10, 42), Vector2(55, 62), Vector2(110, 72)],
+]
+var _river_paths := [
+	[Vector2(55, -105), Vector2(10, -65), Vector2(-35, -25), Vector2(-95, 10), Vector2(-180, 18), Vector2(-260, 25)],
+	[Vector2(-35, -25), Vector2(-130, -75), Vector2(-210, -115)],
+	[Vector2(95, 5), Vector2(145, -45), Vector2(205, -90)],
+]
+var _flat_spots := [
+	{"x": -15.0, "z": -5.0,  "rect": true, "hx": 36.0, "hz": 28.0},
+	{"x": -45.0, "z": 42.0,  "rect": true, "hx": 42.0, "hz": 26.0},
+	{"x": -175.0, "z": -35.0, "radius": 18.0},
+	{"x": 230.0, "z": 25.0,  "radius": 20.0},
+	{"x": -245.0, "z": 125.0, "radius": 14.0},
+	{"x": 75.0, "z": -125.0, "radius": 14.0},
+	{"x": 105.0, "z": 68.0,  "radius": 15.0},
+]
+
+var _noise := FastNoiseLite.new()
+var _river_points: Array = []
 
 func _run() -> void:
+	_noise.seed = 9001
+	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_noise.frequency = 0.008
+	var t0 := Time.get_ticks_msec()
+	var mesh := _build_mesh()
+	if mesh == null:
+		push_error("[Greenhollow] build gagal")
+		return
+	var path := _save(mesh, OUT_FILE)
+	print("[Greenhollow] Saved: %s (%.2fs, %d tris)" % [path, (Time.get_ticks_msec() - t0) / 1000.0, GRID_X * GRID_Z * 2])
+
+func _save(mesh: ArrayMesh, filename: String) -> String:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
-	_n.seed = 6061
-	_n.frequency = 1.0
-	_n.fractal_octaves = 2
-	_n.fractal_gain = 0.5
+	var out_path := OUT_DIR + filename
+	var err := ResourceSaver.save(mesh, out_path)
+	if err != OK:
+		push_error("[Greenhollow] save gagal: %d" % err)
+	return out_path
 
-	var albedo := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var rough := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var emission := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	emission.fill(Color(0, 0, 0, 1))
-	var heights := PackedFloat32Array()
-	heights.resize(SIZE * SIZE)
-	heights.fill(0.5)
+func _smin(a: float, b: float, k: float) -> float:
+	var h := clampf(0.5 + 0.5 * (b - a) / k, 0.0, 1.0)
+	return lerpf(b, a, h) - k * h * (1.0 - h)
 
-	for cell in CELLS:
-		var c: Vector2i = CELLS[cell]
-		var x0: int = c.x * CELL
-		var y0: int = c.y * CELL
-		for fy in CELL:
-			for fx in CELL:
-				var u := (float(fx) + 0.5) / float(CELL)
-				var v := (float(fy) + 0.5) / float(CELL)
-				var res := _sample(cell, c, u, v)
-				var col: Color = res["albedo"]
-				var r: float = clampf(res["rough"], 0.08, 1.0)
-				var ix := x0 + fx
-				var iy := y0 + fy
-				albedo.set_pixel(ix, iy, Color(clampf(col.r, 0, 1), clampf(col.g, 0, 1), clampf(col.b, 0, 1), 1.0))
-				rough.set_pixel(ix, iy, Color(r, r, r, 1.0))
-				heights[iy * SIZE + ix] = clampf(res["height"], 0.0, 1.5)
-				if cell == "lantern_glass":
-					emission.set_pixel(ix, iy, Color(1.0, 0.76, 0.36, 1.0))
+func _smax(a: float, b: float, k: float) -> float:
+	return -_smin(-a, -b, k)
 
-	var normal := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	for cell in CELLS:
-		var c: Vector2i = CELLS[cell]
-		var x0: int = c.x * CELL
-		var y0: int = c.y * CELL
-		for fy in CELL:
-			for fx in CELL:
-				var ix := x0 + fx
-				var iy := y0 + fy
-				var hl: float = heights[iy * SIZE + x0 + clampi(fx - 1, 0, CELL - 1)]
-				var hr: float = heights[iy * SIZE + x0 + clampi(fx + 1, 0, CELL - 1)]
-				var hu: float = heights[(y0 + clampi(fy - 1, 0, CELL - 1)) * SIZE + ix]
-				var hd: float = heights[(y0 + clampi(fy + 1, 0, CELL - 1)) * SIZE + ix]
-				var dx := (hr - hl) * 2.2
-				var dy := (hd - hu) * 2.2
-				var n := Vector3(-dx, dy, 1.0).normalized()
-				normal.set_pixel(ix, iy, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
+func _ellipse_sdf(x: float, z: float, cx: float, cz: float, rx: float, rz: float, deg: float, wobble := 0.07, phase := 0.0) -> float:
+	var a := deg_to_rad(deg)
+	var ca := cos(a)
+	var sa := sin(a)
+	var dx := x - cx
+	var dz := z - cz
+	var lx := dx * ca + dz * sa
+	var lz := -dx * sa + dz * ca
+	var ang := atan2(lz / rz, lx / rx)
+	var w := 1.0 + wobble * sin(ang * 3.0 + phase) + wobble * 0.55 * sin(ang * 5.0 + phase * 1.7)
+	var rn := sqrt((lx / rx) * (lx / rx) + (lz / rz) * (lz / rz)) / w
+	return (rn - 1.0) * minf(rx, rz)
 
-	albedo.save_png(ProjectSettings.globalize_path(OUT_DIR + "stand_atlas_albedo.png"))
-	rough.save_png(ProjectSettings.globalize_path(OUT_DIR + "stand_atlas_roughness.png"))
-	normal.save_png(ProjectSettings.globalize_path(OUT_DIR + "stand_atlas_normal.png"))
-	emission.save_png(ProjectSettings.globalize_path(OUT_DIR + "stand_atlas_emission.png"))
-	print("Atlas bersih selesai.")
+func _seg_dist(px: float, pz: float, a: Vector2, b: Vector2) -> float:
+	var abx := b.x - a.x
+	var abz := b.y - a.y
+	var apx := px - a.x
+	var apz := pz - a.y
+	var t := clampf((apx * abx + apz * abz) / maxf(abx * abx + abz * abz, 0.0001), 0.0, 1.0)
+	var qx := a.x + abx * t
+	var qz := a.y + abz * t
+	return sqrt((px - qx) * (px - qx) + (pz - qz) * (pz - qz))
 
-func _sn(x: float, y: float) -> float:
-	return (_n.get_noise_2d(x, y) + 1.0) * 0.5
+func _island_sdf(x: float, z: float) -> float:
+	var d := _ellipse_sdf(x, z, -10, 5, 195, 105, 0, 0.06, 0.3)
+	d = _smin(d, _ellipse_sdf(x, z, -215, -105, 105, 48, -12, 0.08, 1.1), 28.0)
+	d = _smin(d, _ellipse_sdf(x, z, -110, -95, 85, 42, 10, 0.06, 2.0), 24.0)
+	d = _smin(d, _ellipse_sdf(x, z, -235, 15, 68, 75, 5, 0.07, 0.7), 26.0)
+	d = _smin(d, _ellipse_sdf(x, z, -235, 118, 68, 36, -28, 0.06, 1.4), 22.0)
+	d = _smin(d, _ellipse_sdf(x, z, -65, 108, 115, 44, 0, 0.05, 2.5), 24.0)
+	d = _smin(d, _ellipse_sdf(x, z, 145, 72, 95, 78, 8, 0.08, 0.2), 26.0)
+	d = _smin(d, _ellipse_sdf(x, z, 225, 5, 85, 68, -5, 0.07, 1.9), 24.0)
+	d = _smin(d, _ellipse_sdf(x, z, 75, -92, 95, 55, 8, 0.07, 0.9), 24.0)
+	d = _smin(d, _ellipse_sdf(x, z, 205, -70, 55, 42, 20, 0.06, 2.2), 22.0)
+	d = _smin(d, _ellipse_sdf(x, z, 125, -135, 65, 40, -10, 0.07, 1.5), 22.0)
+	d = _smax(d, -_ellipse_sdf(x, z, 225, -112, 62, 48, 25, 0.05, 0.4), 14.0)
+	d = _smax(d, -_ellipse_sdf(x, z, -35, -165, 75, 35, 0, 0.05, 1.2), 14.0)
+	d = _smax(d, -_ellipse_sdf(x, z, -285, -35, 45, 45, 0, 0.04, 0.8), 12.0)
+	d = _smax(d, -_ellipse_sdf(x, z, -280, 60, 42, 40, 0, 0.04, 2.1), 12.0)
+	d = _smax(d, -_ellipse_sdf(x, z, -165, 115, 38, 32, 0, 0.04, 0.5), 10.0)
+	d = _smax(d, -_ellipse_sdf(x, z, 265, 85, 45, 38, 0, 0.05, 1.6), 12.0)
+	var ch := _seg_dist(x, z, Vector2(255, -155), Vector2(355, -112)) - 26.0
+	d = _smax(d, -ch, 10.0)
+	var d_mount := _ellipse_sdf(x, z, 365, -185, 90, 65, 15, 0.07, 0.6)
+	d_mount = _smin(d_mount, _ellipse_sdf(x, z, 405, -150, 60, 50, -10, 0.06, 1.3), 20.0)
+	d = _smin(d, d_mount, 6.0)
+	return d
 
-func _sample(cell: String, c: Vector2i, u: float, v: float) -> Dictionary:
-	var ox := float(c.x) * 31.7
-	var oy := float(c.y) * 47.3
-	var col := WOOD_MID
-	var rough := 0.82
-	var height := 0.5
+func _cliff_mask(x: float, z: float) -> float:
+	var m := 0.0
+	m = maxf(m, 1.0 - clampf(Vector2(x + 290, z + 130).length() / 85.0, 0.0, 1.0))
+	m = maxf(m, 1.0 - clampf(Vector2(x - 55, z + 145).length() / 75.0, 0.0, 1.0))
+	m = maxf(m, 1.0 - clampf(Vector2(x + 265, z - 132).length() / 65.0, 0.0, 1.0))
+	m = maxf(m, 1.0 - clampf(Vector2(x - 175, z - 118).length() / 95.0, 0.0, 1.0))
+	m = maxf(m, 1.0 - clampf(Vector2(x - 290, z - 15).length() / 85.0, 0.0, 1.0))
+	m = maxf(m, 1.0 - clampf(Vector2(x - 240, z + 72).length() / 55.0, 0.0, 1.0))
+	if z < -135.0 and x > 290.0:
+		m = 1.0
+	return clampf(m, 0.0, 1.0)
 
-	match cell:
-		"wood_plank", "plank_worn", "plank_fresh", "wood_dark", "rough_beam", "beam_worn", "beam_fresh", "beam_eroded":
-			var vertical: bool = cell in ["wood_plank", "plank_worn", "plank_fresh", "wood_dark"]
-			var across: float = u if vertical else v
-			var along: float = v if vertical else u
+func _bump(x: float, z: float, cx: float, cz: float, r: float) -> float:
+	var d := sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz)) / r
+	if d >= 1.0:
+		return 0.0
+	var t := 1.0 - d
+	return t * t * (3.0 - 2.0 * t)
 
-			# Serat lurus memanjang: frekuensi tinggi melintang serat, sangat rendah sepanjang serat
-			var wave := _sn(across * 2.0 + ox, along * 0.25 + oy) * 0.15
-			var fiber_a := _sn(across * 16.0 + ox + wave, along * 0.22 + oy)
-			var fiber_b := _sn(across * 34.0 + ox, along * 0.35 + oy)
-			var grain := fiber_a * 0.65 + fiber_b * 0.35
+func _plateau_bump(x: float, z: float, cx: float, cz: float, r: float, flat_inner: float) -> float:
+	var d := sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz)) / r
+	if d >= 1.0:
+		return 0.0
+	if d <= flat_inner:
+		return 1.0
+	var t := 1.0 - (d - flat_inner) / (1.0 - flat_inner)
+	return t * t * (3.0 - 2.0 * t)
 
-			var k := 0.92 + 0.10 * grain
-			col = Color(WOOD_MID.r * k, WOOD_MID.g * k, WOOD_MID.b * k)
+func _feature_height(x: float, z: float) -> float:
+	var h := 0.0
+	h += TOWER_HILL_H * _plateau_bump(x, z, 75.0, -125.0, 82.0, 0.22)
+	h += 6.0 * _bump(x, z, 48.0, -122.0, 30.0)
+	h += CAVE_HILL_H * _plateau_bump(x, z, 135.0, 85.0, 58.0, 0.26)
+	h += 4.0 * _bump(x, z, 158.0, 96.0, 32.0)
+	h += NE_MOUNT_H * _bump(x, z, 365.0, -185.0, 92.0)
+	h += 55.0 * _bump(x, z, 405.0, -150.0, 68.0)
+	h += EAST_PLATEAU_H * _bump(x, z, 230.0, 12.0, 95.0)
+	h += 4.5 * _bump(x, z, -215.0, -105.0, 85.0)
+	h -= 6.0 * _bump(x, z, -220.0, -118.0, 34.0)
+	h -= 3.6 * _bump(x, z, 205.0, -8.0, 16.0)
+	return h
 
-			if cell == "wood_dark":
-				col = col.darkened(0.10)
-			elif cell == "beam_fresh" or cell == "plank_fresh":
-				col = col.lightened(0.04)
-			elif cell == "beam_worn" or cell == "plank_worn":
-				col = col.darkened(0.04)
+func _base_height_at(x: float, z: float) -> float:
+	var sdf := _island_sdf(x, z)
+	if sdf >= 0.0:
+		var t := clampf(sdf / 95.0, 0.0, 1.0)
+		return -t * SEA_DEPTH - (0.25 * t)
+	var d_in := -sdf
+	var cliff := _cliff_mask(x, z)
+	var beach_h := smoothstep(0.0, 42.0, d_in) * 2.2 + smoothstep(14.0, 75.0, d_in) * 2.0
+	var cliff_h := smoothstep(0.0, 8.5, d_in) * 5.8 + smoothstep(5.0, 48.0, d_in) * 1.0
+	var coast_h := lerpf(beach_h, cliff_h, cliff)
+	var plain := PLAIN_H * smoothstep(4.0, 45.0, d_in)
+	return coast_h + plain * (1.0 - cliff * 0.35) + _feature_height(x, z)
 
-			# sedikit highlight tipis di serat terang
-			if grain > 0.68:
-				col = col.lerp(WOOD_RAW, 0.12)
+func _build_river_points() -> void:
+	_river_points.clear()
+	for path in _river_paths:
+		for k in range(path.size() - 1):
+			var p0: Vector2 = path[k]
+			var p1: Vector2 = path[k + 1]
+			var steps := maxi(1, int(ceil(p0.distance_to(p1) / 2.5)))
+			for s in range(steps):
+				_river_points.append(p0.lerp(p1, float(s) / float(steps)))
 
-			height = 0.5 + (grain - 0.5) * 0.10
-			rough = 0.82
-		"canvas_cream":
-			var fold := _sn(u * 3.0 + ox, v * 3.0 + oy)
-			var k := 0.95 + 0.06 * fold
-			col = Color(CANVAS_CREAM.r * k, CANVAS_CREAM.g * k, CANVAS_CREAM.b * k)
-			height = 0.48 + fold * 0.06
-			rough = 0.93
+func _build_road_points() -> Array:
+	var out: Array = []
+	for path in _road_paths:
+		for k in range(path.size() - 1):
+			var p0: Vector2 = path[k]
+			var p1: Vector2 = path[k + 1]
+			var steps := maxi(1, int(ceil(p0.distance_to(p1) / 2.5)))
+			for s in range(steps):
+				var pt := p0.lerp(p1, float(s) / float(steps))
+				out.append({"x": pt.x, "z": pt.y, "h": _base_height_at(pt.x, pt.y)})
+		var last: Vector2 = path[path.size() - 1]
+		out.append({"x": last.x, "z": last.y, "h": _base_height_at(last.x, last.y)})
+	return out
 
-		"canvas_red":
-			var fold := _sn(u * 3.0 + ox, v * 3.0 + oy)
-			col = CANVAS_RED
-			if (u > 0.14 and u < 0.18) or (u > 0.82 and u < 0.86):
-				col = CANVAS_CREAM
-			var k := 0.95 + 0.06 * fold
-			col = Color(col.r * k, col.g * k, col.b * k)
-			height = 0.48 + fold * 0.06
-			rough = 0.93
+func _build_mesh() -> ArrayMesh:
+	var nx := GRID_X + 1
+	var n_verts := nx * (GRID_Z + 1)
 
-		"iron":
-			var g := _sn(u * 8.0 + ox, v * 8.0 + oy)
-			var base := Color(0.25, 0.26, 0.31)
-			var k := 0.88 + 0.16 * g
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.50
-			rough = 0.48
+	var base_h := PackedFloat32Array()
+	base_h.resize(n_verts)
+	for j in range(GRID_Z + 1):
+		for i in range(GRID_X + 1):
+			var x := (float(i) / GRID_X) * WORLD_W - WORLD_W * 0.5
+			var z := (float(j) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+			base_h[j * nx + i] = _base_height_at(x, z)
 
-		"rope":
-			var twist := 0.5 + 0.5 * sin((u * 5.0 + v * 11.0) * TAU)
-			var base := Color(0.66, 0.53, 0.35)
-			var k := 0.86 + 0.18 * twist
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.48 + twist * 0.20
-			rough = 0.95
+	_build_river_points()
+	var river_w := PackedFloat32Array()
+	river_w.resize(n_verts)
+	river_w.fill(0.0)
+	for rp in _river_points:
+		var cx: float = rp.x
+		var cz: float = rp.y
+		var span := RIVER_HALF + RIVER_BLEND
+		var i0 := maxi(0, int((cx - span + WORLD_W * 0.5) / WORLD_W * GRID_X))
+		var i1 := mini(GRID_X, int((cx + span + WORLD_W * 0.5) / WORLD_W * GRID_X))
+		var j0 := maxi(0, int((cz - span + WORLD_D * 0.5) / WORLD_D * GRID_Z))
+		var j1 := mini(GRID_Z, int((cz + span + WORLD_D * 0.5) / WORLD_D * GRID_Z))
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var vx := (float(i) / GRID_X) * WORLD_W - WORLD_W * 0.5
+				var vz := (float(j) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+				var d := sqrt((vx - cx) * (vx - cx) + (vz - cz) * (vz - cz))
+				if d < span:
+					var w := 1.0 - clampf((d - RIVER_HALF) / RIVER_BLEND, 0.0, 1.0)
+					var idx := j * nx + i
+					if w > river_w[idx]:
+						river_w[idx] = w
 
-		"burlap":
-			var g := _sn(u * 6.0 + ox, v * 6.0 + oy)
-			var base := Color(0.62, 0.52, 0.38)
-			var k := 0.90 + 0.12 * g
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.50
-			rough = 0.95
+	var flat_w := PackedFloat32Array()
+	var flat_h := PackedFloat32Array()
+	flat_w.resize(n_verts)
+	flat_h.resize(n_verts)
+	flat_w.fill(0.0)
+	for spot in _flat_spots:
+		var cx: float = float(spot["x"])
+		var cz: float = float(spot["z"])
+		var c_i := clampi(int((cx + WORLD_W * 0.5) / WORLD_W * GRID_X), 0, GRID_X)
+		var c_j := clampi(int((cz + WORLD_D * 0.5) / WORLD_D * GRID_Z), 0, GRID_Z)
+		var target_h: float = base_h[c_j * nx + c_i]
+		var is_rect: bool = spot.has("rect")
+		var ex_x: float = (float(spot["hx"]) if is_rect else float(spot["radius"])) + FLAT_MARGIN
+		var ex_z: float = (float(spot["hz"]) if is_rect else float(spot["radius"])) + FLAT_MARGIN
+		var i0 := maxi(0, int((cx - ex_x + WORLD_W * 0.5) / WORLD_W * GRID_X))
+		var i1 := mini(GRID_X, int((cx + ex_x + WORLD_W * 0.5) / WORLD_W * GRID_X))
+		var j0 := maxi(0, int((cz - ex_z + WORLD_D * 0.5) / WORLD_D * GRID_Z))
+		var j1 := mini(GRID_Z, int((cz + ex_z + WORLD_D * 0.5) / WORLD_D * GRID_Z))
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var vx := (float(i) / GRID_X) * WORLD_W - WORLD_W * 0.5
+				var vz := (float(j) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+				var d: float
+				if is_rect:
+					d = maxf(absf(vx - cx) - float(spot["hx"]), absf(vz - cz) - float(spot["hz"]))
+				else:
+					d = sqrt((vx - cx) * (vx - cx) + (vz - cz) * (vz - cz)) - float(spot["radius"])
+				var w := clampf(1.0 - d / FLAT_MARGIN, 0.0, 1.0)
+				var idx := j * nx + i
+				if w > flat_w[idx]:
+					flat_w[idx] = w
+					flat_h[idx] = target_h
 
-		"basket":
-			var w1 := 0.5 + 0.5 * sin(u * 22.0 + sin(v * 22.0) * 1.2)
-			var base := Color(0.64, 0.47, 0.25)
-			var k := 0.85 + 0.18 * w1
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.48 + w1 * 0.15
-			rough = 0.88
+	var road_pts := _build_road_points()
+	var road_w := PackedFloat32Array()
+	var road_h := PackedFloat32Array()
+	road_w.resize(n_verts)
+	road_h.resize(n_verts)
+	road_w.fill(0.0)
+	for rp in road_pts:
+		var cx: float = float(rp["x"])
+		var cz: float = float(rp["z"])
+		var rh: float = float(rp["h"])
+		var i0 := maxi(0, int((cx - ROAD_BLEND + WORLD_W * 0.5) / WORLD_W * GRID_X))
+		var i1 := mini(GRID_X, int((cx + ROAD_BLEND + WORLD_W * 0.5) / WORLD_W * GRID_X))
+		var j0 := maxi(0, int((cz - ROAD_BLEND + WORLD_D * 0.5) / WORLD_D * GRID_Z))
+		var j1 := mini(GRID_Z, int((cz + ROAD_BLEND + WORLD_D * 0.5) / WORLD_D * GRID_Z))
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var vx := (float(i) / GRID_X) * WORLD_W - WORLD_W * 0.5
+				var vz := (float(j) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+				var d := sqrt((vx - cx) * (vx - cx) + (vz - cz) * (vz - cz))
+				if d < ROAD_BLEND:
+					var w := 1.0 - clampf((d - ROAD_HALF) / (ROAD_BLEND - ROAD_HALF), 0.0, 1.0)
+					var idx := j * nx + i
+					if w > road_w[idx]:
+						road_w[idx] = w
+						road_h[idx] = rh
 
-		"clay":
-			var g := _sn(u * 5.0 + ox, v * 5.0 + oy)
-			var base := Color(0.68, 0.39, 0.26)
-			var k := 0.92 + 0.10 * g
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.50
-			rough = 0.60
+	var hmap := PackedFloat32Array()
+	hmap.resize(n_verts)
+	for j in range(GRID_Z + 1):
+		for i in range(GRID_X + 1):
+			var idx := j * nx + i
+			var x := (float(i) / GRID_X) * WORLD_W - WORLD_W * 0.5
+			var z := (float(j) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+			var h: float = base_h[idx]
+			if river_w[idx] > 0.0:
+				h -= RIVER_DEPTH * river_w[idx]
+			if flat_w[idx] > 0.0:
+				h = lerpf(h, flat_h[idx], flat_w[idx])
+			if road_w[idx] > 0.0:
+				h = lerpf(h, road_h[idx], road_w[idx])
+			var nmask := 1.0
+			nmask = minf(nmask, 1.0 - flat_w[idx])
+			nmask = minf(nmask, 1.0 - road_w[idx])
+			nmask = minf(nmask, 1.0 - river_w[idx])
+			var sdf := _island_sdf(x, z)
+			if sdf < -18.0 and nmask > 0.0:
+				var n := (_noise.get_noise_2d(x, z) + _noise.get_noise_2d(x * 2.8 + 50.0, z * 2.8) * 0.35) * 0.9
+				h += n * nmask
+			hmap[idx] = h
 
-		"bread":
-			var g := _sn(u * 6.0 + ox, v * 6.0 + oy)
-			var base := Color(0.78, 0.51, 0.23)
-			var k := 0.88 + 0.16 * g
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.50 + (g - 0.5) * 0.10
-			rough = 0.82
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	normals.resize(n_verts)
+	colors.resize(n_verts)
+	var cell_x := WORLD_W / float(GRID_X)
+	var cell_z := WORLD_D / float(GRID_Z)
+	for j in range(GRID_Z + 1):
+		for i in range(GRID_X + 1):
+			var idx := j * nx + i
+			var hx1: float = hmap[j * nx + mini(i + 1, GRID_X)]
+			var hx0: float = hmap[j * nx + maxi(i - 1, 0)]
+			var hz1: float = hmap[mini(j + 1, GRID_Z) * nx + i]
+			var hz0: float = hmap[maxi(j - 1, 0) * nx + i]
+			var dx := (hx1 - hx0) / (2.0 * cell_x)
+			var dz := (hz1 - hz0) / (2.0 * cell_z)
+			normals[idx] = Vector3(-dx, 1.0, -dz).normalized()
+			var h: float = hmap[idx]
+			var slope := sqrt(dx * dx + dz * dz)
+			var x := (float(i) / GRID_X) * WORLD_W - WORLD_W * 0.5
+			var z := (float(j) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+			var cliff := _cliff_mask(x, z)
+			var sdf := _island_sdf(x, z)
 
-		"dried_herbs":
-			var g := _sn(u * 9.0 + ox, v * 9.0 + oy)
-			var base := Color(0.38, 0.47, 0.22)
-			var k := 0.82 + 0.24 * g
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.50 + (g - 0.5) * 0.15
-			rough = 0.90
+			var c: Color
+			if h < SEA_LEVEL - 0.15:
+				var depth := -h
+				if depth < 3.2:
+					var t := clampf((depth - 0.15) / 3.05, 0.0, 1.0)
+					c = C_SHALLOW.lerp(C_SEABED, t)
+				else:
+					var t2 := clampf((depth - 3.2) / (SEA_DEPTH - 3.2), 0.0, 1.0)
+					c = C_SEABED.lerp(C_SEA_DEEP, t2)
+			elif h < 1.3 + cliff * 2.0 and cliff < 0.45:
+				c = C_SAND
+			elif cliff > 0.45 and sdf > -22.0:
+				c = C_ROCK
+			elif slope > 0.48:
+				c = C_ROCK
+			elif h > 42.0:
+				c = C_SNOW.lerp(C_ROCK, clampf((62.0 - h) / 20.0, 0.0, 1.0))
+			elif road_w[idx] > 0.5:
+				c = C_DIRT
+			elif flat_w[idx] > 0.5:
+				c = C_GRASS_FLAT
+			else:
+				var d_lake := Vector2(x + 220.0, z + 118.0).length()
+				var d_pond := Vector2(x - 205.0, z + 8.0).length()
+				if (d_lake < 34.0 and h < 3.2) or (d_pond < 16.0 and h < 5.8):
+					c = C_LAKE
+				else:
+					var t := _noise.get_noise_2d(x * 0.45 + 500.0, z * 0.45) * 0.5 + 0.5
+					c = C_GRASS_LUSH.lerp(C_GRASS_LIGHT, t * 0.65)
+			colors[idx] = c
 
-		"slate":
-			var g := _sn(u * 8.0 + ox, v * 8.0 + oy)
-			var base := Color(0.18, 0.22, 0.20)
-			var k := 0.90 + 0.12 * g
-			col = Color(base.r * k, base.g * k, base.b * k)
-			height = 0.50
-			rough = 0.86
-
-		"lantern_glass":
-			col = Color(1.0, 0.80, 0.44)
-			height = 0.50
-			rough = 0.28
-
-		_:
-			col = WOOD_MID
-
-	return {"albedo": col, "rough": rough, "height": height}
+	# === SurfaceTool: vertex color + UV + UV2 + normal ===
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for idx in range(n_verts):
+		var vi := idx % nx
+		var vj := idx / nx
+		var vx := (float(vi) / GRID_X) * WORLD_W - WORLD_W * 0.5
+		var vz := (float(vj) / GRID_Z) * WORLD_D - WORLD_D * 0.5
+		var uv := Vector2(float(vi) / GRID_X, float(vj) / GRID_Z)
+		var uv2 := Vector2(float(vi), float(vj)) / LIGHTMAP_TEXEL
+		st.set_color(colors[idx])
+		st.set_uv(uv)
+		st.set_uv2(uv2)
+		st.set_normal(normals[idx])
+		st.set_smooth_group(0)
+		st.add_vertex(Vector3(vx, hmap[idx], vz))
+	for j in range(GRID_Z):
+		for i in range(GRID_X):
+			var a := j * nx + i
+			var b := a + 1
+			var c := a + nx
+			var d := c + 1
+			st.add_index(a); st.add_index(b); st.add_index(c)
+			st.add_index(b); st.add_index(d); st.add_index(c)
+	st.generate_tangents()
+	var mesh := st.commit()
+	if mesh == null:
+		push_error("[Greenhollow] commit() gagal")
+		return null
+	return mesh
