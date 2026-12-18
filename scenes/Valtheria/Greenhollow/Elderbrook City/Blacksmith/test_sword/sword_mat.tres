@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cft6r5scmhal5"]
+
+[ext_resource type="Texture2D" uid="uid://dy43w4yoxmrsl" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/test_sword/sword_atlas.png" id="1_iyqp5"]
+
+[resource]
+albedo_texture = ExtResource("1_iyqp5")
+metallic = 0.12
+roughness = 0.82
+texture_filter = 5
