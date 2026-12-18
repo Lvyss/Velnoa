@@ -1,0 +1,3368 @@
+[gd_scene format=3]
+
+[sub_resource type="Shader" id="Shader_brick"]
+code = "shader_type spatial;
+render_mode cull_back;
+uniform vec3 color_a : source_color;
+uniform vec3 color_b : source_color;
+uniform vec3 gap_color : source_color;
+uniform vec2 tile = vec2(0.4, 0.25);
+uniform float gap = 0.025;
+varying vec3 p;
+varying vec3 n;
+float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; n = normalize(mat3(MODEL_MATRIX) * NORMAL); }
+void fragment() {
+	vec3 a = abs(n);
+	vec2 uv = a.x > a.z ? p.zy : p.xy;
+	if (a.y > a.x && a.y > a.z) { uv = p.xz; }
+	float row = floor(uv.y / tile.y);
+	float u = uv.x + mod(row, 2.0) * tile.x * 0.5;
+	vec2 id = vec2(floor(u / tile.x), row);
+	vec2 f = vec2(fract(u / tile.x) * tile.x, fract(uv.y / tile.y) * tile.y);
+	float edge = min(min(f.x, tile.x - f.x), min(f.y, tile.y - f.y));
+	float grain = hash(floor(uv * 28.0)) * 0.16 + 0.92;
+	vec3 c = mix(color_a, color_b, hash(id)) * grain;
+	ALBEDO = mix(gap_color, c, smoothstep(gap * 0.5, gap, edge));
+	ROUGHNESS = 0.95;
+}
+"
+
+[sub_resource type="Shader" id="Shader_plank"]
+code = "shader_type spatial;
+render_mode cull_back;
+uniform vec3 color_a : source_color;
+uniform vec3 color_b : source_color;
+uniform vec3 gap_color : source_color;
+uniform vec2 tile = vec2(0.4, 0.25);
+uniform float gap = 0.025;
+varying vec3 p;
+varying vec3 n;
+float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; n = normalize(mat3(MODEL_MATRIX) * NORMAL); }
+void fragment() {
+	vec3 a = abs(n);
+	float u = a.x > a.z ? p.z : p.x;
+	float id = floor(u / tile.x);
+	float f = fract(u / tile.x) * tile.x;
+	float grain = hash(vec2(floor(u * 45.0), floor(p.y * 3.0 + id))) * 0.2 + 0.9;
+	vec3 c = mix(color_a, color_b, hash(vec2(id, 3.0))) * grain;
+	ALBEDO = mix(gap_color, c, smoothstep(gap * 0.5, gap, min(f, tile.x - f)));
+	ROUGHNESS = 0.85;
+}
+"
+
+[sub_resource type="Shader" id="Shader_roof"]
+code = "shader_type spatial;
+render_mode cull_back;
+uniform vec3 color_a : source_color;
+uniform vec3 color_b : source_color;
+uniform vec3 gap_color : source_color;
+uniform vec2 tile = vec2(0.4, 0.25);
+uniform float gap = 0.025;
+varying vec3 p;
+varying vec3 n;
+float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { p = VERTEX; n = NORMAL; }
+void fragment() {
+	float row = floor(p.x / tile.y);
+	float u = p.z + mod(row, 2.0) * tile.x * 0.5 + hash(vec2(row, 7.0)) * 0.08;
+	vec2 id = vec2(floor(u / tile.x), row);
+	float fu = fract(u / tile.x) * tile.x;
+	float fv = fract(p.x / tile.y);
+	vec3 c = mix(color_a, color_b, hash(id));
+	c *= mix(0.62, 1.15, smoothstep(0.0, 0.55, fv));
+	c *= hash(floor(vec2(p.z * 40.0, p.x * 12.0))) * 0.18 + 0.91;
+	ALBEDO = mix(gap_color, c, smoothstep(gap * 0.4, gap, fu));
+	NORMAL_MAP = normalize(vec3((fv - 0.5) * 0.5, 0.0, 1.0)) * 0.5 + 0.5;
+	ROUGHNESS = 0.9;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+shader = SubResource("Shader_brick")
+shader_parameter/color_a = Color(0.498, 0.482, 0.478, 1)
+shader_parameter/color_b = Color(0.369, 0.361, 0.376, 1)
+shader_parameter/gap_color = Color(0.188, 0.18, 0.192, 1)
+shader_parameter/tile = Vector2(0.45, 0.24)
+shader_parameter/gap = 0.026
+
+[sub_resource type="ShaderMaterial" id="Mat_stone_dark"]
+shader = SubResource("Shader_brick")
+shader_parameter/color_a = Color(0.384, 0.361, 0.345, 1)
+shader_parameter/color_b = Color(0.29, 0.275, 0.267, 1)
+shader_parameter/gap_color = Color(0.157, 0.141, 0.137, 1)
+shader_parameter/tile = Vector2(0.48, 0.25)
+shader_parameter/gap = 0.024
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.4, 0.27, 0.17, 1)
+shader_parameter/color_b = Color(0.3, 0.2, 0.13, 1)
+shader_parameter/gap_color = Color(0.11, 0.065, 0.04, 1)
+shader_parameter/tile = Vector2(0.21, 1.0)
+shader_parameter/gap = 0.016
+
+[sub_resource type="ShaderMaterial" id="Mat_wall_light"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.52, 0.36, 0.22, 1)
+shader_parameter/color_b = Color(0.42, 0.28, 0.17, 1)
+shader_parameter/gap_color = Color(0.15, 0.09, 0.055, 1)
+shader_parameter/tile = Vector2(0.2, 1.0)
+shader_parameter/gap = 0.014
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.541, 0.361, 0.22, 1)
+shader_parameter/color_b = Color(0.431, 0.278, 0.169, 1)
+shader_parameter/gap_color = Color(0.173, 0.106, 0.063, 1)
+shader_parameter/tile = Vector2(0.26, 1.0)
+shader_parameter/gap = 0.012
+
+[sub_resource type="ShaderMaterial" id="Mat_barrel"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.541, 0.353, 0.196, 1)
+shader_parameter/color_b = Color(0.42, 0.263, 0.149, 1)
+shader_parameter/gap_color = Color(0.165, 0.098, 0.055, 1)
+shader_parameter/tile = Vector2(0.12, 1.0)
+shader_parameter/gap = 0.012
+
+[sub_resource type="ShaderMaterial" id="Mat_roof"]
+shader = SubResource("Shader_roof")
+shader_parameter/color_a = Color(0.8, 0.62, 0.32, 1)
+shader_parameter/color_b = Color(0.62, 0.45, 0.22, 1)
+shader_parameter/gap_color = Color(0.21, 0.15, 0.075, 1)
+shader_parameter/tile = Vector2(0.3, 0.27)
+shader_parameter/gap = 0.022
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.318, 0.188, 0.11, 1)
+roughness = 0.8
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood_dark"]
+albedo_color = Color(0.22, 0.13, 0.08, 1)
+roughness = 0.85
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.149, 0.141, 0.165, 1)
+roughness = 0.5
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_soot"]
+albedo_color = Color(0.051, 0.039, 0.035, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_cream"]
+albedo_color = Color(0.91, 0.84, 0.67, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_stripe"]
+albedo_color = Color(0.72, 0.36, 0.15, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.549, 0.165, 0.141, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_green"]
+albedo_color = Color(0.247, 0.365, 0.227, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_bread"]
+albedo_color = Color(0.78, 0.54, 0.25, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_clay"]
+albedo_color = Color(0.56, 0.3, 0.2, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_blue"]
+albedo_color = Color(0.184, 0.29, 0.439, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass_blue"]
+albedo_color = Color(0.25, 0.42, 0.48, 1)
+roughness = 0.4
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+albedo_color = Color(1, 0.745, 0.361, 1)
+roughness = 1.0
+metallic = 0.0
+emission_enabled = true
+emission = Color(1, 0.616, 0.18, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_fire"]
+albedo_color = Color(1, 0.478, 0.11, 1)
+roughness = 1.0
+metallic = 0.0
+emission_enabled = true
+emission = Color(1, 0.416, 0.063, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="ShaderMaterial" id="Mat_wall_grey"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.64, 0.61, 0.56, 1)
+shader_parameter/color_b = Color(0.52, 0.495, 0.455, 1)
+shader_parameter/gap_color = Color(0.21, 0.185, 0.16, 1)
+shader_parameter/tile = Vector2(0.19, 1.0)
+shader_parameter/gap = 0.016
+
+[sub_resource type="ShaderMaterial" id="Mat_stone_blue"]
+shader = SubResource("Shader_brick")
+shader_parameter/color_a = Color(0.43, 0.455, 0.49, 1)
+shader_parameter/color_b = Color(0.33, 0.35, 0.385, 1)
+shader_parameter/gap_color = Color(0.15, 0.16, 0.18, 1)
+shader_parameter/tile = Vector2(0.42, 0.22)
+shader_parameter/gap = 0.024
+
+[sub_resource type="StandardMaterial3D" id="Mat_beam"]
+albedo_color = Color(0.4, 0.25, 0.14, 1)
+roughness = 0.85
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_beam_dark"]
+albedo_color = Color(0.27, 0.165, 0.095, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_canvas"]
+albedo_color = Color(0.88, 0.8, 0.62, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_canvas_old"]
+albedo_color = Color(0.78, 0.7, 0.52, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_sack"]
+albedo_color = Color(0.76, 0.68, 0.5, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_tomato"]
+albedo_color = Color(0.7, 0.18, 0.12, 1)
+roughness = 0.8
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_cabbage"]
+albedo_color = Color(0.38, 0.52, 0.22, 1)
+roughness = 0.8
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_pumpkin"]
+albedo_color = Color(0.85, 0.48, 0.14, 1)
+roughness = 0.8
+metallic = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_crate"]
+shader = SubResource("Shader_plank")
+shader_parameter/color_a = Color(0.47, 0.3, 0.17, 1)
+shader_parameter/color_b = Color(0.37, 0.23, 0.13, 1)
+shader_parameter/gap_color = Color(0.15, 0.09, 0.05, 1)
+shader_parameter/tile = Vector2(0.14, 1.0)
+shader_parameter/gap = 0.016
+
+[sub_resource type="Gradient" id="Grad_asap"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.9, 0.9, 0.9, 0, 0.85, 0.85, 0.85, 0.35, 0.7, 0.7, 0.7, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_asap"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="SphereMesh" id="M_asap"]
+material = SubResource("Mat_asap")
+radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="M0"]
+material = SubResource("Mat_stone_blue")
+size = Vector3(5.3, 0.55, 4.5)
+
+[sub_resource type="BoxMesh" id="M1"]
+material = SubResource("Mat_floor")
+size = Vector3(4.8, 0.04, 4)
+
+[sub_resource type="BoxMesh" id="M2"]
+material = SubResource("Mat_wall_grey")
+size = Vector3(5, 2.1, 0.16)
+
+[sub_resource type="BoxMesh" id="M3"]
+material = SubResource("Mat_wall_grey")
+size = Vector3(0.16, 2.1, 4)
+
+[sub_resource type="BoxMesh" id="M4"]
+material = SubResource("Mat_wall_grey")
+size = Vector3(1.1, 2.1, 0.16)
+
+[sub_resource type="BoxMesh" id="M5"]
+material = SubResource("Mat_wall_grey")
+size = Vector3(2.8, 0.5, 0.16)
+
+[sub_resource type="BoxMesh" id="M6"]
+material = SubResource("Mat_wall_grey")
+size = Vector3(2.8, 0.3, 0.16)
+
+[sub_resource type="PrismMesh" id="M7"]
+material = SubResource("Mat_wall_grey")
+left_to_right = 0.5
+size = Vector3(4.4, 2.1, 0.14)
+
+[sub_resource type="BoxMesh" id="M8"]
+material = SubResource("Mat_beam")
+size = Vector3(0.26, 2.2, 0.26)
+
+[sub_resource type="BoxMesh" id="M9"]
+material = SubResource("Mat_beam")
+size = Vector3(0.2, 0.24, 4.5)
+
+[sub_resource type="BoxMesh" id="M10"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 0.2, 4.3)
+
+[sub_resource type="BoxMesh" id="M11"]
+material = SubResource("Mat_beam")
+size = Vector3(0.14, 2.1, 0.16)
+
+[sub_resource type="BoxMesh" id="M12"]
+material = SubResource("Mat_beam")
+size = Vector3(0.16, 2, 0.16)
+
+[sub_resource type="BoxMesh" id="M13"]
+material = SubResource("Mat_beam")
+size = Vector3(0.16, 0.2, 4.4)
+
+[sub_resource type="BoxMesh" id="M14"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 1.56, 0.12)
+
+[sub_resource type="BoxMesh" id="M15"]
+material = SubResource("Mat_beam")
+size = Vector3(5.2, 0.24, 0.2)
+
+[sub_resource type="BoxMesh" id="M16"]
+material = SubResource("Mat_beam")
+size = Vector3(5, 0.2, 0.12)
+
+[sub_resource type="BoxMesh" id="M17"]
+material = SubResource("Mat_beam")
+size = Vector3(0.16, 2.1, 0.14)
+
+[sub_resource type="BoxMesh" id="M18"]
+material = SubResource("Mat_beam")
+size = Vector3(5.2, 0.26, 0.22)
+
+[sub_resource type="BoxMesh" id="M19"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(3, 0.1, 0.34)
+
+[sub_resource type="BoxMesh" id="M20"]
+material = SubResource("Mat_beam")
+size = Vector3(0.2, 1.45, 0.24)
+
+[sub_resource type="BoxMesh" id="M21"]
+material = SubResource("Mat_beam")
+size = Vector3(3, 0.2, 0.24)
+
+[sub_resource type="BoxMesh" id="M22"]
+material = SubResource("Mat_canvas")
+size = Vector3(5.8, 0.05, 3.61553)
+
+[sub_resource type="BoxMesh" id="M23"]
+material = SubResource("Mat_canvas_old")
+size = Vector3(5.3, 0.04, 0.5)
+
+[sub_resource type="BoxMesh" id="M24"]
+material = SubResource("Mat_beam")
+size = Vector3(0.2, 0.26, 3.73553)
+
+[sub_resource type="BoxMesh" id="M25"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(5.8, 0.14, 0.16)
+
+[sub_resource type="CylinderMesh" id="M26"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.05
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M27"]
+material = SubResource("Mat_beam")
+size = Vector3(6.15, 0.22, 0.24)
+
+[sub_resource type="BoxMesh" id="M28"]
+material = SubResource("Mat_beam")
+size = Vector3(0.3, 0.3, 0.3)
+
+[sub_resource type="CylinderMesh" id="M29"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.06
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M30"]
+material = SubResource("Mat_canvas")
+size = Vector3(4.4, 0.04, 2.13578)
+
+[sub_resource type="BoxMesh" id="M31"]
+material = SubResource("Mat_canvas_old")
+size = Vector3(4, 0.035, 0.55)
+
+[sub_resource type="BoxMesh" id="M32"]
+material = SubResource("Mat_canvas")
+size = Vector3(0.5, 0.16, 0.025)
+
+[sub_resource type="BoxMesh" id="M33"]
+material = SubResource("Mat_beam")
+size = Vector3(4.6, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="M34"]
+material = SubResource("Mat_beam")
+size = Vector3(4.6, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="M35"]
+material = SubResource("Mat_beam")
+size = Vector3(0.1, 0.1, 2.23578)
+
+[sub_resource type="BoxMesh" id="M36"]
+material = SubResource("Mat_beam")
+size = Vector3(0.15, 2, 0.15)
+
+[sub_resource type="CylinderMesh" id="M37"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M38"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.05
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M39"]
+material = SubResource("Mat_canvas")
+size = Vector3(3.3, 0.04, 1.81026)
+
+[sub_resource type="BoxMesh" id="M40"]
+material = SubResource("Mat_canvas_old")
+size = Vector3(2.8, 0.035, 0.5)
+
+[sub_resource type="BoxMesh" id="M41"]
+material = SubResource("Mat_beam")
+size = Vector3(1.91026, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="M42"]
+material = SubResource("Mat_beam")
+size = Vector3(0.14, 1.9, 0.14)
+
+[sub_resource type="CylinderMesh" id="M43"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M44"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 0.1, 3.5)
+
+[sub_resource type="BoxMesh" id="M45"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 0.12, 3.5)
+
+[sub_resource type="BoxMesh" id="M46"]
+material = SubResource("Mat_crate")
+size = Vector3(3.1, 0.72, 0.9)
+
+[sub_resource type="BoxMesh" id="M47"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(3.2, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="M48"]
+material = SubResource("Mat_beam")
+size = Vector3(0.12, 0.9, 0.12)
+
+[sub_resource type="BoxMesh" id="M49"]
+material = SubResource("Mat_wood")
+size = Vector3(2.9, 0.04, 0.8)
+
+[sub_resource type="BoxMesh" id="M50"]
+material = SubResource("Mat_crate")
+size = Vector3(0.45, 0.16, 0.5)
+
+[sub_resource type="CylinderMesh" id="M51"]
+material = SubResource("Mat_tomato")
+top_radius = 0.09
+bottom_radius = 0.08
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M52"]
+material = SubResource("Mat_cabbage")
+top_radius = 0.09
+bottom_radius = 0.08
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M53"]
+material = SubResource("Mat_pumpkin")
+top_radius = 0.09
+bottom_radius = 0.08
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M54"]
+material = SubResource("Mat_clay")
+top_radius = 0.1
+bottom_radius = 0.13
+height = 0.3
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M55"]
+material = SubResource("Mat_blue")
+top_radius = 0.1
+bottom_radius = 0.13
+height = 0.3
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M56"]
+material = SubResource("Mat_green")
+top_radius = 0.1
+bottom_radius = 0.13
+height = 0.3
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="M57"]
+material = SubResource("Mat_iron")
+size = Vector3(0.5, 0.04, 0.04)
+
+[sub_resource type="CylinderMesh" id="M58"]
+material = SubResource("Mat_iron")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.5
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M59"]
+material = SubResource("Mat_iron")
+top_radius = 0.12
+bottom_radius = 0.1
+height = 0.03
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="M60"]
+material = SubResource("Mat_wood")
+size = Vector3(4, 0.06, 0.4)
+
+[sub_resource type="BoxMesh" id="M61"]
+material = SubResource("Mat_crate")
+size = Vector3(0.3, 0.26, 0.3)
+
+[sub_resource type="CylinderMesh" id="M62"]
+material = SubResource("Mat_sack")
+top_radius = 0.1
+bottom_radius = 0.06
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M63"]
+material = SubResource("Mat_iron")
+size = Vector3(3.2, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="M64"]
+material = SubResource("Mat_crate")
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxMesh" id="M65"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.73, 0.07)
+
+[sub_resource type="BoxMesh" id="M66"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.73, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M67"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.73)
+
+[sub_resource type="BoxMesh" id="M68"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.84)
+
+[sub_resource type="BoxMesh" id="M69"]
+material = SubResource("Mat_crate")
+size = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="BoxMesh" id="M70"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.68, 0.07)
+
+[sub_resource type="BoxMesh" id="M71"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.68, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M72"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.68)
+
+[sub_resource type="BoxMesh" id="M73"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.78)
+
+[sub_resource type="BoxMesh" id="M74"]
+material = SubResource("Mat_crate")
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxMesh" id="M75"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.58, 0.07)
+
+[sub_resource type="BoxMesh" id="M76"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.58, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M77"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.58)
+
+[sub_resource type="BoxMesh" id="M78"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.66)
+
+[sub_resource type="BoxMesh" id="M79"]
+material = SubResource("Mat_crate")
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="M80"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.53, 0.07)
+
+[sub_resource type="BoxMesh" id="M81"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.53, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M82"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.53)
+
+[sub_resource type="BoxMesh" id="M83"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.6)
+
+[sub_resource type="BoxMesh" id="M84"]
+material = SubResource("Mat_crate")
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxMesh" id="M85"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.63, 0.07)
+
+[sub_resource type="BoxMesh" id="M86"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.63, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M87"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.63)
+
+[sub_resource type="BoxMesh" id="M88"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.72)
+
+[sub_resource type="BoxMesh" id="M89"]
+material = SubResource("Mat_crate")
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="M90"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.83, 0.07)
+
+[sub_resource type="BoxMesh" id="M91"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.83, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M92"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.83)
+
+[sub_resource type="BoxMesh" id="M93"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.96)
+
+[sub_resource type="BoxMesh" id="M94"]
+material = SubResource("Mat_crate")
+size = Vector3(0.75, 0.75, 0.75)
+
+[sub_resource type="BoxMesh" id="M95"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.78, 0.07)
+
+[sub_resource type="BoxMesh" id="M96"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.78, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M97"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.78)
+
+[sub_resource type="BoxMesh" id="M98"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.9)
+
+[sub_resource type="BoxMesh" id="M99"]
+material = SubResource("Mat_crate")
+size = Vector3(0.4, 0.4, 0.4)
+
+[sub_resource type="BoxMesh" id="M100"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.43, 0.07)
+
+[sub_resource type="BoxMesh" id="M101"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.43, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M102"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.07, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="M103"]
+material = SubResource("Mat_beam_dark")
+size = Vector3(0.06, 0.06, 0.48)
+
+[sub_resource type="CylinderMesh" id="M104"]
+material = SubResource("Mat_barrel")
+top_radius = 0.2805
+bottom_radius = 0.238
+height = 0.34
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M105"]
+material = SubResource("Mat_barrel")
+top_radius = 0.238
+bottom_radius = 0.2805
+height = 0.34
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M106"]
+material = SubResource("Mat_iron")
+top_radius = 0.26181
+bottom_radius = 0.26181
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M107"]
+material = SubResource("Mat_iron")
+top_radius = 0.28094
+bottom_radius = 0.28094
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M108"]
+material = SubResource("Mat_iron")
+top_radius = 0.26181
+bottom_radius = 0.26181
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M109"]
+material = SubResource("Mat_wood")
+top_radius = 0.2295
+bottom_radius = 0.2295
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M110"]
+material = SubResource("Mat_barrel")
+top_radius = 0.297
+bottom_radius = 0.252
+height = 0.36
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M111"]
+material = SubResource("Mat_barrel")
+top_radius = 0.252
+bottom_radius = 0.297
+height = 0.36
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M112"]
+material = SubResource("Mat_iron")
+top_radius = 0.27662
+bottom_radius = 0.27662
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M113"]
+material = SubResource("Mat_iron")
+top_radius = 0.29688
+bottom_radius = 0.29688
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M114"]
+material = SubResource("Mat_iron")
+top_radius = 0.27663
+bottom_radius = 0.27663
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M115"]
+material = SubResource("Mat_wood")
+top_radius = 0.243
+bottom_radius = 0.243
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M116"]
+material = SubResource("Mat_barrel")
+top_radius = 0.33
+bottom_radius = 0.28
+height = 0.4
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M117"]
+material = SubResource("Mat_barrel")
+top_radius = 0.28
+bottom_radius = 0.33
+height = 0.4
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M118"]
+material = SubResource("Mat_iron")
+top_radius = 0.30625
+bottom_radius = 0.30625
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M119"]
+material = SubResource("Mat_iron")
+top_radius = 0.32875
+bottom_radius = 0.32875
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M120"]
+material = SubResource("Mat_iron")
+top_radius = 0.30625
+bottom_radius = 0.30625
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M121"]
+material = SubResource("Mat_wood")
+top_radius = 0.27
+bottom_radius = 0.27
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M122"]
+material = SubResource("Mat_sack")
+top_radius = 0.2
+bottom_radius = 0.26
+height = 0.5
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M123"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.12
+bottom_radius = 0.17
+height = 0.07
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M124"]
+material = SubResource("Mat_sack")
+top_radius = 0.18
+bottom_radius = 0.234
+height = 0.45
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M125"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.108
+bottom_radius = 0.153
+height = 0.063
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M126"]
+material = SubResource("Mat_sack")
+top_radius = 0.17
+bottom_radius = 0.221
+height = 0.425
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M127"]
+material = SubResource("Mat_beam_dark")
+top_radius = 0.102
+bottom_radius = 0.1445
+height = 0.0595
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M128"]
+material = SubResource("Mat_barrel")
+top_radius = 0.16
+bottom_radius = 0.14
+height = 0.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M129"]
+material = SubResource("Mat_wood")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.85
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M130"]
+material = SubResource("Mat_wood")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxShape3D" id="S_0"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_1"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_2"]
+size = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="BoxShape3D" id="S_3"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_4"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_5"]
+size = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="BoxShape3D" id="S_6"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_7"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_8"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_9"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="S_10"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="S_11"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_12"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="S_13"]
+size = Vector3(0.75, 0.75, 0.75)
+
+[sub_resource type="BoxShape3D" id="S_14"]
+size = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="BoxShape3D" id="S_15"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="S_16"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_17"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_18"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="S_19"]
+size = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="BoxShape3D" id="S_20"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_21"]
+size = Vector3(0.4, 0.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="S_22"]
+size = Vector3(0.595, 0.68, 0.595)
+
+[sub_resource type="BoxShape3D" id="S_23"]
+size = Vector3(0.63, 0.72, 0.63)
+
+[sub_resource type="BoxShape3D" id="S_24"]
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="BoxShape3D" id="S_25"]
+size = Vector3(0.63, 0.72, 0.63)
+
+[sub_resource type="BoxShape3D" id="S_26"]
+size = Vector3(0.5, 0.55, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_27"]
+size = Vector3(0.45, 0.495, 0.45)
+
+[sub_resource type="BoxShape3D" id="S_28"]
+size = Vector3(0.5, 0.55, 0.5)
+
+[sub_resource type="BoxShape3D" id="S_29"]
+size = Vector3(0.425, 0.4675, 0.425)
+
+[sub_resource type="BoxShape3D" id="S_30"]
+size = Vector3(5.3, 0.55, 4.5)
+
+[sub_resource type="BoxShape3D" id="S_31"]
+size = Vector3(5, 2.1, 0.16)
+
+[sub_resource type="BoxShape3D" id="S_32"]
+size = Vector3(0.16, 2.1, 4)
+
+[sub_resource type="BoxShape3D" id="S_33"]
+size = Vector3(0.16, 2.1, 4)
+
+[sub_resource type="BoxShape3D" id="S_34"]
+size = Vector3(1.1, 2.1, 0.16)
+
+[sub_resource type="BoxShape3D" id="S_35"]
+size = Vector3(1.1, 2.1, 0.16)
+
+[sub_resource type="BoxShape3D" id="S_36"]
+size = Vector3(2.8, 1.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="S_37"]
+size = Vector3(3.2, 1, 1)
+
+[sub_resource type="BoxShape3D" id="S_38"]
+size = Vector3(0.2, 2, 0.2)
+
+[sub_resource type="BoxShape3D" id="S_39"]
+size = Vector3(0.2, 2, 0.2)
+
+[node name="TokoSerbaAda" type="Node3D"]
+
+[node name="Pondasi" type="Node3D" parent="."]
+
+[node name="Fondasi" type="MeshInstance3D" parent="Pondasi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("M0")
+
+[node name="Lantai" type="MeshInstance3D" parent="Pondasi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+mesh = SubResource("M1")
+
+[node name="Dinding" type="Node3D" parent="."]
+
+[node name="Belakang" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -2.1)
+mesh = SubResource("M2")
+
+[node name="Kiri" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.55, 0)
+mesh = SubResource("M3")
+
+[node name="Kanan" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.55, 0)
+mesh = SubResource("M3")
+
+[node name="DepanKiri" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.55, 2.1)
+mesh = SubResource("M4")
+
+[node name="DepanKanan" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 1.55, 2.1)
+mesh = SubResource("M4")
+
+[node name="BawahJendela" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 2.1)
+mesh = SubResource("M5")
+
+[node name="AtasJendela" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 2.1)
+mesh = SubResource("M6")
+
+[node name="GableK" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.45, 3.65, 0)
+mesh = SubResource("M7")
+
+[node name="GableR" type="MeshInstance3D" parent="Dinding"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 3.65, 0)
+mesh = SubResource("M7")
+
+[node name="Rangka" type="Node3D" parent="."]
+
+[node name="TiangSudut" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 1.55, -2.15)
+mesh = SubResource("M8")
+
+[node name="TiangSudut_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 1.55, 2.15)
+mesh = SubResource("M8")
+
+[node name="PlatAtasSamping" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 2.52, 0)
+mesh = SubResource("M9")
+
+[node name="RelTengahSamping" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.54, 1.25, 0)
+mesh = SubResource("M10")
+
+[node name="TiangSamping" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.54, 1.55, -0.4)
+mesh = SubResource("M11")
+
+[node name="TiangSamping_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.54, 1.55, 1.2)
+mesh = SubResource("M11")
+
+[node name="TiangSamping_3" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.54, 1.55, -1.5)
+mesh = SubResource("M11")
+
+[node name="TiangRajaGable" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.53, 3.6, 0)
+mesh = SubResource("M12")
+
+[node name="BalokTarik" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.53, 2.62, 0)
+mesh = SubResource("M13")
+
+[node name="SilangGable" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, -2.53, 3.45, -1.05)
+mesh = SubResource("M14")
+
+[node name="SilangGable_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, -2.53, 3.45, 1.05)
+mesh = SubResource("M14")
+
+[node name="TiangSudut_3" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 1.55, -2.15)
+mesh = SubResource("M8")
+
+[node name="TiangSudut_4" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 1.55, 2.15)
+mesh = SubResource("M8")
+
+[node name="PlatAtasSamping_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.52, 0)
+mesh = SubResource("M9")
+
+[node name="RelTengahSamping_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.54, 1.25, 0)
+mesh = SubResource("M10")
+
+[node name="TiangSamping_4" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.54, 1.55, -0.4)
+mesh = SubResource("M11")
+
+[node name="TiangSamping_5" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.54, 1.55, 1.2)
+mesh = SubResource("M11")
+
+[node name="TiangSamping_6" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.54, 1.55, -1.5)
+mesh = SubResource("M11")
+
+[node name="TiangRajaGable_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53, 3.6, 0)
+mesh = SubResource("M12")
+
+[node name="BalokTarik_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53, 2.62, 0)
+mesh = SubResource("M13")
+
+[node name="SilangGable_3" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 2.53, 3.45, -1.05)
+mesh = SubResource("M14")
+
+[node name="SilangGable_4" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 2.53, 3.45, 1.05)
+mesh = SubResource("M14")
+
+[node name="PlatBelakang" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, -2.15)
+mesh = SubResource("M15")
+
+[node name="RelBelakang" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -2.16)
+mesh = SubResource("M16")
+
+[node name="TiangBelakang" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.55, -2.16)
+mesh = SubResource("M17")
+
+[node name="TiangBelakang_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -2.16)
+mesh = SubResource("M17")
+
+[node name="TiangBelakang_3" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.55, -2.16)
+mesh = SubResource("M17")
+
+[node name="PlatDepan" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 2.15)
+mesh = SubResource("M18")
+
+[node name="AmbangJendela" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.2)
+mesh = SubResource("M19")
+
+[node name="TiangJendela" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.62, 2.15)
+mesh = SubResource("M20")
+
+[node name="TiangJendela_2" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.62, 2.15)
+mesh = SubResource("M20")
+
+[node name="AtasJendelaBalok" type="MeshInstance3D" parent="Rangka"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.28, 2.15)
+mesh = SubResource("M21")
+
+[node name="Atap" type="Node3D" parent="."]
+
+[node name="KainDpn" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 3.62, 1.25)
+mesh = SubResource("M22")
+
+[node name="KainLipatDpn" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 4.43866, 0.50205)
+mesh = SubResource("M23")
+
+[node name="BalokTepiDpn" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, -2.8, 3.66243, 1.29243)
+mesh = SubResource("M24")
+
+[node name="BalokTepiDpn_2" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 2.8, 3.66243, 1.29243)
+mesh = SubResource("M24")
+
+[node name="BalokBawahDpn" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 2.36, 2.48)
+mesh = SubResource("M25")
+
+[node name="SimpulDpn" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, -2.5, 2.44, 2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulDpn_2" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, -1.25, 2.44, 2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulDpn_3" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 2.44, 2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulDpn_4" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 1.25, 2.44, 2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulDpn_5" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 2.5, 2.44, 2.42)
+mesh = SubResource("M26")
+
+[node name="KainBlk" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 0, 3.62, -1.25)
+mesh = SubResource("M22")
+
+[node name="KainLipatBlk" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 0, 2.87205, -2.06866)
+mesh = SubResource("M23")
+
+[node name="BalokTepiBlk" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, -2.8, 3.66243, -1.29243)
+mesh = SubResource("M24")
+
+[node name="BalokTepiBlk_2" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 2.8, 3.66243, -1.29243)
+mesh = SubResource("M24")
+
+[node name="BalokBawahBlk" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 0, 2.36, -2.48)
+mesh = SubResource("M25")
+
+[node name="SimpulBlk" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, -2.5, 2.44, -2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulBlk_2" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, -1.25, 2.44, -2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulBlk_3" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 0, 2.44, -2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulBlk_4" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 1.25, 2.44, -2.42)
+mesh = SubResource("M26")
+
+[node name="SimpulBlk_5" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, 0.70711, 0, -0.70711, 0.70711, 2.5, 2.44, -2.42)
+mesh = SubResource("M26")
+
+[node name="BalokBubungan" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.84, 0)
+mesh = SubResource("M27")
+
+[node name="UjungBubungan" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.05, 4.84, 0)
+mesh = SubResource("M28")
+
+[node name="SimpulBubungan" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 4.98, 0)
+mesh = SubResource("M29")
+
+[node name="UjungBubungan_2" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 4.84, 0)
+mesh = SubResource("M28")
+
+[node name="SimpulBubungan_2" type="MeshInstance3D" parent="Atap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 4.98, 0)
+mesh = SubResource("M29")
+
+[node name="Awning" type="Node3D" parent="."]
+
+[node name="KainDepan" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 0.98242, -0.18666, 0, 0.18666, 0.98242, 0, 2.12, 3.45)
+mesh = SubResource("M30")
+
+[node name="KainDepanLipat" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 0.98242, -0.18666, 0, 0.18666, 0.98242, 0, 2.08463, 3.85044)
+mesh = SubResource("M31")
+
+[node name="Skalop" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_2" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_3" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_4" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_5" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_6" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_7" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_8" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="Skalop_9" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.89, 4.46)
+mesh = SubResource("M32")
+
+[node name="BalokDepan" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 4.47)
+mesh = SubResource("M33")
+
+[node name="BalokBelakangAwning" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 2.28)
+mesh = SubResource("M34")
+
+[node name="RusukAwning" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 0.98242, -0.18666, 0, 0.18666, 0.98242, -2.22, 2.17, 3.45)
+mesh = SubResource("M35")
+
+[node name="TiangDepan" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.22, 1, 4.45)
+mesh = SubResource("M36")
+
+[node name="BolaTiang" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.22, 2.08, 4.45)
+mesh = SubResource("M37")
+
+[node name="SimpulAwning" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2.07, 4.4)
+mesh = SubResource("M26")
+
+[node name="RusukAwning_2" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 0.98242, -0.18666, 0, 0.18666, 0.98242, 2.22, 2.17, 3.45)
+mesh = SubResource("M35")
+
+[node name="TiangDepan_2" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.22, 1, 4.45)
+mesh = SubResource("M36")
+
+[node name="BolaTiang_2" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.22, 2.08, 4.45)
+mesh = SubResource("M37")
+
+[node name="SimpulAwning_2" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2.07, 4.4)
+mesh = SubResource("M26")
+
+[node name="SimpulAwning_3" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.03, 4.4)
+mesh = SubResource("M38")
+
+[node name="SimpulAwning_4" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.03, 4.4)
+mesh = SubResource("M38")
+
+[node name="SimpulAwning_5" type="MeshInstance3D" parent="Awning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.03, 4.4)
+mesh = SubResource("M38")
+
+[node name="AwningKanan" type="Node3D" parent="."]
+
+[node name="Kain" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(0, 0.26312, 0.96476, 0, 0.96476, -0.26312, -1, 0, 0, 3.78, 2, -0.1)
+mesh = SubResource("M39")
+
+[node name="Lipat" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(0, 0.26312, 0.96476, 0, 0.96476, -0.26312, -1, 0, 0, 4.17643, 1.93334, -0.1)
+mesh = SubResource("M40")
+
+[node name="Rusuk" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(0.96476, 0.26312, 0, -0.26312, 0.96476, 0, 0, 0, 1, 3.78, 2, -1.75)
+mesh = SubResource("M41")
+
+[node name="Tiang" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 0.95, -1.75)
+mesh = SubResource("M42")
+
+[node name="Bola" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 1.95, -1.75)
+mesh = SubResource("M43")
+
+[node name="Rusuk_2" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(0.96476, 0.26312, 0, -0.26312, 0.96476, 0, 0, 0, 1, 3.78, 2, 1.55)
+mesh = SubResource("M41")
+
+[node name="Tiang_2" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 0.95, 1.55)
+mesh = SubResource("M42")
+
+[node name="Bola_2" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 1.95, 1.55)
+mesh = SubResource("M43")
+
+[node name="BalokDepan" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.57, 1.82, -0.1)
+mesh = SubResource("M44")
+
+[node name="BalokBelakang" type="MeshInstance3D" parent="AwningKanan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.98, 2.28, -0.1)
+mesh = SubResource("M45")
+
+[node name="Meja" type="Node3D" parent="."]
+
+[node name="Badan" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 3)
+mesh = SubResource("M46")
+
+[node name="RangkaAtas" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 3)
+mesh = SubResource("M47")
+
+[node name="TiangMeja" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.45, 3.46)
+mesh = SubResource("M48")
+
+[node name="TiangMeja_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.45, 2.54)
+mesh = SubResource("M48")
+
+[node name="TiangMeja_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.45, 3.46)
+mesh = SubResource("M48")
+
+[node name="TiangMeja_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.45, 2.54)
+mesh = SubResource("M48")
+
+[node name="AlasBarang" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 3)
+mesh = SubResource("M49")
+
+[node name="KotakBarang" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.05, 3.25)
+mesh = SubResource("M50")
+
+[node name="Hasil" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 1.19, 3.25)
+mesh = SubResource("M51")
+
+[node name="Hasil_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.19, 3.3)
+mesh = SubResource("M51")
+
+[node name="Hasil_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.18, 1.19, 3.25)
+mesh = SubResource("M51")
+
+[node name="KotakBarang_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 1.05, 3.25)
+mesh = SubResource("M50")
+
+[node name="Hasil_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.19, 3.3)
+mesh = SubResource("M52")
+
+[node name="Hasil_5" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 1.19, 3.25)
+mesh = SubResource("M52")
+
+[node name="Hasil_6" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 1.19, 3.3)
+mesh = SubResource("M52")
+
+[node name="KotakBarang_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 1.05, 3.25)
+mesh = SubResource("M50")
+
+[node name="Hasil_7" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.19, 3.25)
+mesh = SubResource("M53")
+
+[node name="Hasil_8" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 1.19, 3.3)
+mesh = SubResource("M53")
+
+[node name="Hasil_9" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 1.19, 3.25)
+mesh = SubResource("M53")
+
+[node name="KotakBarang_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 1.05, 3.25)
+mesh = SubResource("M50")
+
+[node name="Hasil_10" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1.19, 3.3)
+mesh = SubResource("M51")
+
+[node name="Hasil_11" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 1.19, 3.25)
+mesh = SubResource("M51")
+
+[node name="Hasil_12" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.19, 3.3)
+mesh = SubResource("M51")
+
+[node name="KotakBarang_5" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 1.05, 3.25)
+mesh = SubResource("M50")
+
+[node name="Hasil_13" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 1.19, 3.25)
+mesh = SubResource("M52")
+
+[node name="Hasil_14" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 1.19, 3.3)
+mesh = SubResource("M52")
+
+[node name="Hasil_15" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.19, 3.25)
+mesh = SubResource("M52")
+
+[node name="KotakBarang_6" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.05, 3.25)
+mesh = SubResource("M50")
+
+[node name="Hasil_16" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.18, 1.19, 3.3)
+mesh = SubResource("M51")
+
+[node name="Hasil_17" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.19, 3.25)
+mesh = SubResource("M51")
+
+[node name="Hasil_18" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.42, 1.19, 3.3)
+mesh = SubResource("M51")
+
+[node name="Guci" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.12, 2.78)
+mesh = SubResource("M54")
+
+[node name="Guci_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.12, 2.78)
+mesh = SubResource("M55")
+
+[node name="Guci_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.12, 2.78)
+mesh = SubResource("M54")
+
+[node name="Guci_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.12, 2.78)
+mesh = SubResource("M56")
+
+[node name="Timbangan" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.8)
+mesh = SubResource("M57")
+
+[node name="TimbanganBatang" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 2.8)
+mesh = SubResource("M58")
+
+[node name="TimbanganPiring" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.35, 2.8)
+mesh = SubResource("M59")
+
+[node name="TimbanganPiring_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.35, 2.8)
+mesh = SubResource("M59")
+
+[node name="RakDalam" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -1.85)
+mesh = SubResource("M60")
+
+[node name="RakDalam_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1.85)
+mesh = SubResource("M60")
+
+[node name="GuciRak" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.38, -1.85)
+mesh = SubResource("M54")
+
+[node name="KotakRak" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.96, -1.85)
+mesh = SubResource("M61")
+
+[node name="GuciRak_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.38, -1.85)
+mesh = SubResource("M55")
+
+[node name="KotakRak_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.96, -1.85)
+mesh = SubResource("M61")
+
+[node name="GuciRak_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.38, -1.85)
+mesh = SubResource("M56")
+
+[node name="KotakRak_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.96, -1.85)
+mesh = SubResource("M61")
+
+[node name="GuciRak_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.38, -1.85)
+mesh = SubResource("M54")
+
+[node name="KotakRak_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.96, -1.85)
+mesh = SubResource("M61")
+
+[node name="GuciRak_5" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.38, -1.85)
+mesh = SubResource("M55")
+
+[node name="KotakRak_5" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.96, -1.85)
+mesh = SubResource("M61")
+
+[node name="GuciRak_6" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.38, -1.85)
+mesh = SubResource("M56")
+
+[node name="KotakRak_6" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.96, -1.85)
+mesh = SubResource("M61")
+
+[node name="Gantung" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.2, -1.3)
+mesh = SubResource("M62")
+
+[node name="Gantung_2" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.2, -1.3)
+mesh = SubResource("M62")
+
+[node name="Gantung_3" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.2, -1.3)
+mesh = SubResource("M62")
+
+[node name="Gantung_4" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.2, -1.3)
+mesh = SubResource("M62")
+
+[node name="GantunganBesi" type="MeshInstance3D" parent="Meja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, -1.3)
+mesh = SubResource("M63")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="R1_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.2, 0.35, 1.8)
+mesh = SubResource("M64")
+
+[node name="R1_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 2.93191, 0.35, 1.44423)
+mesh = SubResource("M65")
+
+[node name="R1_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 2.84423, 0.35, 2.06809)
+mesh = SubResource("M65")
+
+[node name="R1_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.55577, 0.35, 1.53191)
+mesh = SubResource("M65")
+
+[node name="R1_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.46809, 0.35, 2.15577)
+mesh = SubResource("M65")
+
+[node name="R1_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.24384, 0.035, 1.48807)
+mesh = SubResource("M66")
+
+[node name="R1_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 2.88807, 0.035, 1.75616)
+mesh = SubResource("M67")
+
+[node name="R1_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.15616, 0.035, 2.11193)
+mesh = SubResource("M66")
+
+[node name="R1_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.51193, 0.035, 1.84384)
+mesh = SubResource("M67")
+
+[node name="R1_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.24384, 0.665, 1.48807)
+mesh = SubResource("M66")
+
+[node name="R1_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 2.88807, 0.665, 1.75616)
+mesh = SubResource("M67")
+
+[node name="R1_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.15616, 0.665, 2.11193)
+mesh = SubResource("M66")
+
+[node name="R1_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.51193, 0.665, 1.84384)
+mesh = SubResource("M67")
+
+[node name="R1_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, -0.09841, -0.09841, 0, 0.70711, -0.70711, 0.13917, 0.70023, 0.70023, 3.52184, 0.35, 1.84523)
+mesh = SubResource("M68")
+
+[node name="R2_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.15, 0.35, 1.2)
+mesh = SubResource("M64")
+
+[node name="R2_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 2.8038, 0.35, 0.91965)
+mesh = SubResource("M65")
+
+[node name="R2_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 2.86965, 0.35, 1.5462)
+mesh = SubResource("M65")
+
+[node name="R2_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.43035, 0.35, 0.8538)
+mesh = SubResource("M65")
+
+[node name="R2_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.4962, 0.35, 1.48035)
+mesh = SubResource("M65")
+
+[node name="R2_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.11707, 0.035, 0.88673)
+mesh = SubResource("M66")
+
+[node name="R2_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 2.83673, 0.035, 1.23293)
+mesh = SubResource("M67")
+
+[node name="R2_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.18293, 0.035, 1.51327)
+mesh = SubResource("M66")
+
+[node name="R2_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.46327, 0.035, 1.16707)
+mesh = SubResource("M67")
+
+[node name="R2_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.11707, 0.665, 0.88673)
+mesh = SubResource("M66")
+
+[node name="R2_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 2.83673, 0.665, 1.23293)
+mesh = SubResource("M67")
+
+[node name="R2_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.18293, 0.665, 1.51327)
+mesh = SubResource("M66")
+
+[node name="R2_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.46327, 0.665, 1.16707)
+mesh = SubResource("M67")
+
+[node name="R2_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0.07391, 0.07391, 0, 0.70711, -0.70711, -0.10453, 0.70323, 0.70323, 3.47322, 0.35, 1.16603)
+mesh = SubResource("M68")
+
+[node name="R3_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.3, 0.325, 0.4)
+mesh = SubResource("M69")
+
+[node name="R3_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.03638, 0.325, 0.08583)
+mesh = SubResource("M70")
+
+[node name="R3_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 2.98583, 0.325, 0.66362)
+mesh = SubResource("M70")
+
+[node name="R3_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.61417, 0.325, 0.13638)
+mesh = SubResource("M70")
+
+[node name="R3_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.56362, 0.325, 0.71417)
+mesh = SubResource("M70")
+
+[node name="R3_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.32528, 0.035, 0.1111)
+mesh = SubResource("M71")
+
+[node name="R3_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.0111, 0.035, 0.37472)
+mesh = SubResource("M72")
+
+[node name="R3_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.27472, 0.035, 0.6889)
+mesh = SubResource("M71")
+
+[node name="R3_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.5889, 0.035, 0.42528)
+mesh = SubResource("M72")
+
+[node name="R3_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.32528, 0.615, 0.1111)
+mesh = SubResource("M71")
+
+[node name="R3_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.0111, 0.615, 0.37472)
+mesh = SubResource("M72")
+
+[node name="R3_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.27472, 0.615, 0.6889)
+mesh = SubResource("M71")
+
+[node name="R3_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.5889, 0.615, 0.42528)
+mesh = SubResource("M72")
+
+[node name="R3_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, -0.06163, -0.06163, 0, 0.70711, -0.70711, 0.08716, 0.70442, 0.70442, 3.59886, 0.325, 0.42615)
+mesh = SubResource("M73")
+
+[node name="R4_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.15, 0.35, -0.4)
+mesh = SubResource("M64")
+
+[node name="R4_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.78509, 0.35, -0.65552)
+mesh = SubResource("M65")
+
+[node name="R4_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.89448, 0.35, -0.03509)
+mesh = SubResource("M65")
+
+[node name="R4_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.40552, 0.35, -0.76491)
+mesh = SubResource("M65")
+
+[node name="R4_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.51491, 0.35, -0.14448)
+mesh = SubResource("M65")
+
+[node name="R4_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.0953, 0.035, -0.71021)
+mesh = SubResource("M66")
+
+[node name="R4_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.83979, 0.035, -0.3453)
+mesh = SubResource("M67")
+
+[node name="R4_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.2047, 0.035, -0.08979)
+mesh = SubResource("M66")
+
+[node name="R4_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.46021, 0.035, -0.4547)
+mesh = SubResource("M67")
+
+[node name="R4_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.0953, 0.665, -0.71021)
+mesh = SubResource("M66")
+
+[node name="R4_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.83979, 0.665, -0.3453)
+mesh = SubResource("M67")
+
+[node name="R4_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.2047, 0.665, -0.08979)
+mesh = SubResource("M66")
+
+[node name="R4_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.46021, 0.665, -0.4547)
+mesh = SubResource("M67")
+
+[node name="R4_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0.12279, 0.12279, 0, 0.70711, -0.70711, -0.17365, 0.69636, 0.69636, 3.47006, 0.35, -0.45644)
+mesh = SubResource("M68")
+
+[node name="R5_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.3, 0.35, -1.2)
+mesh = SubResource("M64")
+
+[node name="R5_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.00774, 0.35, -1.53621)
+mesh = SubResource("M65")
+
+[node name="R5_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 2.96379, 0.35, -0.90774)
+mesh = SubResource("M65")
+
+[node name="R5_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.63621, 0.35, -1.49226)
+mesh = SubResource("M65")
+
+[node name="R5_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.59226, 0.35, -0.86379)
+mesh = SubResource("M65")
+
+[node name="R5_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.32197, 0.035, -1.51423)
+mesh = SubResource("M66")
+
+[node name="R5_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 2.98577, 0.035, -1.22197)
+mesh = SubResource("M67")
+
+[node name="R5_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.27803, 0.035, -0.88577)
+mesh = SubResource("M66")
+
+[node name="R5_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.61423, 0.035, -1.17803)
+mesh = SubResource("M67")
+
+[node name="R5_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.32197, 0.665, -1.51423)
+mesh = SubResource("M66")
+
+[node name="R5_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 2.98577, 0.665, -1.22197)
+mesh = SubResource("M67")
+
+[node name="R5_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.27803, 0.665, -0.88577)
+mesh = SubResource("M66")
+
+[node name="R5_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.61423, 0.665, -1.17803)
+mesh = SubResource("M67")
+
+[node name="R5_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, -0.04933, -0.04933, 0, 0.70711, -0.70711, 0.06976, 0.70538, 0.70538, 3.62421, 0.35, -1.17733)
+mesh = SubResource("M68")
+
+[node name="R6_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.2, 0.325, -1.95)
+mesh = SubResource("M69")
+
+[node name="R6_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 2.87246, 0.325, -2.19682)
+mesh = SubResource("M70")
+
+[node name="R6_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 2.95318, 0.325, -1.62246)
+mesh = SubResource("M70")
+
+[node name="R6_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.44682, 0.325, -2.27754)
+mesh = SubResource("M70")
+
+[node name="R6_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.52754, 0.325, -1.70318)
+mesh = SubResource("M70")
+
+[node name="R6_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.15964, 0.035, -2.23718)
+mesh = SubResource("M71")
+
+[node name="R6_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 2.91282, 0.035, -1.90964)
+mesh = SubResource("M72")
+
+[node name="R6_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.24036, 0.035, -1.66282)
+mesh = SubResource("M71")
+
+[node name="R6_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.48718, 0.035, -1.99036)
+mesh = SubResource("M72")
+
+[node name="R6_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.15964, 0.615, -2.23718)
+mesh = SubResource("M71")
+
+[node name="R6_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 2.91282, 0.615, -1.90964)
+mesh = SubResource("M72")
+
+[node name="R6_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.24036, 0.615, -1.66282)
+mesh = SubResource("M71")
+
+[node name="R6_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.48718, 0.615, -1.99036)
+mesh = SubResource("M72")
+
+[node name="R6_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0.09841, 0.09841, 0, 0.70711, -0.70711, -0.13917, 0.70023, 0.70023, 3.49708, 0.325, -1.99175)
+mesh = SubResource("M73")
+
+[node name="R7_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.2, 0.975, 1.55)
+mesh = SubResource("M74")
+
+[node name="R7_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 2.89239, 0.975, 1.40656)
+mesh = SubResource("M75")
+
+[node name="R7_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.05656, 0.975, 1.85761)
+mesh = SubResource("M75")
+
+[node name="R7_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.34344, 0.975, 1.24239)
+mesh = SubResource("M75")
+
+[node name="R7_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.50761, 0.975, 1.69344)
+mesh = SubResource("M75")
+
+[node name="R7_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.11792, 0.735, 1.32447)
+mesh = SubResource("M76")
+
+[node name="R7_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 2.97447, 0.735, 1.63208)
+mesh = SubResource("M77")
+
+[node name="R7_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.28208, 0.735, 1.77553)
+mesh = SubResource("M76")
+
+[node name="R7_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.42553, 0.735, 1.46792)
+mesh = SubResource("M77")
+
+[node name="R7_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.11792, 1.215, 1.32447)
+mesh = SubResource("M76")
+
+[node name="R7_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 2.97447, 1.215, 1.63208)
+mesh = SubResource("M77")
+
+[node name="R7_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.28208, 1.215, 1.77553)
+mesh = SubResource("M76")
+
+[node name="R7_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.42553, 1.215, 1.46792)
+mesh = SubResource("M77")
+
+[node name="R7_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0.24184, 0.24184, 0, 0.70711, -0.70711, -0.34202, 0.66446, 0.66446, 3.43492, 0.975, 1.46449)
+mesh = SubResource("M78")
+
+[node name="R8_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.25, 0.925, 0)
+mesh = SubResource("M74")
+
+[node name="R8_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.07519, 0.925, -0.29093)
+mesh = SubResource("M75")
+
+[node name="R8_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 2.95907, 0.925, 0.17481)
+mesh = SubResource("M75")
+
+[node name="R8_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.54093, 0.925, -0.17481)
+mesh = SubResource("M75")
+
+[node name="R8_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.42481, 0.925, 0.29093)
+mesh = SubResource("M75")
+
+[node name="R8_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.30806, 0.685, -0.23287)
+mesh = SubResource("M76")
+
+[node name="R8_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.01713, 0.685, -0.05806)
+mesh = SubResource("M77")
+
+[node name="R8_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.19194, 0.685, 0.23287)
+mesh = SubResource("M76")
+
+[node name="R8_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.48287, 0.685, 0.05806)
+mesh = SubResource("M77")
+
+[node name="R8_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.30806, 1.165, -0.23287)
+mesh = SubResource("M76")
+
+[node name="R8_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.01713, 1.165, -0.05806)
+mesh = SubResource("M77")
+
+[node name="R8_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.19194, 1.165, 0.23287)
+mesh = SubResource("M76")
+
+[node name="R8_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.48287, 1.165, 0.05806)
+mesh = SubResource("M77")
+
+[node name="R8_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, -0.17106, -0.17106, 0, 0.70711, -0.70711, 0.24192, 0.6861, 0.6861, 3.49257, 0.925, 0.06048)
+mesh = SubResource("M78")
+
+[node name="R9_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.3, 0.95, -1.6)
+mesh = SubResource("M79")
+
+[node name="R9_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.0063, 0.95, -1.6787)
+mesh = SubResource("M80")
+
+[node name="R9_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.2213, 0.95, -1.3063)
+mesh = SubResource("M80")
+
+[node name="R9_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.3787, 0.95, -1.8937)
+mesh = SubResource("M80")
+
+[node name="R9_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.5937, 0.95, -1.5213)
+mesh = SubResource("M80")
+
+[node name="R9_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.1925, 0.735, -1.7862)
+mesh = SubResource("M81")
+
+[node name="R9_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.1138, 0.735, -1.4925)
+mesh = SubResource("M82")
+
+[node name="R9_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.4075, 0.735, -1.4138)
+mesh = SubResource("M81")
+
+[node name="R9_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.4862, 0.735, -1.7075)
+mesh = SubResource("M82")
+
+[node name="R9_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.1925, 1.165, -1.7862)
+mesh = SubResource("M81")
+
+[node name="R9_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.1138, 1.165, -1.4925)
+mesh = SubResource("M82")
+
+[node name="R9_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.4075, 1.165, -1.4138)
+mesh = SubResource("M81")
+
+[node name="R9_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.4862, 1.165, -1.7075)
+mesh = SubResource("M82")
+
+[node name="R9_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.86603, 0.35355, 0.35355, 0, 0.70711, -0.70711, -0.5, 0.61237, 0.61237, 3.49486, 0.95, -1.7125)
+mesh = SubResource("M83")
+
+[node name="R10_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.9, 0.3, 1)
+mesh = SubResource("M84")
+
+[node name="R10_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.57544, 0.3, 0.81262)
+mesh = SubResource("M85")
+
+[node name="R10_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.71262, 0.3, 1.32456)
+mesh = SubResource("M85")
+
+[node name="R10_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 4.08738, 0.3, 0.67544)
+mesh = SubResource("M85")
+
+[node name="R10_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 4.22456, 0.3, 1.18738)
+mesh = SubResource("M85")
+
+[node name="R10_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.83141, 0.035, 0.74403)
+mesh = SubResource("M86")
+
+[node name="R10_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.64403, 0.035, 1.06859)
+mesh = SubResource("M87")
+
+[node name="R10_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.96859, 0.035, 1.25597)
+mesh = SubResource("M86")
+
+[node name="R10_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 4.15597, 0.035, 0.93141)
+mesh = SubResource("M87")
+
+[node name="R10_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.83141, 0.565, 0.74403)
+mesh = SubResource("M86")
+
+[node name="R10_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.64403, 0.565, 1.06859)
+mesh = SubResource("M87")
+
+[node name="R10_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.96859, 0.565, 1.25597)
+mesh = SubResource("M86")
+
+[node name="R10_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 4.15597, 0.565, 0.93141)
+mesh = SubResource("M87")
+
+[node name="R10_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0.18301, 0.18301, 0, 0.70711, -0.70711, -0.25882, 0.68301, 0.68301, 4.16563, 0.3, 0.92882)
+mesh = SubResource("M88")
+
+[node name="R11_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.9, 0.3, -0.3)
+mesh = SubResource("M84")
+
+[node name="R11_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.68504, 0.3, -0.60699)
+mesh = SubResource("M85")
+
+[node name="R11_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.59301, 0.3, -0.08504)
+mesh = SubResource("M85")
+
+[node name="R11_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 4.20699, 0.3, -0.51496)
+mesh = SubResource("M85")
+
+[node name="R11_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 4.11496, 0.3, 0.00699)
+mesh = SubResource("M85")
+
+[node name="R11_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.94602, 0.035, -0.56097)
+mesh = SubResource("M86")
+
+[node name="R11_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.63903, 0.035, -0.34602)
+mesh = SubResource("M87")
+
+[node name="R11_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.85398, 0.035, -0.03903)
+mesh = SubResource("M86")
+
+[node name="R11_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 4.16097, 0.035, -0.25398)
+mesh = SubResource("M87")
+
+[node name="R11_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.94602, 0.565, -0.56097)
+mesh = SubResource("M86")
+
+[node name="R11_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.63903, 0.565, -0.34602)
+mesh = SubResource("M87")
+
+[node name="R11_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.85398, 0.565, -0.03903)
+mesh = SubResource("M86")
+
+[node name="R11_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 4.16097, 0.565, -0.25398)
+mesh = SubResource("M87")
+
+[node name="R11_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, -0.12279, -0.12279, 0, 0.70711, -0.70711, 0.17365, 0.69636, 0.69636, 4.17082, 0.3, -0.25225)
+mesh = SubResource("M88")
+
+[node name="R12_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.95, 0.275, -1.1)
+mesh = SubResource("M74")
+
+[node name="R12_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.69, 0.275, -1.31817)
+mesh = SubResource("M75")
+
+[node name="R12_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.73183, 0.275, -0.84)
+mesh = SubResource("M75")
+
+[node name="R12_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 4.16817, 0.275, -1.36)
+mesh = SubResource("M75")
+
+[node name="R12_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 4.21, 0.275, -0.88183)
+mesh = SubResource("M75")
+
+[node name="R12_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.92908, 0.035, -1.33909)
+mesh = SubResource("M76")
+
+[node name="R12_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.71091, 0.035, -1.07908)
+mesh = SubResource("M77")
+
+[node name="R12_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.97092, 0.035, -0.86091)
+mesh = SubResource("M76")
+
+[node name="R12_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 4.18909, 0.035, -1.12092)
+mesh = SubResource("M77")
+
+[node name="R12_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.92908, 0.515, -1.33909)
+mesh = SubResource("M76")
+
+[node name="R12_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.71091, 0.515, -1.07908)
+mesh = SubResource("M77")
+
+[node name="R12_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.97092, 0.515, -0.86091)
+mesh = SubResource("M76")
+
+[node name="R12_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 4.18909, 0.515, -1.12092)
+mesh = SubResource("M77")
+
+[node name="R12_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99619, 0.06163, 0.06163, 0, 0.70711, -0.70711, -0.08716, 0.70442, 0.70442, 4.19905, 0.275, -1.12179)
+mesh = SubResource("M78")
+
+[node name="L1_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.25, 0.4, 1.5)
+mesh = SubResource("M89")
+
+[node name="L1_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.66225, 0.4, 1.18935)
+mesh = SubResource("M90")
+
+[node name="L1_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.56065, 0.4, 1.91225)
+mesh = SubResource("M90")
+
+[node name="L1_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -2.93935, 0.4, 1.08775)
+mesh = SubResource("M90")
+
+[node name="L1_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -2.83775, 0.4, 1.81065)
+mesh = SubResource("M90")
+
+[node name="L1_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.3008, 0.035, 1.13855)
+mesh = SubResource("M91")
+
+[node name="L1_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.61145, 0.035, 1.5508)
+mesh = SubResource("M92")
+
+[node name="L1_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.1992, 0.035, 1.86145)
+mesh = SubResource("M91")
+
+[node name="L1_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -2.88855, 0.035, 1.4492)
+mesh = SubResource("M92")
+
+[node name="L1_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.3008, 0.765, 1.13855)
+mesh = SubResource("M91")
+
+[node name="L1_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.61145, 0.765, 1.5508)
+mesh = SubResource("M92")
+
+[node name="L1_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.1992, 0.765, 1.86145)
+mesh = SubResource("M91")
+
+[node name="L1_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -2.88855, 0.765, 1.4492)
+mesh = SubResource("M92")
+
+[node name="L1_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0.09841, 0.09841, 0, 0.70711, -0.70711, -0.13917, 0.70023, 0.70023, -2.87865, 0.4, 1.44781)
+mesh = SubResource("M93")
+
+[node name="L2_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.3, 0.375, 0.55)
+mesh = SubResource("M94")
+
+[node name="L2_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.6026, 0.375, 0.17632)
+mesh = SubResource("M95")
+
+[node name="L2_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.67368, 0.375, 0.8526)
+mesh = SubResource("M95")
+
+[node name="L2_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -2.92632, 0.375, 0.2474)
+mesh = SubResource("M95")
+
+[node name="L2_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -2.9974, 0.375, 0.92368)
+mesh = SubResource("M95")
+
+[node name="L2_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.26446, 0.035, 0.21186)
+mesh = SubResource("M96")
+
+[node name="L2_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.63814, 0.035, 0.51446)
+mesh = SubResource("M97")
+
+[node name="L2_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.33554, 0.035, 0.88814)
+mesh = SubResource("M96")
+
+[node name="L2_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -2.96186, 0.035, 0.58554)
+mesh = SubResource("M97")
+
+[node name="L2_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.26446, 0.715, 0.21186)
+mesh = SubResource("M96")
+
+[node name="L2_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.63814, 0.715, 0.51446)
+mesh = SubResource("M97")
+
+[node name="L2_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.33554, 0.715, 0.88814)
+mesh = SubResource("M96")
+
+[node name="L2_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -2.96186, 0.715, 0.58554)
+mesh = SubResource("M97")
+
+[node name="L2_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99452, -0.07391, -0.07391, 0, 0.70711, -0.70711, 0.10453, 0.70323, 0.70323, -2.95192, 0.375, 0.58658)
+mesh = SubResource("M98")
+
+[node name="L3_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.2, 1.125, 1.2)
+mesh = SubResource("M69")
+
+[node name="L3_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.58539, 1.125, 1.05973)
+mesh = SubResource("M70")
+
+[node name="L3_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.34027, 1.125, 1.58539)
+mesh = SubResource("M70")
+
+[node name="L3_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.05973, 1.125, 0.81461)
+mesh = SubResource("M70")
+
+[node name="L3_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -2.81461, 1.125, 1.34027)
+mesh = SubResource("M70")
+
+[node name="L3_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.32256, 0.835, 0.93717)
+mesh = SubResource("M71")
+
+[node name="L3_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.46283, 0.835, 1.32256)
+mesh = SubResource("M72")
+
+[node name="L3_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.07744, 0.835, 1.46283)
+mesh = SubResource("M71")
+
+[node name="L3_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -2.93717, 0.835, 1.07744)
+mesh = SubResource("M72")
+
+[node name="L3_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.32256, 1.415, 0.93717)
+mesh = SubResource("M71")
+
+[node name="L3_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.46283, 1.415, 1.32256)
+mesh = SubResource("M72")
+
+[node name="L3_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.07744, 1.415, 1.46283)
+mesh = SubResource("M71")
+
+[node name="L3_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -2.93717, 1.415, 1.07744)
+mesh = SubResource("M72")
+
+[node name="L3_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.90631, 0.29884, 0.29884, 0, 0.70711, -0.70711, -0.42262, 0.64086, 0.64086, -2.92811, 1.125, 1.07321)
+mesh = SubResource("M73")
+
+[node name="L4_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.95, 0.275, 2.1)
+mesh = SubResource("M74")
+
+[node name="L4_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -4.09344, 0.275, 1.79239)
+mesh = SubResource("M75")
+
+[node name="L4_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -4.25761, 0.275, 2.24344)
+mesh = SubResource("M75")
+
+[node name="L4_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.64239, 0.275, 1.95656)
+mesh = SubResource("M75")
+
+[node name="L4_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.80656, 0.275, 2.40761)
+mesh = SubResource("M75")
+
+[node name="L4_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.86792, 0.035, 1.87447)
+mesh = SubResource("M76")
+
+[node name="L4_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -4.17553, 0.035, 2.01792)
+mesh = SubResource("M77")
+
+[node name="L4_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -4.03208, 0.035, 2.32553)
+mesh = SubResource("M76")
+
+[node name="L4_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.72447, 0.035, 2.18208)
+mesh = SubResource("M77")
+
+[node name="L4_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.86792, 0.515, 1.87447)
+mesh = SubResource("M76")
+
+[node name="L4_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -4.17553, 0.515, 2.01792)
+mesh = SubResource("M77")
+
+[node name="L4_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -4.03208, 0.515, 2.32553)
+mesh = SubResource("M76")
+
+[node name="L4_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.72447, 0.515, 2.18208)
+mesh = SubResource("M77")
+
+[node name="L4_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.93969, -0.24184, -0.24184, 0, 0.70711, -0.70711, 0.34202, 0.66446, 0.66446, -3.71508, 0.275, 2.18551)
+mesh = SubResource("M78")
+
+[node name="L5_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.9, 0.25, 0.2)
+mesh = SubResource("M79")
+
+[node name="L5_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -4.16063, 0.25, 0.0434)
+mesh = SubResource("M80")
+
+[node name="L5_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -4.0566, 0.25, 0.46063)
+mesh = SubResource("M80")
+
+[node name="L5_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.7434, 0.25, -0.06063)
+mesh = SubResource("M80")
+
+[node name="L5_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.63937, 0.25, 0.3566)
+mesh = SubResource("M80")
+
+[node name="L5_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.95201, 0.035, -0.00861)
+mesh = SubResource("M81")
+
+[node name="L5_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -4.10861, 0.035, 0.25201)
+mesh = SubResource("M82")
+
+[node name="L5_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.84799, 0.035, 0.40861)
+mesh = SubResource("M81")
+
+[node name="L5_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.69139, 0.035, 0.14799)
+mesh = SubResource("M82")
+
+[node name="L5_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.95201, 0.465, -0.00861)
+mesh = SubResource("M81")
+
+[node name="L5_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -4.10861, 0.465, 0.25201)
+mesh = SubResource("M82")
+
+[node name="L5_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.84799, 0.465, 0.40861)
+mesh = SubResource("M81")
+
+[node name="L5_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.69139, 0.465, 0.14799)
+mesh = SubResource("M82")
+
+[node name="L5_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.9703, 0.17106, 0.17106, 0, 0.70711, -0.70711, -0.24192, 0.6861, 0.6861, -3.68168, 0.25, 0.14557)
+mesh = SubResource("M83")
+
+[node name="B1_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.2, 0.35, -3)
+mesh = SubResource("M64")
+
+[node name="B1_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.93191, 0.35, -3.35577)
+mesh = SubResource("M65")
+
+[node name="B1_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.84423, 0.35, -2.73191)
+mesh = SubResource("M65")
+
+[node name="B1_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.55577, 0.35, -3.26809)
+mesh = SubResource("M65")
+
+[node name="B1_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.46809, 0.35, -2.64423)
+mesh = SubResource("M65")
+
+[node name="B1_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.24384, 0.035, -3.31193)
+mesh = SubResource("M66")
+
+[node name="B1_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.88807, 0.035, -3.04384)
+mesh = SubResource("M67")
+
+[node name="B1_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.15616, 0.035, -2.68807)
+mesh = SubResource("M66")
+
+[node name="B1_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.51193, 0.035, -2.95616)
+mesh = SubResource("M67")
+
+[node name="B1_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.24384, 0.665, -3.31193)
+mesh = SubResource("M66")
+
+[node name="B1_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.88807, 0.665, -3.04384)
+mesh = SubResource("M67")
+
+[node name="B1_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.15616, 0.665, -2.68807)
+mesh = SubResource("M66")
+
+[node name="B1_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.51193, 0.665, -2.95616)
+mesh = SubResource("M67")
+
+[node name="B1_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99027, -0.09841, -0.09841, 0, 0.70711, -0.70711, 0.13917, 0.70023, 0.70023, 1.52184, 0.35, -2.95477)
+mesh = SubResource("M68")
+
+[node name="B2_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2, 0.3, -3.1)
+mesh = SubResource("M84")
+
+[node name="B2_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 1.69301, 0.3, -3.31496)
+mesh = SubResource("M85")
+
+[node name="B2_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 1.78504, 0.3, -2.79301)
+mesh = SubResource("M85")
+
+[node name="B2_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.21496, 0.3, -3.40699)
+mesh = SubResource("M85")
+
+[node name="B2_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.30699, 0.3, -2.88504)
+mesh = SubResource("M85")
+
+[node name="B2_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 1.95398, 0.035, -3.36097)
+mesh = SubResource("M86")
+
+[node name="B2_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 1.73903, 0.035, -3.05398)
+mesh = SubResource("M87")
+
+[node name="B2_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.04602, 0.035, -2.83903)
+mesh = SubResource("M86")
+
+[node name="B2_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.26097, 0.035, -3.14602)
+mesh = SubResource("M87")
+
+[node name="B2_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 1.95398, 0.565, -3.36097)
+mesh = SubResource("M86")
+
+[node name="B2_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 1.73903, 0.565, -3.05398)
+mesh = SubResource("M87")
+
+[node name="B2_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.04602, 0.565, -2.83903)
+mesh = SubResource("M86")
+
+[node name="B2_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2.26097, 0.565, -3.14602)
+mesh = SubResource("M87")
+
+[node name="B2_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.98481, 0.12279, 0.12279, 0, 0.70711, -0.70711, -0.17365, 0.69636, 0.69636, 2.27082, 0.3, -3.14775)
+mesh = SubResource("M88")
+
+[node name="B3_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.5, 0.325, -3)
+mesh = SubResource("M69")
+
+[node name="B3_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.80952, 0.325, -3.26906)
+mesh = SubResource("M70")
+
+[node name="B3_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.76906, 0.325, -2.69048)
+mesh = SubResource("M70")
+
+[node name="B3_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.23094, 0.325, -3.30952)
+mesh = SubResource("M70")
+
+[node name="B3_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.19048, 0.325, -2.73094)
+mesh = SubResource("M70")
+
+[node name="B3_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.52023, 0.035, -3.28929)
+mesh = SubResource("M71")
+
+[node name="B3_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.78929, 0.035, -2.97977)
+mesh = SubResource("M72")
+
+[node name="B3_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.47977, 0.035, -2.71071)
+mesh = SubResource("M71")
+
+[node name="B3_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.21071, 0.035, -3.02023)
+mesh = SubResource("M72")
+
+[node name="B3_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.52023, 0.615, -3.28929)
+mesh = SubResource("M71")
+
+[node name="B3_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.78929, 0.615, -2.97977)
+mesh = SubResource("M72")
+
+[node name="B3_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.47977, 0.615, -2.71071)
+mesh = SubResource("M71")
+
+[node name="B3_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.21071, 0.615, -3.02023)
+mesh = SubResource("M72")
+
+[node name="B3_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.99756, 0.04933, 0.04933, 0, 0.70711, -0.70711, -0.06976, 0.70538, 0.70538, -1.20073, 0.325, -3.02093)
+mesh = SubResource("M73")
+
+[node name="D1_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.95, 0.25, 4)
+mesh = SubResource("M79")
+
+[node name="D1_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -3.205, 0.25, 3.8344)
+mesh = SubResource("M80")
+
+[node name="D1_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -3.1156, 0.25, 4.255)
+mesh = SubResource("M80")
+
+[node name="D1_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.7844, 0.25, 3.745)
+mesh = SubResource("M80")
+
+[node name="D1_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.695, 0.25, 4.1656)
+mesh = SubResource("M80")
+
+[node name="D1_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.9947, 0.035, 3.7897)
+mesh = SubResource("M81")
+
+[node name="D1_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -3.1603, 0.035, 4.0447)
+mesh = SubResource("M82")
+
+[node name="D1_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.9053, 0.035, 4.2103)
+mesh = SubResource("M81")
+
+[node name="D1_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.7397, 0.035, 3.9553)
+mesh = SubResource("M82")
+
+[node name="D1_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.9947, 0.465, 3.7897)
+mesh = SubResource("M81")
+
+[node name="D1_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -3.1603, 0.465, 4.0447)
+mesh = SubResource("M82")
+
+[node name="D1_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.9053, 0.465, 4.2103)
+mesh = SubResource("M81")
+
+[node name="D1_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.7397, 0.465, 3.9553)
+mesh = SubResource("M82")
+
+[node name="D1_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.97815, 0.14702, 0.14702, 0, 0.70711, -0.70711, -0.20791, 0.69165, 0.69165, -2.72992, 0.25, 3.95322)
+mesh = SubResource("M83")
+
+[node name="D2_Peti" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.5, 0.2, 4.55)
+mesh = SubResource("M99")
+
+[node name="D2_Rusuk" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.61667, 0.2, 4.34792)
+mesh = SubResource("M100")
+
+[node name="D2_Rusuk_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.70208, 0.2, 4.66667)
+mesh = SubResource("M100")
+
+[node name="D2_Rusuk_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.29792, 0.2, 4.43333)
+mesh = SubResource("M100")
+
+[node name="D2_Rusuk_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.38333, 0.2, 4.75208)
+mesh = SubResource("M100")
+
+[node name="D2_PinggirX" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.45729, 0.035, 4.39062)
+mesh = SubResource("M101")
+
+[node name="D2_PinggirZ" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.65938, 0.035, 4.50729)
+mesh = SubResource("M102")
+
+[node name="D2_PinggirX_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.54271, 0.035, 4.70938)
+mesh = SubResource("M101")
+
+[node name="D2_PinggirZ_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.34062, 0.035, 4.59271)
+mesh = SubResource("M102")
+
+[node name="D2_PinggirX_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.45729, 0.365, 4.39062)
+mesh = SubResource("M101")
+
+[node name="D2_PinggirZ_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.65938, 0.365, 4.50729)
+mesh = SubResource("M102")
+
+[node name="D2_PinggirX_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.54271, 0.365, 4.70938)
+mesh = SubResource("M101")
+
+[node name="D2_PinggirZ_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.34062, 0.365, 4.59271)
+mesh = SubResource("M102")
+
+[node name="D2_Silang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0.96593, -0.18301, -0.18301, 0, 0.70711, -0.70711, 0.25882, 0.68301, 0.68301, -2.33096, 0.2, 4.59529)
+mesh = SubResource("M103")
+
+[node name="T1_Bwh" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.17, 2.9)
+mesh = SubResource("M104")
+
+[node name="T1_Ats" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.51, 2.9)
+mesh = SubResource("M105")
+
+[node name="T1_Gelang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.085, 2.9)
+mesh = SubResource("M106")
+
+[node name="T1_Gelang_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.255, 2.9)
+mesh = SubResource("M107")
+
+[node name="T1_Gelang_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.425, 2.9)
+mesh = SubResource("M107")
+
+[node name="T1_Gelang_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.595, 2.9)
+mesh = SubResource("M108")
+
+[node name="T1_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.685, 2.9)
+mesh = SubResource("M109")
+
+[node name="T2_Bwh" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.18, 4.6)
+mesh = SubResource("M110")
+
+[node name="T2_Ats" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.54, 4.6)
+mesh = SubResource("M111")
+
+[node name="T2_Gelang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.09, 4.6)
+mesh = SubResource("M112")
+
+[node name="T2_Gelang_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.27, 4.6)
+mesh = SubResource("M113")
+
+[node name="T2_Gelang_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.45, 4.6)
+mesh = SubResource("M113")
+
+[node name="T2_Gelang_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.63, 4.6)
+mesh = SubResource("M114")
+
+[node name="T2_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.725, 4.6)
+mesh = SubResource("M115")
+
+[node name="T3_Bwh" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.2, -3)
+mesh = SubResource("M116")
+
+[node name="T3_Ats" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.6, -3)
+mesh = SubResource("M117")
+
+[node name="T3_Gelang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.1, -3)
+mesh = SubResource("M118")
+
+[node name="T3_Gelang_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.3, -3)
+mesh = SubResource("M119")
+
+[node name="T3_Gelang_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -3)
+mesh = SubResource("M119")
+
+[node name="T3_Gelang_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.7, -3)
+mesh = SubResource("M120")
+
+[node name="T3_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.805, -3)
+mesh = SubResource("M121")
+
+[node name="T4_Bwh" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.18, -1.2)
+mesh = SubResource("M110")
+
+[node name="T4_Ats" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.54, -1.2)
+mesh = SubResource("M111")
+
+[node name="T4_Gelang" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.09, -1.2)
+mesh = SubResource("M112")
+
+[node name="T4_Gelang_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.27, -1.2)
+mesh = SubResource("M113")
+
+[node name="T4_Gelang_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.45, -1.2)
+mesh = SubResource("M113")
+
+[node name="T4_Gelang_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.63, -1.2)
+mesh = SubResource("M114")
+
+[node name="T4_Tutup" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.725, -1.2)
+mesh = SubResource("M115")
+
+[node name="K1_Karung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 0.25, 3)
+mesh = SubResource("M122")
+
+[node name="K1_IkatKarung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 0.52, 3)
+mesh = SubResource("M123")
+
+[node name="K2_Karung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0.225, 3.35)
+mesh = SubResource("M124")
+
+[node name="K2_IkatKarung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0.468, 3.35)
+mesh = SubResource("M125")
+
+[node name="K3_Karung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.25, 3.2)
+mesh = SubResource("M122")
+
+[node name="K3_IkatKarung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.52, 3.2)
+mesh = SubResource("M123")
+
+[node name="K4_Karung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.2125, 2.7)
+mesh = SubResource("M126")
+
+[node name="K4_IkatKarung" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.442, 2.7)
+mesh = SubResource("M127")
+
+[node name="BaskomKecil" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.1, 4.1)
+mesh = SubResource("M128")
+
+[node name="Kayu" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3.5, 0.1, -3)
+mesh = SubResource("M129")
+
+[node name="Kayu_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3.5, 0.1, -2.8)
+mesh = SubResource("M129")
+
+[node name="Kayu_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3.5, 0.1, -2.6)
+mesh = SubResource("M129")
+
+[node name="Kayu_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3.5, 0.26, -3)
+mesh = SubResource("M129")
+
+[node name="Kayu_5" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3.5, 0.26, -2.8)
+mesh = SubResource("M129")
+
+[node name="Kayu_6" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3.5, 0.26, -2.6)
+mesh = SubResource("M129")
+
+[node name="KayuKanan" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.6, 0.1, -3.2)
+mesh = SubResource("M130")
+
+[node name="KayuKanan_2" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.6, 0.1, -3)
+mesh = SubResource("M130")
+
+[node name="KayuKanan_3" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.6, 0.1, -2.8)
+mesh = SubResource("M130")
+
+[node name="KayuKanan_4" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.6, 0.26, -3.2)
+mesh = SubResource("M130")
+
+[node name="KayuKanan_5" type="MeshInstance3D" parent="Props"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.6, 0.26, -3)
+mesh = SubResource("M130")
+
+[node name="TempatNPC" type="Node3D" parent="."]
+
+[node name="NPCSpot" type="Marker3D" parent="TempatNPC"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.5, 1.3)
+
+[node name="NPCSpotAlt" type="Marker3D" parent="TempatNPC"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.2, 0.5, 1.2)
+
+[node name="Cahaya" type="Node3D" parent="."]
+
+[node name="LampuNPC" type="OmniLight3D" parent="Cahaya"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.8)
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 1.0
+omni_range = 3.4
+
+[node name="LampuMeja" type="OmniLight3D" parent="Cahaya"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 3.6)
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 0.7
+omni_range = 3.4
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Peti_R1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.2, 0.35, 1.8)
+shape = SubResource("S_0")
+
+[node name="Peti_R2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 3.15, 0.35, 1.2)
+shape = SubResource("S_1")
+
+[node name="Peti_R3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.3, 0.325, 0.4)
+shape = SubResource("S_2")
+
+[node name="Peti_R4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 3.15, 0.35, -0.4)
+shape = SubResource("S_3")
+
+[node name="Peti_R5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 3.3, 0.35, -1.2)
+shape = SubResource("S_4")
+
+[node name="Peti_R6" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 3.2, 0.325, -1.95)
+shape = SubResource("S_5")
+
+[node name="Peti_R7" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.2, 0.975, 1.55)
+shape = SubResource("S_6")
+
+[node name="Peti_R8" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 3.25, 0.925, 0)
+shape = SubResource("S_7")
+
+[node name="Peti_R9" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 3.3, 0.95, -1.6)
+shape = SubResource("S_8")
+
+[node name="Peti_R10" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.9, 0.3, 1)
+shape = SubResource("S_9")
+
+[node name="Peti_R11" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 3.9, 0.3, -0.3)
+shape = SubResource("S_10")
+
+[node name="Peti_R12" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 3.95, 0.275, -1.1)
+shape = SubResource("S_11")
+
+[node name="Peti_L1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3.25, 0.4, 1.5)
+shape = SubResource("S_12")
+
+[node name="Peti_L2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -3.3, 0.375, 0.55)
+shape = SubResource("S_13")
+
+[node name="Peti_L3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.2, 1.125, 1.2)
+shape = SubResource("S_14")
+
+[node name="Peti_L4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -3.95, 0.275, 2.1)
+shape = SubResource("S_15")
+
+[node name="Peti_L5" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.9, 0.25, 0.2)
+shape = SubResource("S_16")
+
+[node name="Peti_B1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.2, 0.35, -3)
+shape = SubResource("S_17")
+
+[node name="Peti_B2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 2, 0.3, -3.1)
+shape = SubResource("S_18")
+
+[node name="Peti_B3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1.5, 0.325, -3)
+shape = SubResource("S_19")
+
+[node name="Peti_D1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.95, 0.25, 4)
+shape = SubResource("S_20")
+
+[node name="Peti_D2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -2.5, 0.2, 4.55)
+shape = SubResource("S_21")
+
+[node name="Tong_T1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.34, 2.9)
+shape = SubResource("S_22")
+
+[node name="Tong_T2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.36, 4.6)
+shape = SubResource("S_23")
+
+[node name="Tong_T3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.4, -3)
+shape = SubResource("S_24")
+
+[node name="Tong_T4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.36, -1.2)
+shape = SubResource("S_25")
+
+[node name="Karung_K1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 0.27, 3)
+shape = SubResource("S_26")
+
+[node name="Karung_K2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0.243, 3.35)
+shape = SubResource("S_27")
+
+[node name="Karung_K3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.27, 3.2)
+shape = SubResource("S_28")
+
+[node name="Karung_K4" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.2295, 2.7)
+shape = SubResource("S_29")
+
+[node name="Fondasi" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("S_30")
+
+[node name="DindingBelakang" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -2.1)
+shape = SubResource("S_31")
+
+[node name="DindingKiri" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.55, 0)
+shape = SubResource("S_32")
+
+[node name="DindingKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.55, 0)
+shape = SubResource("S_33")
+
+[node name="DepanKiri" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.55, 2.1)
+shape = SubResource("S_34")
+
+[node name="DepanKanan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 1.55, 2.1)
+shape = SubResource("S_35")
+
+[node name="PenghalangJendela" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 2.1)
+shape = SubResource("S_36")
+
+[node name="MejaDagangan" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 3)
+shape = SubResource("S_37")
+
+[node name="TiangAwning1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.22, 1, 4.45)
+shape = SubResource("S_38")
+
+[node name="TiangAwning2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.22, 1, 4.45)
+shape = SubResource("S_39")

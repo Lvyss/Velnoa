@@ -1,0 +1,564 @@
+[gd_scene format=3 uid="uid://c4twh35syug4s"]
+
+[ext_resource type="PackedScene" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/Guild.tscn" id="1_guild"]
+[ext_resource type="PackedScene" uid="uid://cfujk058w61wf" path="res://scenes/Character/Blacksmith/Blacksmith.tscn" id="4_phwsq"]
+[ext_resource type="PackedScene" uid="uid://563vnj6dih34" path="res://scenes/Character/Player/Player.tscn" id="5_e7fob"]
+[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_e06.tscn" id="6_7pbm0"]
+[ext_resource type="PackedScene" uid="uid://d32tq2wqmkbpm" path="res://scenes/Character/Food Stall/Food Stall.tscn" id="6_sfxnn"]
+[ext_resource type="PackedScene" uid="uid://l6h8hj2ysrb5" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/smithy.tscn" id="6_y2hnd"]
+[ext_resource type="PackedScene" uid="uid://bnd3q7itk5y0u" path="res://scenes/Character/Potion Shop/Potion Shop.tscn" id="7_d51ey"]
+[ext_resource type="PackedScene" uid="uid://bt7prml3hx2e3" path="res://scenes/Character/Guild/Receptionist/Receptionist.tscn" id="8_g3sis"]
+[ext_resource type="PackedScene" uid="uid://dfp5n7hj2fsgb" path="res://scenes/Character/Guild/Guildmaster/Guildmaster.tscn" id="9_p4qay"]
+[ext_resource type="PackedScene" uid="uid://d1h2ajo4x1x41" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/adventurers_guild_hall (1).tscn" id="10_p4qay"]
+[ext_resource type="PackedScene" uid="uid://cuimy37gulo7f" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/potion_shop.tscn" id="11_q4wh2"]
+
+[sub_resource type="GDScript" id="S_jaringan"]
+script/source = "extends Node3D
+## Mabar LAN: menu Host/Join, lalu server memunculkan satu karakter untuk tiap pemain.
+
+const PORT := 7777
+const MAKS_PEMAIN := 8
+## Ubah kalau Pemain.tscn kamu simpan di folder lain.
+const SCENE_PEMAIN := 'res://scenes/Character/Player/Pemain.tscn'
+
+@export var titik_lahir := Vector3(0.0, 12.1668625, 5.148046)
+
+@onready var _daftar: Node3D = $DaftarPemain
+@onready var _pemuncul: MultiplayerSpawner = $PemunculPemain
+@onready var _menu: CanvasLayer = $Menu
+@onready var _nama: LineEdit = $Menu/Tengah/Kotak/Nama
+@onready var _ip: LineEdit = $Menu/Tengah/Kotak/IP
+@onready var _tombol_host: Button = $Menu/Tengah/Kotak/TombolHost
+@onready var _tombol_join: Button = $Menu/Tengah/Kotak/TombolJoin
+@onready var _status: Label = $Menu/Tengah/Kotak/Status
+@onready var _info_ip: Label = $Menu/Tengah/Kotak/InfoIP
+@onready var _kontrol: CanvasLayer = $KontrolSentuh
+@onready var _tombol_keluar: Button = $KontrolSentuh/Keluar
+@onready var _label_jaringan: Label = $Info/LabelJaringan
+
+func _ready() -> void:
+	_pemuncul.add_spawnable_scene(SCENE_PEMAIN)
+	_tombol_host.pressed.connect(_host)
+	_tombol_join.pressed.connect(_join)
+	_tombol_keluar.pressed.connect(_keluar)
+	multiplayer.connected_to_server.connect(_terhubung)
+	multiplayer.connection_failed.connect(_gagal)
+	multiplayer.server_disconnected.connect(_server_putus)
+	multiplayer.peer_disconnected.connect(_pemain_keluar)
+	_daftar.child_entered_tree.connect(_jadwal_info.unbind(1))
+	_daftar.child_exiting_tree.connect(_jadwal_info.unbind(1))
+
+	var ip := _ip_lokal()
+	_info_ip.text = 'IP kamu (kalau jadi host): ' + (ip if not ip.is_empty() else 'tidak terdeteksi')
+	_status.text = ''
+	_label_jaringan.text = ''
+	_kontrol.visible = false
+	if Engine.has_meta('pesan_lobi'):
+		_status.text = str(Engine.get_meta('pesan_lobi'))
+		Engine.remove_meta('pesan_lobi')
+
+# ---------- tombol menu ----------
+
+func _host() -> void:
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_server(PORT, MAKS_PEMAIN)
+	if err != OK:
+		_status.text = 'Gagal membuat host (port %d sedang dipakai?)' % PORT
+		return
+	multiplayer.multiplayer_peer = peer
+	_mulai()
+	_tambah_pemain(1, _nama_pemain())
+
+func _join() -> void:
+	var alamat := _ip.text.strip_edges()
+	if alamat.is_empty():
+		alamat = '127.0.0.1'
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(alamat, PORT)
+	if err != OK:
+		_status.text = 'Alamat tidak valid: ' + alamat
+		return
+	multiplayer.multiplayer_peer = peer
+	_status.text = 'Menyambung ke %s ...' % alamat
+	_tombol_host.disabled = true
+	_tombol_join.disabled = true
+
+func _keluar() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	get_tree().reload_current_scene()
+
+# ---------- kejadian jaringan ----------
+
+func _terhubung() -> void:
+	_mulai()
+	_daftar_ke_server.rpc_id(1, _nama_pemain())
+
+func _gagal() -> void:
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_status.text = 'Gagal tersambung. Cek IP, harus satu Wi-Fi, dan firewall di host.'
+	_tombol_host.disabled = false
+	_tombol_join.disabled = false
+
+func _server_putus() -> void:
+	Engine.set_meta('pesan_lobi', 'Koneksi ke host terputus.')
+	_keluar()
+
+func _pemain_keluar(id: int) -> void:
+	if multiplayer.is_server() and _daftar.has_node(str(id)):
+		_daftar.get_node(str(id)).queue_free()
+
+@rpc('any_peer', 'reliable')
+func _daftar_ke_server(nama: String) -> void:
+	if not multiplayer.is_server():
+		return
+	_tambah_pemain(multiplayer.get_remote_sender_id(), nama)
+
+# ---------- pemain ----------
+
+func _mulai() -> void:
+	_menu.visible = false
+	_kontrol.visible = true
+	_tulis_info()
+
+func _tambah_pemain(id: int, nama: String) -> void:
+	if _daftar.has_node(str(id)):
+		return
+	var p: CharacterBody3D = load(SCENE_PEMAIN).instantiate()
+	p.name = str(id)
+	p.set('nama', nama.left(16))
+	p.position = titik_lahir + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
+	_daftar.add_child(p)
+
+func _nama_pemain() -> String:
+	var n := _nama.text.strip_edges()
+	return n if not n.is_empty() else 'Pemain'
+
+func _jadwal_info() -> void:
+	_tulis_info.call_deferred()
+
+func _tulis_info() -> void:
+	if _menu.visible:
+		return
+	var teks := 'CLIENT'
+	if multiplayer.is_server():
+		teks = 'HOST (IP: %s)' % _ip_lokal()
+	_label_jaringan.text = '%s | Pemain: %d' % [teks, _daftar.get_child_count()]
+
+func _ip_lokal() -> String:
+	var hasil := PackedStringArray()
+	for a in IP.get_local_addresses():
+		if a.count('.') == 3 and not a.contains(':') and not a.begins_with('127.') and not a.begins_with('169.254.'):
+			hasil.append(a)
+	return ', '.join(hasil)
+"
+
+[sub_resource type="BoxShape3D" id="Shape_tanah"]
+size = Vector3(60, 0.4, 60)
+
+[sub_resource type="StandardMaterial3D" id="M_tanah"]
+albedo_color = Color(0.22, 0.29, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_tanah"]
+material = SubResource("M_tanah")
+size = Vector3(60, 0.4, 60)
+
+[sub_resource type="GDScript" id="S_kamera"]
+script/source = "extends Node3D
+## Kamera orang ketiga: bisa diputar, dekat, dan tidak menembus dinding.
+## PC: klik kanan + geser. Android: geser jari di sisi kanan layar, cubit dua jari untuk zoom.
+## Kamera otomatis mengikuti karakter milik pemain ini (bukan karakter pemain lain).
+
+@export var tinggi_pandang := 1.2
+@export var jarak := 2.8
+@export var jarak_min := 1.4
+@export var jarak_max := 5.0
+@export var sensitivitas := 0.005
+@export var sensitivitas_sentuh := 0.006
+@export var kecepatan_putar := 2.0
+## Bagian kiri layar (fraksi lebar) dipakai joystick, sisanya untuk putar kamera.
+@export var batas_kiri := 0.45
+## Matikan kalau mau atap disembunyikan lagi saat di dalam.
+@export var atap_selalu_terlihat := true
+
+@onready var _lengan: SpringArm3D = $Lengan
+
+var _target: CharacterBody3D
+var _jumlah_pemain := 0
+var _yaw := 0.0
+var _pitch := deg_to_rad(-14.0)
+var _jari_kanan := {}
+
+func _ready() -> void:
+	var bola := SphereShape3D.new()
+	bola.radius = 0.2
+	_lengan.shape = bola
+	_lengan.spring_length = jarak
+	rotation = Vector3(_pitch, _yaw, 0.0)
+
+	if atap_selalu_terlihat:
+		# hanya untuk scene ini: lepas efek sembunyikan atap milik GuildHall
+		var area := get_node_or_null(\"../GuildHall/AreaDalam\") as Area3D
+		if area:
+			for sambungan in area.body_entered.get_connections():
+				area.body_entered.disconnect(sambungan[\"callable\"])
+			for sambungan in area.body_exited.get_connections():
+				area.body_exited.disconnect(sambungan[\"callable\"])
+
+func _cari_pemain() -> void:
+	var semua := get_tree().get_nodes_in_group('player')
+	if _target != null and semua.size() == _jumlah_pemain:
+		return
+	_jumlah_pemain = semua.size()
+	for p in semua:
+		# semua karakter dikecualikan supaya kamera tidak 'tersangkut' pemain lain
+		_lengan.add_excluded_object(p.get_rid())
+		if _target == null and p.is_multiplayer_authority():
+			_target = p
+			global_position = p.global_position + Vector3.UP * tinggi_pandang
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if event.pressed else Input.MOUSE_MODE_VISIBLE
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			jarak = clampf(jarak - 0.3, jarak_min, jarak_max)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			jarak = clampf(jarak + 0.3, jarak_min, jarak_max)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_yaw -= event.relative.x * sensitivitas
+		_pitch = clampf(_pitch - event.relative.y * sensitivitas, deg_to_rad(-45.0), deg_to_rad(20.0))
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			if event.position.x >= get_viewport().get_visible_rect().size.x * batas_kiri:
+				_jari_kanan[event.index] = event.position
+		else:
+			_jari_kanan.erase(event.index)
+	elif event is InputEventScreenDrag and _jari_kanan.has(event.index):
+		if _jari_kanan.size() == 1:
+			_yaw -= event.relative.x * sensitivitas_sentuh
+			_pitch = clampf(_pitch - event.relative.y * sensitivitas_sentuh, deg_to_rad(-45.0), deg_to_rad(20.0))
+			_jari_kanan[event.index] = event.position
+		else:
+			# cubit dua jari = zoom
+			var lama := _jarak_jari()
+			_jari_kanan[event.index] = event.position
+			var baru := _jarak_jari()
+			jarak = clampf(jarak - (baru - lama) * 0.01, jarak_min, jarak_max)
+
+func _jarak_jari() -> float:
+	var p := _jari_kanan.values()
+	return (p[0] as Vector2).distance_to(p[1] as Vector2)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_target):
+		_target = null
+	_cari_pemain()
+
+	var putar := float(Input.is_physical_key_pressed(KEY_Q)) - float(Input.is_physical_key_pressed(KEY_E))
+	_yaw += putar * kecepatan_putar * delta
+	rotation = Vector3(_pitch, _yaw, 0.0)
+
+	if _target == null:
+		return
+	var halus := 1.0 - exp(-14.0 * delta)
+	global_position = global_position.lerp(_target.global_position + Vector3.UP * tinggi_pandang, halus)
+	_lengan.spring_length = lerpf(_lengan.spring_length, jarak, halus)
+"
+
+[sub_resource type="GDScript" id="S_fps"]
+script/source = "extends Label
+
+var _waktu := 0.0
+
+func _process(delta: float) -> void:
+	_waktu += delta
+	if _waktu < 0.25:
+		return
+	_waktu = 0.0
+	text = \"FPS: %d\\nDraw call: %d\" % [
+		Engine.get_frames_per_second(),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+"
+
+[sub_resource type="GDScript" id="S_joystick"]
+script/source = "extends Control
+## Joystick analog melayang: sentuh sisi kiri layar lalu geser untuk jalan.
+
+@export var radius := 110.0
+## Bagian kiri layar (fraksi lebar) tempat joystick aktif.
+@export var batas_kiri := 0.45
+## Nyalakan untuk menampilkan joystick di PC (buat uji coba).
+@export var selalu_tampil := false
+
+var _jari := -1
+var _pusat := Vector2.ZERO
+var _knob := Vector2.ZERO
+var _arah := Vector2.ZERO
+var _pemain: Node
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sentuh := DisplayServer.is_touchscreen_available() or OS.has_feature('mobile')
+	visible = sentuh or selalu_tampil
+	set_process_input(visible)
+	resized.connect(queue_redraw)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _jari == -1 and event.position.x < get_viewport().get_visible_rect().size.x * batas_kiri:
+				_jari = event.index
+				_pusat = event.position
+				_geser(event.position)
+		elif event.index == _jari:
+			_lepas()
+	elif event is InputEventScreenDrag and event.index == _jari:
+		_geser(event.position)
+
+func _geser(pos: Vector2) -> void:
+	_knob = (pos - _pusat).limit_length(radius)
+	_arah = _knob / radius
+	if _arah.length() < 0.12:
+		_arah = Vector2.ZERO
+	_kirim()
+	queue_redraw()
+
+func _lepas() -> void:
+	_jari = -1
+	_knob = Vector2.ZERO
+	_arah = Vector2.ZERO
+	_kirim()
+	queue_redraw()
+
+func _kirim() -> void:
+	# cari karakter milik pemain ini (bukan pemain lain)
+	if not is_instance_valid(_pemain):
+		_pemain = null
+		for p in get_tree().get_nodes_in_group('player'):
+			if p.is_multiplayer_authority():
+				_pemain = p
+				break
+	if _pemain:
+		_pemain.set('arah_sentuh', _arah)
+
+func _draw() -> void:
+	var aktif := _jari != -1
+	var pusat := _pusat if aktif else Vector2(radius + 70.0, size.y - radius - 70.0)
+	var knob := _knob if aktif else Vector2.ZERO
+	var alfa := 0.4 if aktif else 0.15
+	draw_circle(pusat, radius, Color(1, 1, 1, alfa * 0.4))
+	draw_arc(pusat, radius, 0.0, TAU, 48, Color(1, 1, 1, alfa + 0.2), 3.0)
+	draw_circle(pusat + knob, radius * 0.4, Color(1, 1, 1, alfa + 0.25))
+"
+
+[sub_resource type="Environment" id="Environment_q4wh2"]
+background_mode = 1
+background_color = Color(0.22255449, 0.21855181, 0.21188062, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.8, 0.78, 1)
+ambient_light_energy = 0.68
+tonemap_mode = 2
+tonemap_exposure = 1.15
+ssao_radius = 0.8
+ssao_intensity = 1.8
+ssao_light_affect = 0.2
+glow_intensity = 0.25
+glow_strength = 0.8
+glow_bloom = 0.04
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.05
+adjustment_saturation = 1.05
+
+[node name="UjiCobaGuild" type="Node3D" unique_id=813831598]
+script = SubResource("S_jaringan")
+
+[node name="GuildHall" parent="." unique_id=160085264 instance=ExtResource("1_guild")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.650248, -0.0010483265, -12.577121)
+visible = false
+
+[node name="Tanah" type="StaticBody3D" parent="." unique_id=1852767440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+
+[node name="Bentuk" type="CollisionShape3D" parent="Tanah" unique_id=1717133748]
+shape = SubResource("Shape_tanah")
+
+[node name="Tampilan" type="MeshInstance3D" parent="Tanah" unique_id=1475674664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03760767, 0, 0.023499489)
+mesh = SubResource("Mesh_tanah")
+
+[node name="DaftarPemain" type="Node3D" parent="." unique_id=1940632501]
+
+[node name="PemunculPemain" type="MultiplayerSpawner" parent="." unique_id=2005589887]
+spawn_path = NodePath("../DaftarPemain")
+
+[node name="KameraRig" type="Node3D" parent="." unique_id=1332492819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 11)
+script = SubResource("S_kamera")
+
+[node name="Lengan" type="SpringArm3D" parent="KameraRig" unique_id=1671302034]
+spring_length = 2.8
+margin = 0.05
+
+[node name="Kamera" type="Camera3D" parent="KameraRig/Lengan" unique_id=1835364383]
+current = true
+fov = 65.0
+
+[node name="Info" type="CanvasLayer" parent="." unique_id=355223606]
+
+[node name="LabelFPS" type="Label" parent="Info" unique_id=1236564359]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 260.0
+offset_bottom = 60.0
+script = SubResource("S_fps")
+
+[node name="LabelJaringan" type="Label" parent="Info" unique_id=45306790]
+offset_left = 12.0
+offset_top = 66.0
+offset_right = 700.0
+offset_bottom = 92.0
+
+[node name="KontrolSentuh" type="CanvasLayer" parent="." unique_id=2095738479]
+
+[node name="Joystick" type="Control" parent="KontrolSentuh" unique_id=1648251890]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("S_joystick")
+
+[node name="Keluar" type="Button" parent="KontrolSentuh" unique_id=1463090499]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 1100.0
+offset_top = 12.0
+offset_right = 1250.0
+offset_bottom = 64.0
+grow_horizontal = 0
+text = "Keluar"
+
+[node name="Menu" type="CanvasLayer" parent="." unique_id=881692617]
+layer = 10
+
+[node name="Latar" type="ColorRect" parent="Menu" unique_id=1193611792]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Tengah" type="CenterContainer" parent="Menu" unique_id=821962035]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Kotak" type="VBoxContainer" parent="Menu/Tengah" unique_id=1290232992]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Judul" type="Label" parent="Menu/Tengah/Kotak" unique_id=1565953248]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "MABAR LAN"
+horizontal_alignment = 1
+
+[node name="Nama" type="LineEdit" parent="Menu/Tengah/Kotak" unique_id=1179105531]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Pemain"
+placeholder_text = "Nama kamu"
+max_length = 16
+
+[node name="TombolHost" type="Button" parent="Menu/Tengah/Kotak" unique_id=455238370]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Host (buat room)"
+
+[node name="IP" type="LineEdit" parent="Menu/Tengah/Kotak" unique_id=1018683741]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+placeholder_text = "IP host, contoh 192.168.1.5"
+
+[node name="TombolJoin" type="Button" parent="Menu/Tengah/Kotak" unique_id=1360630774]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Join"
+
+[node name="Status" type="Label" parent="Menu/Tengah/Kotak" unique_id=1561087103]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="InfoIP" type="Label" parent="Menu/Tengah/Kotak" unique_id=733652383]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Smithy" parent="." unique_id=854021454 instance=ExtResource("6_y2hnd")]
+transform = Transform3D(0.6533088, 0, 0.7570915, 0, 1, 0, -0.7570915, 0, 0.6533088, -8.145805, 0, 15.478063)
+visible = false
+
+[node name="Backsmith" parent="." unique_id=293040853 instance=ExtResource("4_phwsq")]
+transform = Transform3D(1.3595277, 0, -0.5721096, 0, 1.475, 0, 0.5721096, 0, 1.3595277, 1.758, 0, -2.04)
+visible = false
+
+[node name="Player" parent="." unique_id=578074402 instance=ExtResource("5_e7fob")]
+transform = Transform3D(1.4127423, 0, 0.42400953, 0, 1.4749999, 0, -0.42400953, 0, 1.4127423, 1.105, 0, -1.958)
+visible = false
+
+[node name="Food Stall" parent="." unique_id=1738276816 instance=ExtResource("6_sfxnn")]
+transform = Transform3D(1.2407991, 0, 0.797523, 0, 1.4749999, 0, -0.797523, 0, 1.2407991, 0.443, 0, -1.838)
+visible = false
+
+[node name="Potion Shop" parent="." unique_id=1750666510 instance=ExtResource("7_d51ey")]
+transform = Transform3D(1.2906722, 0, 0.71399575, 0, 1.4749999, 0, -0.71399575, 0, 1.2906722, 0.243, 0, -1.274)
+visible = false
+
+[node name="Receptionist" parent="." unique_id=1096090514 instance=ExtResource("8_g3sis")]
+transform = Transform3D(1.34294, 0, -0.358625, 0, 1.3899999, 0, 0.358625, 0, 1.34294, 2.279, 0, -1.175)
+visible = false
+
+[node name="Guildmaster" parent="." unique_id=1724759978 instance=ExtResource("9_p4qay")]
+transform = Transform3D(1.4246461, 0, -0.3821102, 0, 1.4749998, 0, 0.3821102, 0, 1.4246461, 2.103, 0, -1.603)
+visible = false
+
+[node name="General Store" parent="." unique_id=983633618 instance=ExtResource("12_q4wh2")]
+transform = Transform3D(1.3419116, 0, -0.3624541, 0, 1.3899999, 0, 0.3624541, 0, 1.3419116, 2.58, 0, -0.885)
+visible = false
+
+[node name="Inn" parent="." unique_id=1217033006 instance=ExtResource("13_jv015")]
+transform = Transform3D(1.1263942, 0, 0.81445426, 0, 1.3899999, 0, -0.81445426, 0, 1.1263942, -0.021395087, 0, -0.7194692)
+visible = false
+
+[node name="Stand_E06" parent="." unique_id=1476286584 instance=ExtResource("6_7pbm0")]
+transform = Transform3D(-0.6907142, 0, 0.7231279, 0, 1, 0, -0.7231279, 0, -0.6907142, -1.7279134, 0, 20.50197)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1089473049]
+transform = Transform3D(0.81915236, -0.38379988, 0.42625108, 0, 0.74314934, 0.66913176, -0.5735766, -0.54812306, 0.6087496, 0, 4, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_blur = 2.0
+directional_shadow_max_distance = 25.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=517517936]
+environment = SubResource("Environment_q4wh2")
+
+[node name="AdventurersGuildHall" parent="." unique_id=1028176096 instance=ExtResource("10_p4qay")]
+transform = Transform3D(0.87177277, 0, -0.48991036, 0, 1, 0, 0.48991036, 0, 0.87177277, 8.78692, 0, -7.0516815)
+visible = false
