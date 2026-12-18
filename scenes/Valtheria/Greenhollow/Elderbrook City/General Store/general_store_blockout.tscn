@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dpe6xiogv1eyk"]
+
+[ext_resource type="ArrayMesh" uid="uid://d3xwwgeu2pc77" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_interior_makanan.res" id="2_0uucw"]
+[ext_resource type="ArrayMesh" uid="uid://dq6u3rkxrkkbg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_exterior_makanan.res" id="3_h55fd"]
+[ext_resource type="ArrayMesh" uid="uid://cnbr4gkbsf7ny" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_kasir.res" id="4_h55fd"]
+[ext_resource type="ArrayMesh" uid="uid://bca4wn02j8q7b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_senjata.res" id="5_6qxh6"]
+[ext_resource type="ArrayMesh" uid="uid://bft7neb1kn8px" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_mesh.res" id="33_8oc1n"]
+
+[node name="Toserba_Blockout" type="Node3D" unique_id=147853746]
+
+[node name="Bangunan" type="MeshInstance3D" parent="." unique_id=1044672956]
+mesh = ExtResource("33_8oc1n")
+
+[node name="Props_BahanMakanan" type="Node3D" parent="." unique_id=721389839]
+
+[node name="Props_Interior" type="MeshInstance3D" parent="Props_BahanMakanan" unique_id=1247025655]
+mesh = ExtResource("2_0uucw")
+
+[node name="Props_Exterior" type="MeshInstance3D" parent="Props_BahanMakanan" unique_id=1332720298]
+mesh = ExtResource("3_h55fd")
+
+[node name="Props_Kasir" type="MeshInstance3D" parent="." unique_id=1579146324]
+mesh = ExtResource("4_h55fd")
+
+[node name="Props_Senjata" type="MeshInstance3D" parent="." unique_id=968985923]
+mesh = ExtResource("5_6qxh6")
