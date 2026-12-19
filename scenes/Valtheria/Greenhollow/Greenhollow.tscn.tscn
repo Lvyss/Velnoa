@@ -6,8 +6,10 @@
 [ext_resource type="Texture2D" uid="uid://d1yic1urkrjfl" path="res://scenes/Valtheria/Greenhollow/Terrain/terrain_normal.png" id="4_normal"]
 [ext_resource type="Texture2D" uid="uid://c8r1er4rohiwi" path="res://scenes/Valtheria/Greenhollow/Terrain/terrain_emission.png" id="5_emission"]
 [ext_resource type="Script" uid="uid://bvufgtkqrrb5c" path="res://scenes/Valtheria/Greenhollow/terrain.gd" id="5_nbyse"]
-[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Food Stall.tscn" id="6_stall"]
-[ext_resource type="PackedScene" uid="uid://midi2mg8g8u1" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Blacksmith.tscn" id="10_1v08o"]
+[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/Food Stall.tscn" id="6_stall"]
+[ext_resource type="ArrayMesh" uid="uid://df5w8xiuqnul" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Sword/sword_test.res" id="9_fmssf"]
+[ext_resource type="PackedScene" uid="uid://midi2mg8g8u1" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/Blacksmith.tscn" id="10_1v08o"]
+[ext_resource type="Script" uid="uid://bcpwdohqaimoi" path="res://scenes/Valtheria/Greenhollow/sword_test.gd" id="10_yv4d4"]
 
 [sub_resource type="GDScript" id="S_jaringan"]
 script/source = "extends Node3D
@@ -35,7 +37,7 @@ const SCENE_PEMAIN := 'res://scenes/Character/Player/Pemain.tscn'
 @onready var _label_jaringan: Label = $Info/LabelJaringan
 
 func _ready() -> void:
-	_pemuncul.add_spawnable_scene(SCENE_PEMAIN)
+	_pemuncul.spawn_function = _buat_pemain
 	_tombol_host.pressed.connect(_host)
 	_tombol_join.pressed.connect(_join)
 	_tombol_keluar.pressed.connect(_keluar)
@@ -122,11 +124,17 @@ func _mulai() -> void:
 func _tambah_pemain(id: int, nama: String) -> void:
 	if _daftar.has_node(str(id)):
 		return
+	var pos := titik_lahir + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
+	_pemuncul.spawn({'id': id, 'nama': nama.left(16), 'pos': pos})
+
+## Dijalankan di SEMUA peer (host dan client) dengan data yang sama,
+## jadi posisi awal karakter sama di semua sisi.
+func _buat_pemain(data: Dictionary) -> Node:
 	var p: CharacterBody3D = load(SCENE_PEMAIN).instantiate()
-	p.name = str(id)
-	p.set('nama', nama.left(16))
-	p.position = titik_lahir + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
-	_daftar.add_child(p)
+	p.name = str(data['id'])
+	p.set('nama', data['nama'])
+	p.position = data['pos']
+	return p
 
 func _nama_pemain() -> String:
 	var n := _nama.text.strip_edges()
@@ -215,7 +223,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			jarak = clampf(jarak + 0.3, jarak_min, jarak_max)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_yaw -= event.relative.x * sensitivitas
-		_pitch = clampf(_pitch - event.relative.y * sensitivitas, deg_to_rad(-45.0), deg_to_rad(20.0))
+		_pitch = clampf(_pitch - event.relative.y * sensitivitas, deg_to_rad(-45.0), deg_to_rad(70.0))
 	elif event is InputEventScreenTouch:
 		if event.pressed:
 			if event.position.x >= get_viewport().get_visible_rect().size.x * batas_kiri:
@@ -380,10 +388,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_terrain")
 script = ExtResource("5_nbyse")
 
 [node name="Food Stall" parent="." unique_id=114970594 instance=ExtResource("6_stall")]
-transform = Transform3D(0.52260303, 0, 0.8525762, 0, 1, 0, -0.8525762, 0, 0.52260303, -6.7543917, 8.301693, 59.150257)
-
-[node name="Blacksmith" parent="." unique_id=1040761410 instance=ExtResource("10_1v08o")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 8, 51)
+transform = Transform3D(0.52260303, 0, 0.8525762, 0, 1, 0, -0.8525762, 0, 0.52260303, -6.754, 8.112, 59.15)
 
 [node name="DaftarPemain" type="Node3D" parent="." unique_id=1940632501]
 
@@ -402,13 +407,6 @@ margin = 0.05
 current = true
 fov = 70.0
 far = 1500.0
-
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1123307560]
-transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 25, 0)
-visible = false
-light_color = Color(1, 1, 0.77254903, 1)
-light_energy = 0.742
-directional_shadow_max_distance = 800.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=559659875]
 environment = SubResource("Environment_env")
@@ -511,3 +509,23 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
+
+[node name="SwordTest" type="MeshInstance3D" parent="." unique_id=1071346877]
+transform = Transform3D(11.827052, 0, 25.952097, 0, 28.52, 0, -25.952097, 0, 11.827052, -15, 37.58, 46)
+mesh = ExtResource("9_fmssf")
+script = ExtResource("10_yv4d4")
+kecepatan_naik_turun = 0.2
+kecepatan_putar = 0.1
+
+[node name="Blacksmith" parent="." unique_id=1040761410 instance=ExtResource("10_1v08o")]
+transform = Transform3D(1.492302, 0, -0.604264, 0, 1.61, 0, 0.604264, 0, 1.492302, 3.9693117, 7.85, 56)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1326598139]
+transform = Transform3D(0.81915206, -0.3837976, 0.42625037, 0, 0.7431448, 0.6691306, -0.57357645, -0.5481197, 0.6087486, 0, 4, 0)
+light_color = Color(1.1755697, 1.1755697, 1.0657892, 1)
+light_energy = 0.415
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_blur = 2.0
+directional_shadow_max_distance = 25.0
