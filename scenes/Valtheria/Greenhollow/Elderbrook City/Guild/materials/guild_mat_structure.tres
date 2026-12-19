@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://d0l14r282okfc"]
+
+[ext_resource type="Texture2D" uid="uid://cphwrabo6mnem" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_wood_structure_albedo.res" id="1_p7he7"]
+[ext_resource type="Texture2D" uid="uid://coulyvosp2wcc" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_wood_structure_normal.res" id="2_nuddy"]
+[ext_resource type="Texture2D" uid="uid://c25qncfog18mu" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_wood_structure_roughness.res" id="3_y843k"]
+
+[resource]
+resource_name = "guild_wood_structure"
+albedo_texture = ExtResource("1_p7he7")
+metallic_specular = 0.4
+roughness_texture = ExtResource("3_y843k")
+normal_enabled = true
+normal_texture = ExtResource("2_nuddy")
+texture_filter = 5

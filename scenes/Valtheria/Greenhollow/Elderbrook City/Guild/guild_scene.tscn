@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://c0h0aeobsrvcp"]
+
+[ext_resource type="ArrayMesh" uid="uid://dn3fylompfnnr" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/guild_structure.res" id="1_er73b"]
+[ext_resource type="ArrayMesh" uid="uid://wm788keo6rcg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/guild_roof.res" id="2_clpid"]
+[ext_resource type="ArrayMesh" uid="uid://bi8msadbetr3n" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/guild_furniture.res" id="3_x8xfu"]
+[ext_resource type="ArrayMesh" uid="uid://blaus8o0lf8cd" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/guild_armor.res" id="4_n04sl"]
+
+[node name="AdventurersGuild" type="Node3D" unique_id=546736865]
+
+[node name="GuildStructure" type="MeshInstance3D" parent="." unique_id=746056002]
+mesh = ExtResource("1_er73b")
+
+[node name="GuildRoof" type="MeshInstance3D" parent="." unique_id=1425906355]
+mesh = ExtResource("2_clpid")
+
+[node name="GuildFurniture" type="MeshInstance3D" parent="." unique_id=1452115512]
+mesh = ExtResource("3_x8xfu")
+
+[node name="GuildArmor" type="MeshInstance3D" parent="." unique_id=49067289]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5, 1, -1.9)
+mesh = ExtResource("4_n04sl")
