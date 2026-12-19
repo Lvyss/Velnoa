@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c4twh35syug4s"]
 
-[ext_resource type="PackedScene" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/Guild.tscn" id="1_guild"]
+[ext_resource type="PackedScene" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/mesh/Guild.tscn" id="1_guild"]
 [ext_resource type="PackedScene" uid="uid://cfujk058w61wf" path="res://scenes/Character/Blacksmith/Blacksmith.tscn" id="4_phwsq"]
 [ext_resource type="PackedScene" uid="uid://563vnj6dih34" path="res://scenes/Character/Player/Player.tscn" id="5_e7fob"]
 [ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_e06.tscn" id="6_7pbm0"]
@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bnd3q7itk5y0u" path="res://scenes/Character/Potion Shop/Potion Shop.tscn" id="7_d51ey"]
 [ext_resource type="PackedScene" uid="uid://bt7prml3hx2e3" path="res://scenes/Character/Guild/Receptionist/Receptionist.tscn" id="8_g3sis"]
 [ext_resource type="PackedScene" uid="uid://dfp5n7hj2fsgb" path="res://scenes/Character/Guild/Guildmaster/Guildmaster.tscn" id="9_p4qay"]
-[ext_resource type="PackedScene" uid="uid://d1h2ajo4x1x41" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/adventurers_guild_hall (1).tscn" id="10_p4qay"]
+[ext_resource type="PackedScene" uid="uid://d1h2ajo4x1x41" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/mesh/adventurers_guild_hall (1).tscn" id="10_p4qay"]
 [ext_resource type="PackedScene" uid="uid://cuimy37gulo7f" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/potion_shop.tscn" id="11_q4wh2"]
 
 [sub_resource type="GDScript" id="S_jaringan"]

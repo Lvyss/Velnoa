@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bd8vqhlb23ubn"]
+
+[ext_resource type="Texture2D" uid="uid://6mrf17d8siko" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/armor/armor_atlas.png" id="1_jut3v"]
+[ext_resource type="Texture2D" uid="uid://c3ae8e5r5xg34" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/armor/armor_orm.png" id="2_btwpe"]
+[ext_resource type="Texture2D" uid="uid://dfe5lvifwecoq" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/armor/armor_normal.png" id="3_1u2yd"]
+
+[resource]
+albedo_texture = ExtResource("1_jut3v")
+metallic = 1.0
+metallic_texture = ExtResource("2_btwpe")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_btwpe")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_1u2yd")
