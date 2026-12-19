@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c2mpobetrnxm0"]
+
+[ext_resource type="Texture2D" uid="uid://ga4rjstfoyg8" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/test_armor/armor_atlas.png" id="1_cm6ij"]
+[ext_resource type="Texture2D" uid="uid://0tov7bwuh8tf" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/test_armor/armor_orm.png" id="2_onvrs"]
+[ext_resource type="Texture2D" uid="uid://bvgwndgpdc70d" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/test_armor/armor_normal.png" id="3_b1ga5"]
+
+[resource]
+albedo_texture = ExtResource("1_cm6ij")
+metallic = 1.0
+metallic_texture = ExtResource("2_onvrs")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_onvrs")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_b1ga5")

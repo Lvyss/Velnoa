@@ -1,0 +1,419 @@
+[gd_scene format=3 uid="uid://btxtfmy1uq1b"]
+
+[ext_resource type="Texture2D" uid="uid://bvvvwxlljugwq" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_atlas_albedo.png" id="1_7nnij"]
+[ext_resource type="Texture2D" uid="uid://s34fql16vb3r" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_atlas_emission.png" id="2_wdna2"]
+[ext_resource type="Texture2D" uid="uid://ddph43n1aebny" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_atlas_normal.png" id="3_8hyyg"]
+[ext_resource type="Texture2D" uid="uid://cpyu6ekpwebsn" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_atlas_roughness.png" id="4_6c6rt"]
+[ext_resource type="ArrayMesh" uid="uid://lrl871llraeg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/stand_body.res" id="5_ha78t"]
+
+[sub_resource type="GDScript" id="GDScript_lossk"]
+script/source = "@tool
+extends Node3D
+
+const FALLBACK_DIR := \"res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall\"
+const GLOW_POS := [Vector3(-2.22, 1.745, 1.31), Vector3(2.22, 1.745, 1.31)]
+
+@export var visibility_distance := 60.0:
+	set(value):
+		visibility_distance = value
+		if is_node_ready():
+			_apply_visibility()
+@export var use_real_lights := false:
+	set(value):
+		use_real_lights = value
+		if is_node_ready():
+			_apply_lights()
+
+func _res(file: String) -> String:
+	var d := scene_file_path.get_base_dir() if scene_file_path != \"\" else FALLBACK_DIR
+	return d + \"/\" + file
+
+func _ready() -> void:
+	_load_visuals()
+	_apply_visibility()
+	_apply_lights()
+
+func _place_instances() -> void:
+	var g_node := get_node_or_null(\"LanternGlow\")
+	if g_node and g_node is MultiMeshInstance3D:
+		var g: MultiMesh = g_node.multimesh
+		if g:
+			g.instance_count = GLOW_POS.size()
+			for i in GLOW_POS.size():
+				g.set_instance_transform(i, Transform3D(Basis.IDENTITY * 1.1, GLOW_POS[i]))
+
+func _load_visuals() -> void:
+	_place_instances()
+	if ResourceLoader.exists(_res(\"stand_body.res\")):
+		var body := get_node_or_null(\"Body\")
+		if body:
+			body.mesh = load(_res(\"stand_body.res\"))
+	var body_node := get_node_or_null(\"Body\")
+	var mat := body_node.material_override as StandardMaterial3D if body_node else null
+	if mat == null:
+		return
+	if ResourceLoader.exists(_res(\"stand_atlas_albedo.png\")) and mat.albedo_texture == null:
+		mat.albedo_texture = load(_res(\"stand_atlas_albedo.png\"))
+	if ResourceLoader.exists(_res(\"stand_atlas_emission.png\")) and mat.emission_texture == null:
+		mat.emission_enabled = true
+		mat.emission_texture = load(_res(\"stand_atlas_emission.png\"))
+		mat.emission_energy_multiplier = 1.6
+
+func _apply_visibility() -> void:
+	var body := get_node_or_null(\"Body\")
+	if body:
+		body.visibility_range_end = visibility_distance
+		body.visibility_range_end_margin = visibility_distance * 0.1
+		body.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+func _apply_lights() -> void:
+	var existing := get_node_or_null(\"LanternLight\")
+	if existing:
+		existing.free()
+	if use_real_lights:
+		var l := OmniLight3D.new()
+		l.name = \"LanternLight\"
+		l.position = Vector3(0, 1.9, 1.0)
+		l.light_color = Color(1.0, 0.68, 0.36)
+		l.light_energy = 0.9
+		l.omni_range = 3.5
+		l.shadow_enabled = false
+		add_child(l)
+"
+
+[sub_resource type="StandardMaterial3D" id="Mat_Body"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.96, 0.9, 1)
+albedo_texture = ExtResource("1_7nnij")
+metallic_specular = 0.25
+roughness = 0.8
+roughness_texture = ExtResource("4_6c6rt")
+emission_enabled = true
+emission_energy_multiplier = 1.6
+emission_texture = ExtResource("2_wdna2")
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("3_8hyyg")
+
+[sub_resource type="BoxShape3D" id="Shape_Deck"]
+size = Vector3(4.47, 0.28, 3.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Counter"]
+size = Vector3(4.12, 0.09, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_Counter_Apron"]
+size = Vector3(4, 0.615, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(3.52, 2.02, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_EndWallRight"]
+size = Vector3(0.16, 2.05, 2.56)
+
+[sub_resource type="BoxShape3D" id="Shape_LeftBack"]
+size = Vector3(0.14, 1.85, 0.89)
+
+[sub_resource type="BoxShape3D" id="Shape_Post"]
+size = Vector3(0.24, 1.85, 0.24)
+
+[sub_resource type="BoxShape3D" id="Shape_PostMid"]
+size = Vector3(0.22, 1.85, 0.22)
+
+[sub_resource type="BoxShape3D" id="Shape_StepRamp"]
+size = Vector3(0.52, 0.08, 0.72)
+
+[sub_resource type="BoxShape3D" id="Shape_StepCheek"]
+size = Vector3(0.42, 0.18, 0.11)
+
+[sub_resource type="BoxShape3D" id="Shape_BarrelSmall"]
+size = Vector3(0.33, 0.5, 0.33)
+
+[sub_resource type="BoxShape3D" id="Shape_BarrelBig"]
+size = Vector3(0.48, 0.64, 0.48)
+
+[sub_resource type="BoxShape3D" id="Shape_Sack"]
+size = Vector3(0.28, 0.35, 0.26)
+
+[sub_resource type="BoxShape3D" id="Shape_CrateIn"]
+size = Vector3(0.4, 0.36, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_CrateExt"]
+size = Vector3(0.42, 0.36, 0.38)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfLow"]
+size = Vector3(3.16, 0.1, 0.38)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfMid"]
+size = Vector3(1.25, 0.1, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfHigh"]
+size = Vector3(1.12, 0.1, 0.28)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfRMid"]
+size = Vector3(1.2, 0.1, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfRHigh"]
+size = Vector3(1.2, 0.1, 0.28)
+
+[sub_resource type="BoxShape3D" id="Shape_Bench"]
+size = Vector3(0.72, 0.34, 0.24)
+
+[sub_resource type="BoxShape3D" id="Shape_RoofSlab"]
+size = Vector3(3.96, 0.08, 1.83)
+
+[sub_resource type="BoxShape3D" id="Shape_Stool"]
+size = Vector3(0.42, 0.64, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_MenuBoard"]
+size = Vector3(0.58, 0.78, 0.08)
+
+[sub_resource type="Gradient" id="Grad_Glow"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.75, 0.35, 0.85, 1, 0.55, 0.15, 0.3, 1, 0.4, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_Glow"]
+gradient = SubResource("Grad_Glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = SubResource("Tex_Glow")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Quad_Glow"]
+
+[sub_resource type="MultiMesh" id="MM_Glow"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("Quad_Glow")
+buffer = PackedFloat32Array(1.1, 0, 0, -2.22, 0, 1.1, 0, 1.745, 0, 0, 1.1, 1.31, 1.1, 0, 0, 2.22, 0, 1.1, 0, 1.745, 0, 0, 1.1, 1.31)
+
+[sub_resource type="BoxShape3D" id="Shape_Counter_Area"]
+size = Vector3(3.8, 2, 1.1)
+
+[node name="Food Stall" type="Node3D" unique_id=1476286584]
+script = SubResource("GDScript_lossk")
+metadata/stand_id = "E-06"
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=720618995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025379479, -0.08473694, -0.013748169)
+material_override = SubResource("Mat_Body")
+visibility_range_end = 60.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("5_ha78t")
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=619079164]
+visible = false
+
+[node name="Deck" type="CollisionShape3D" parent="Collision" unique_id=844621349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1404, 0.0553, -0.0137)
+shape = SubResource("Shape_Deck")
+
+[node name="CounterTop" type="CollisionShape3D" parent="Collision" unique_id=1085515340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0254, 0.8703, 1.3263)
+shape = SubResource("Shape_Counter")
+
+[node name="CounterApron" type="CollisionShape3D" parent="Collision" unique_id=1440726347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0254, 0.5028, 1.4363)
+shape = SubResource("Shape_Counter_Apron")
+
+[node name="BackWall" type="CollisionShape3D" parent="Collision" unique_id=1443659216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0254, 1.2053, -1.3438)
+shape = SubResource("Shape_Back")
+
+[node name="EndWallRight" type="CollisionShape3D" parent="Collision" unique_id=289885809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9146, 1.2203, -0.0137)
+shape = SubResource("Shape_EndWallRight")
+
+[node name="LeftBackHalf" type="CollisionShape3D" parent="Collision" unique_id=185942021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9254, 1.1203, -0.8487)
+shape = SubResource("Shape_LeftBack")
+
+[node name="PostFL" type="CollisionShape3D" parent="Collision" unique_id=930540313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9054, 1.1203, 1.2663)
+shape = SubResource("Shape_Post")
+
+[node name="PostFR" type="CollisionShape3D" parent="Collision" unique_id=1654837823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8546, 1.1203, 1.2663)
+shape = SubResource("Shape_Post")
+
+[node name="PostBL" type="CollisionShape3D" parent="Collision" unique_id=222033762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9054, 1.1203, -1.2937)
+shape = SubResource("Shape_Post")
+
+[node name="PostBR" type="CollisionShape3D" parent="Collision" unique_id=1821504258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8546, 1.1203, -1.2937)
+shape = SubResource("Shape_Post")
+
+[node name="PostMidLeft" type="CollisionShape3D" parent="Collision" unique_id=495121499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9054, 1.1203, -0.4037)
+shape = SubResource("Shape_PostMid")
+
+[node name="StepRamp" type="CollisionShape3D" parent="Collision" unique_id=613475721]
+transform = Transform3D(0.832, -0.555, 0, 0.555, 0.832, 0, 0, 0, 1, -2.585, 0.035, 0.3863)
+shape = SubResource("Shape_StepRamp")
+
+[node name="StepCheekBack" type="CollisionShape3D" parent="Collision" unique_id=2008596517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5854, 0.01, -0.0287)
+shape = SubResource("Shape_StepCheek")
+
+[node name="StepCheekFront" type="CollisionShape3D" parent="Collision" unique_id=1276366515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5854, 0.01, 0.8013)
+shape = SubResource("Shape_StepCheek")
+
+[node name="BarrelIn" type="CollisionShape3D" parent="Collision" unique_id=1499865828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9454, 0.4453, -0.6737)
+shape = SubResource("Shape_BarrelSmall")
+
+[node name="BarrelFrontL" type="CollisionShape3D" parent="Collision" unique_id=502615694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6054, 0.4453, 1.0863)
+shape = SubResource("Shape_BarrelSmall")
+
+[node name="BarrelFrontR" type="CollisionShape3D" parent="Collision" unique_id=406345676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4746, 0.4453, 1.0863)
+shape = SubResource("Shape_BarrelSmall")
+
+[node name="BarrelExt1" type="CollisionShape3D" parent="Collision" unique_id=1041938986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4146, 0.2353, 0.7063)
+shape = SubResource("Shape_BarrelBig")
+
+[node name="BarrelExt2" type="CollisionShape3D" parent="Collision" unique_id=499185031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4546, 0.2353, 1.1663)
+shape = SubResource("Shape_BarrelBig")
+
+[node name="SackIn" type="CollisionShape3D" parent="Collision" unique_id=780601138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4654, 0.3553, -0.5737)
+shape = SubResource("Shape_Sack")
+
+[node name="SackExt1" type="CollisionShape3D" parent="Collision" unique_id=1197498164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3546, 0.0853, 1.5463)
+shape = SubResource("Shape_Sack")
+
+[node name="SackExt2" type="CollisionShape3D" parent="Collision" unique_id=1206052261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5946, 0.0753, 1.6263)
+shape = SubResource("Shape_Sack")
+
+[node name="CrateIn" type="CollisionShape3D" parent="Collision" unique_id=943945270]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 0.9346, 0.3753, -0.7737)
+shape = SubResource("Shape_CrateIn")
+
+[node name="CrateExt" type="CollisionShape3D" parent="Collision" unique_id=836673592]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 2.7946, 0.0953, 1.3263)
+shape = SubResource("Shape_CrateExt")
+
+[node name="ShelfLow" type="CollisionShape3D" parent="Collision" unique_id=1047151231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1254, 0.6953, -1.0637)
+shape = SubResource("Shape_ShelfLow")
+
+[node name="ShelfMidLeft" type="CollisionShape3D" parent="Collision" unique_id=649256213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0854, 1.0953, -1.0937)
+shape = SubResource("Shape_ShelfMid")
+
+[node name="ShelfHighLeft" type="CollisionShape3D" parent="Collision" unique_id=1911172748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1454, 1.4953, -1.1237)
+shape = SubResource("Shape_ShelfHigh")
+
+[node name="ShelfMidRight" type="CollisionShape3D" parent="Collision" unique_id=2039741771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7946, 1.1953, -1.0837)
+shape = SubResource("Shape_ShelfRMid")
+
+[node name="ShelfHighRight" type="CollisionShape3D" parent="Collision" unique_id=209136570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7946, 1.5953, -1.1137)
+shape = SubResource("Shape_ShelfRHigh")
+
+[node name="Bench" type="CollisionShape3D" parent="Collision" unique_id=1738480906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0546, 0.3653, -1.0137)
+shape = SubResource("Shape_Bench")
+
+[node name="RoofFront" type="CollisionShape3D" parent="Collision" unique_id=791304642]
+transform = Transform3D(1, 0, 0, 0, 0.819, -0.5735, 0, 0.5735, 0.819, -0.0254, 2.6903, 0.7363)
+shape = SubResource("Shape_RoofSlab")
+
+[node name="RoofBack" type="CollisionShape3D" parent="Collision" unique_id=242108764]
+transform = Transform3D(1, 0, 0, 0, 0.819, 0.5735, 0, -0.5735, 0.819, -0.0254, 2.6903, -0.7637)
+shape = SubResource("Shape_RoofSlab")
+
+[node name="Stool1" type="CollisionShape3D" parent="Collision" unique_id=489892492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2254, 0.2353, 1.8363)
+shape = SubResource("Shape_Stool")
+
+[node name="Stool2" type="CollisionShape3D" parent="Collision" unique_id=197089030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4254, 0.2353, 1.8363)
+shape = SubResource("Shape_Stool")
+
+[node name="Stool3" type="CollisionShape3D" parent="Collision" unique_id=1111552022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3746, 0.2353, 1.8363)
+shape = SubResource("Shape_Stool")
+
+[node name="Stool4" type="CollisionShape3D" parent="Collision" unique_id=1978177047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1746, 0.2353, 1.8363)
+shape = SubResource("Shape_Stool")
+
+[node name="MenuBoardCol" type="CollisionShape3D" parent="Collision" unique_id=1074142352]
+transform = Transform3D(0.9848, -0.042, 0.1685, 0, 0.9703, 0.2419, -0.17365, -0.2382, 0.9556, -1.6454, 0.3653, 1.7063)
+shape = SubResource("Shape_MenuBoard")
+
+[node name="LanternGlow" type="MultiMeshInstance3D" parent="." unique_id=1018235212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060861588, -0.13774133, 0.048472643)
+visible = false
+material_override = SubResource("Mat_Glow")
+cast_shadow = 0
+multimesh = SubResource("MM_Glow")
+
+[node name="LanternLightL" type="OmniLight3D" parent="." unique_id=2000000001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0580566, 1.5117633, 1.3574048)
+light_color = Color(1, 0.68, 0.32, 1)
+light_energy = 1.2
+omni_range = 2.2
+omni_attenuation = 1.6
+
+[node name="LanternLightR" type="OmniLight3D" parent="." unique_id=246114094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0986683, 1.5345352, 1.3551127)
+light_color = Color(1, 0.68, 0.32, 1)
+light_energy = 1.2
+omni_range = 2.2
+omni_attenuation = 1.6
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2000000003]
+transform = Transform3D(0.81915206, -0.3837976, 0.42625037, 0, 0.7431448, 0.6691306, -0.57357645, -0.5481197, 0.6087486, 0, 4, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.15
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_blur = 2.0
+directional_shadow_max_distance = 25.0
+
+[node name="Interaction" type="Node3D" parent="." unique_id=617701959]
+visible = false
+
+[node name="CounterInteract" type="Area3D" parent="Interaction" unique_id=340481060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.95)
+collision_layer = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Interaction/CounterInteract" unique_id=1049267974]
+shape = SubResource("Shape_Counter_Area")
+
+[node name="StoolSeat_1" type="Marker3D" parent="Interaction" unique_id=2104353241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.65, 1.85)
+
+[node name="StoolSeat_2" type="Marker3D" parent="Interaction" unique_id=231997410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.65, 1.85)
+
+[node name="StoolSeat_3" type="Marker3D" parent="Interaction" unique_id=1917975816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.65, 1.85)
+
+[node name="StoolSeat_4" type="Marker3D" parent="Interaction" unique_id=1493594984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.65, 1.85)
+
+[node name="NpcSpot" type="Marker3D" parent="Interaction" unique_id=1045207703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.15)
+
+[node name="PlayerSpot" type="Marker3D" parent="Interaction" unique_id=1365670563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.5)
