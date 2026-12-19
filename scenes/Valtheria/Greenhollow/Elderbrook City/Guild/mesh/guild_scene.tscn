@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://b4252dsk6m0e1"]
+
+[ext_resource type="ArrayMesh" uid="uid://bmeobvg7rxwc6" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/mesh/guild_structure.res" id="1_3k83c"]
+[ext_resource type="ArrayMesh" uid="uid://bi33w7bey0t6j" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/mesh/guild_roof.res" id="2_er73b"]
+[ext_resource type="ArrayMesh" uid="uid://bpwwborj53e88" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/mesh/guild_furniture.res" id="3_clpid"]
+
+[node name="AdventurersGuild" type="Node3D" unique_id=550885001]
+
+[node name="GuildStructure" type="MeshInstance3D" parent="." unique_id=1393187200]
+mesh = ExtResource("1_3k83c")
+
+[node name="GuildRoof" type="MeshInstance3D" parent="." unique_id=1150017829]
+mesh = ExtResource("2_er73b")
+
+[node name="GuildFurniture" type="MeshInstance3D" parent="." unique_id=1998327350]
+mesh = ExtResource("3_clpid")
