@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://ewoblf20wf3l"]
+
+[ext_resource type="Material" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/food_stall_atlas_mat.tres" id="1_i4hb2"]
+[ext_resource type="ArrayMesh" uid="uid://cl5p3qxu5oc0j" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/food_stall_body.res" id="6_217j2"]
+
+[sub_resource type="GDScript" id="GDScript_r3e1j"]
+script/source = "extends Node3D
+@export var speed := 0.6
+func _process(d: float) -> void:
+	rotate_y(d * speed)
+"
+
+[sub_resource type="GDScript" id="GDScript_tcgmd"]
+script/source = "extends Label
+const MESH_TRIS := 350
+@onready var vp: SubViewport = get_node(\"../../View/Vp\")
+func _process(_d: float) -> void:
+	var T := Viewport.RENDER_INFO_TYPE_VISIBLE
+	var S := Viewport.RENDER_INFO_TYPE_SHADOW
+	var dc := vp.get_render_info(T, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	var obj := vp.get_render_info(T, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+	var tri := vp.get_render_info(T, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	var shadow := vp.get_render_info(S, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	text = \"FPS: %d\\nDraw calls: %d\\nObjects: %d\\nTriangles (render): %d\\nTriangles (mesh): %d\\nShadow tris: %d\" % [int(Engine.get_frames_per_second()), dc, obj, tri, MESH_TRIS, shadow]
+"
+
+[node name="SwordTest" type="Node" unique_id=295211850]
+
+[node name="View" type="SubViewportContainer" parent="." unique_id=1028312198]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+
+[node name="Vp" type="SubViewport" parent="View" unique_id=275543826]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 4
+
+[node name="Turntable" type="Node3D" parent="View/Vp" unique_id=857853334]
+script = SubResource("GDScript_r3e1j")
+
+[node name="Sword" type="MeshInstance3D" parent="View/Vp/Turntable" unique_id=783016483]
+transform = Transform3D(0.39, 0, 0, 0, 0.39, 0, 0, 0, 0.39, 0, -0.764, 0)
+material_override = ExtResource("1_i4hb2")
+mesh = ExtResource("6_217j2")
+
+[node name="Sun" type="DirectionalLight3D" parent="View/Vp" unique_id=1228891962]
+transform = Transform3D(0.8660254, 0.3213938, -0.38302222, 0, 0.76604444, 0.6427876, 0.5, -0.55667037, 0.66341394, 0, 0, 0)
+
+[node name="Cam" type="Camera3D" parent="View/Vp" unique_id=1815656415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.7)
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=284958444]
+
+[node name="Stats" type="Label" parent="Hud" unique_id=619480152]
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 14.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+script = SubResource("GDScript_tcgmd")

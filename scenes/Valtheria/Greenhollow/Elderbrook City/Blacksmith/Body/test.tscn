@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://c1k4bj0c8saax"]
+
+[ext_resource type="ArrayMesh" uid="uid://df5w8xiuqnul" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Sword/sword_test.res" id="2_d4hek"]
+[ext_resource type="ArrayMesh" uid="uid://qi56jpispsmi" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_body.res" id="2_lvfrm"]
+[ext_resource type="ArrayMesh" uid="uid://br5bam5jag86e" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Armor/armor_test.res" id="3_5xa1b"]
+
+[sub_resource type="GDScript" id="GDScript_r3e1j"]
+script/source = "extends Node3D
+@export var speed := 0.6
+func _process(d: float) -> void:
+	rotate_y(d * speed)
+"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_isauk"]
+load_path = "res://.godot/imported/blacksmith_atlas_albedo.png-09180511ebbff248560287b273b1651a.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_vsli2"]
+load_path = "res://.godot/imported/blacksmith_atlas_ao.png-7e74f26af088c4c04f1297a08ab268fe.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_s2jie"]
+load_path = "res://.godot/imported/blacksmith_atlas_roughness.png-a138b5ef2cb78bfe75d2bb989065ed81.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_uhuah"]
+load_path = "res://.godot/imported/blacksmith_atlas_normal.png-9f22a8b2170b4ca7a0b6fbcab89de827.s3tc.ctex"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wcrp0"]
+resource_name = "blacksmith_atlas"
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("CompressedTexture2D_isauk")
+metallic = 1.0
+metallic_specular = 0.4
+metallic_texture = SubResource("CompressedTexture2D_s2jie")
+metallic_texture_channel = 2
+roughness_texture = SubResource("CompressedTexture2D_s2jie")
+normal_enabled = true
+normal_texture = SubResource("CompressedTexture2D_uhuah")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = SubResource("CompressedTexture2D_vsli2")
+texture_filter = 5
+
+[sub_resource type="GDScript" id="GDScript_tcgmd"]
+script/source = "extends Label
+const MESH_TRIS := 350
+@onready var vp: SubViewport = get_node(\"../../View/Vp\")
+func _process(_d: float) -> void:
+	var T := Viewport.RENDER_INFO_TYPE_VISIBLE
+	var S := Viewport.RENDER_INFO_TYPE_SHADOW
+	var dc := vp.get_render_info(T, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	var obj := vp.get_render_info(T, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+	var tri := vp.get_render_info(T, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	var shadow := vp.get_render_info(S, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	text = \"FPS: %d\\nDraw calls: %d\\nObjects: %d\\nTriangles (render): %d\\nTriangles (mesh): %d\\nShadow tris: %d\" % [int(Engine.get_frames_per_second()), dc, obj, tri, MESH_TRIS, shadow]
+"
+
+[node name="SwordTest" type="Node" unique_id=295211850]
+
+[node name="View" type="SubViewportContainer" parent="." unique_id=1028312198]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+
+[node name="Vp" type="SubViewport" parent="View" unique_id=275543826]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 4
+
+[node name="Turntable" type="Node3D" parent="View/Vp" unique_id=857853334]
+transform = Transform3D(0.295, 0, 0, 0, 0.295, 0, 0, 0, 0.295, 0, -1, 0)
+script = SubResource("GDScript_r3e1j")
+
+[node name="Body" type="MeshInstance3D" parent="View/Vp/Turntable" unique_id=1157981523]
+material_override = SubResource("StandardMaterial3D_wcrp0")
+mesh = ExtResource("2_lvfrm")
+
+[node name="SwordTest" type="MeshInstance3D" parent="View/Vp/Turntable" unique_id=202884621]
+transform = Transform3D(0.13052624, 0.15509616, -0.9792385, 0, 0.98768836, 0.15643448, 0.9914448, -0.020418804, 0.12891926, 2.89, 1.08, -0.6)
+mesh = ExtResource("2_d4hek")
+
+[node name="ArmorTest" type="MeshInstance3D" parent="View/Vp/Turntable" unique_id=1392895775]
+transform = Transform3D(0.78260815, 0.043424428, -0.62099826, 0, 0.9975641, 0.06975647, 0.62251467, -0.054591984, 0.78070176, 2.625, 0.645, 0.32)
+mesh = ExtResource("3_5xa1b")
+
+[node name="ArmorTest2" type="MeshInstance3D" parent="View/Vp/Turntable" unique_id=1961882136]
+transform = Transform3D(0.38268343, 0.064446576, -0.921629, 0, 0.9975641, 0.06975647, 0.9238795, -0.026694644, 0.38175124, 2.575, 0.585, 1.085)
+mesh = ExtResource("3_5xa1b")
+
+[node name="Sun" type="DirectionalLight3D" parent="View/Vp" unique_id=1228891962]
+transform = Transform3D(0.8660254, 0.3213938, -0.38302222, 0, 0.76604444, 0.6427876, 0.5, -0.55667037, 0.66341394, 0, 0, 0)
+
+[node name="Cam" type="Camera3D" parent="View/Vp" unique_id=1815656415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.7)
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=284958444]
+
+[node name="Stats" type="Label" parent="Hud" unique_id=619480152]
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 14.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+script = SubResource("GDScript_tcgmd")
