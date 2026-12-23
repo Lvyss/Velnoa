@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://b3jw38ulpin3m" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads2/roads_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" uid="uid://civu736p0wlkm" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads2/roads_normal.png" id="2_normal"]
+[ext_resource type="Texture2D" uid="uid://d4djh1wiueokh" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads2/roads_rough.png" id="3_rough"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.5
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.3
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("2_normal")
+texture_filter = 5
+texture_repeat = false
+metadata/cell_px = 512
+metadata/pad_px = 16
+metadata/tile_dirt_m = 4.0
+metadata/tile_cobble_m = 1.6

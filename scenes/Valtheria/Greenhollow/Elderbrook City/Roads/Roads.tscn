@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cofsh65mh7e22"]
+
+[ext_resource type="ArrayMesh" uid="uid://mgipdxecixq0" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads.res" id="1_51qf1"]
+[ext_resource type="Material" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads_mat_blend.tres" id="1_xkq3j"]
+
+[node name="Roads" type="Node3D" unique_id=335955408]
+
+[node name="RoadsMesh" type="MeshInstance3D" parent="." unique_id=1877358982]
+material_override = ExtResource("1_xkq3j")
+cast_shadow = 0
+mesh = ExtResource("1_51qf1")

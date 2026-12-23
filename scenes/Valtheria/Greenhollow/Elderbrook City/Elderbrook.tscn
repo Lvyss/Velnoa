@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://ob5e0pnfssgu"]
+
+[ext_resource type="PackedScene" uid="uid://mx56jxynxt4x" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/inn_blockout.tscn" id="1_2dpke"]
+[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/Food Stall.tscn" id="1_86vpn"]
+[ext_resource type="Script" uid="uid://dg6ai2ukbveur" path="res://core/Debug/DebugOverlay.gd" id="1_rb4ep"]
+[ext_resource type="PackedScene" uid="uid://d0xvs4fahwh55" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/guild_scene_lit.tscn" id="2_q118d"]
+[ext_resource type="PackedScene" uid="uid://dpe6xiogv1eyk" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_blockout.tscn" id="2_w5538"]
+[ext_resource type="PackedScene" uid="uid://midi2mg8g8u1" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/Blacksmith.tscn" id="3_gn6gs"]
+[ext_resource type="PackedScene" uid="uid://big42vwpdvpb0" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/PotionShop_baked.tscn" id="6_8ye1i"]
+[ext_resource type="PackedScene" uid="uid://563vnj6dih34" path="res://core/Player/Player.tscn" id="8_w5538"]
+[ext_resource type="PackedScene" uid="uid://dnaalf70fxsb7" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/Walls.tscn" id="9_8ye1i"]
+[ext_resource type="PackedScene" uid="uid://dampgvn3wmt6a" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/Atmosphere.tscn" id="10_0krc5"]
+[ext_resource type="PackedScene" uid="uid://cofsh65mh7e22" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/Roads.tscn" id="11_l0vc5"]
+[ext_resource type="PackedScene" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/StatueLowPoly.tscn" id="12_tlxbs"]
+
+[node name="Elderbrook" type="Node3D" unique_id=857804232]
+
+[node name="Buildings" type="Node3D" parent="." unique_id=823821547]
+visible = false
+
+[node name="Inn" parent="Buildings" unique_id=767402897 instance=ExtResource("1_2dpke")]
+transform = Transform3D(0.008267552, 0, -0.99996585, 0, 1, 0, 0.99996585, 0, 0.008267552, 34.934418, -1.1444092e-05, -6.3451433)
+
+[node name="Toserba_Blockout" parent="Buildings" unique_id=147853746 instance=ExtResource("2_w5538")]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -18.044266, -7.6293945e-06, 15.029366)
+
+[node name="Food Stall" parent="Buildings" unique_id=1476286584 instance=ExtResource("1_86vpn")]
+transform = Transform3D(-0.22634879, 0, -1.2293357, 0, 1.2500001, 0, 1.2293357, 0, -0.22634879, 7.1109595, 9.536743e-07, 22.320332)
+visibility_distance = 1000.0
+
+[node name="AdventurersGuild" parent="Buildings" unique_id=550885001 instance=ExtResource("2_q118d")]
+transform = Transform3D(0.9909336, 0, 0.13435307, 0, 1, 0, -0.13435307, 0, 0.9909336, -2.5875058, -0.22900334, -23.25142)
+
+[node name="Blacksmith" parent="Buildings" unique_id=1040761410 instance=ExtResource("3_gn6gs")]
+transform = Transform3D(-0.033035055, 0, 1.749688, 0, 1.7500004, 0, -1.749688, 0, -0.033035055, -6.345873, -0.26186728, 20.713024)
+
+[node name="PotionShop" parent="Buildings" unique_id=422340213 instance=ExtResource("6_8ye1i")]
+transform = Transform3D(-1.2499913, 0, -0.004643142, 0, 1.25, 0, 0.004643142, 0, -1.2499913, 15.764073, 0, 20.71273)
+
+[node name="Props" type="Node3D" parent="." unique_id=1931841262]
+visible = false
+
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1070696802]
+script = ExtResource("1_rb4ep")
+
+[node name="Player" parent="." unique_id=413580391 instance=ExtResource("8_w5538")]
+transform = Transform3D(0.6117839, 0, -0.7910249, 0, 1, 0, 0.7910249, 0, 0.6117839, -1.6188436, -0.05457279, 25.160337)
+visible = false
+
+[node name="Atmosphere" parent="." unique_id=358273657 instance=ExtResource("10_0krc5")]
+
+[node name="Walls" parent="." unique_id=1093306996 instance=ExtResource("9_8ye1i")]
+visible = false
+
+[node name="Roads" parent="." unique_id=335955408 instance=ExtResource("11_l0vc5")]
+visible = false
+
+[node name="StatueLowPoly" parent="." unique_id=2076520985 instance=ExtResource("12_tlxbs")]

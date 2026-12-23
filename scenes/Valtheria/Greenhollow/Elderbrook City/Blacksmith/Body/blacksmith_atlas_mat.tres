@@ -1,9 +1,9 @@
-[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://domsbdgdtrkpo"]
 
-[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_albedo.png" id="1_alb"]
-[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_normal.png" id="2_nrm"]
-[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_roughness.png" id="3_rgh"]
-[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_ao.png" id="4_ao"]
+[ext_resource type="Texture2D" uid="uid://71i401t48nh8" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_albedo.png" id="1_alb"]
+[ext_resource type="Texture2D" uid="uid://31o6d58ksic8" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_normal.png" id="2_nrm"]
+[ext_resource type="Texture2D" uid="uid://cliqx54av1scm" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_roughness.png" id="3_rgh"]
+[ext_resource type="Texture2D" uid="uid://bc8enqvbp3jde" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_ao.png" id="4_ao"]
 
 [resource]
 resource_name = "blacksmith_atlas"
@@ -13,14 +13,11 @@ metallic = 1.0
 metallic_specular = 0.4
 metallic_texture = ExtResource("3_rgh")
 metallic_texture_channel = 2
-roughness = 1.0
 roughness_texture = ExtResource("3_rgh")
-roughness_texture_channel = 0
 normal_enabled = true
-normal_scale = 1.0
+normal_scale = 2.0
 normal_texture = ExtResource("2_nrm")
 ao_enabled = true
 ao_light_affect = 0.45
 ao_texture = ExtResource("4_ao")
-ao_texture_channel = 0
 texture_filter = 5

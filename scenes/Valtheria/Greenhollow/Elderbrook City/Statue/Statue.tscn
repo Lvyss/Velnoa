@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue.res" id="1"]
+[ext_resource type="Material" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue_mat.tres" id="2"]
+
+[node name="Statue" type="Node3D"]
+
+[node name="StatueMesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")

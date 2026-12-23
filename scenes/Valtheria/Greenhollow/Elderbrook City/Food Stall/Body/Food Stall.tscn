@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://btxtfmy1uq1b"]
 
-[ext_resource type="Material" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/food_stall_atlas_mat.tres" id="1_7vqfa"]
-[ext_resource type="ArrayMesh" uid="uid://cl5p3qxu5oc0j" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/food_stall_body.res" id="5_7nnij"]
+[ext_resource type="Material" uid="uid://dht48bkjw33n3" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/food_stall_atlas_mat.tres" id="1_7vqfa"]
+[ext_resource type="ArrayMesh" uid="uid://bmq6pu8v4iiv" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/food_stall_body.res" id="5_7nnij"]
 
 [sub_resource type="GDScript" id="GDScript_lossk"]
 script/source = "@tool
@@ -318,6 +318,7 @@ shape = SubResource("Shape_MenuBoard")
 
 [node name="LanternLightL" type="OmniLight3D" parent="." unique_id=2000000001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0580566, 1.5117633, 1.3574048)
+visible = false
 light_color = Color(1, 0.68, 0.32, 1)
 light_energy = 1.2
 omni_range = 2.2
@@ -325,21 +326,11 @@ omni_attenuation = 1.6
 
 [node name="LanternLightR" type="OmniLight3D" parent="." unique_id=246114094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0986683, 1.5345352, 1.3551127)
+visible = false
 light_color = Color(1, 0.68, 0.32, 1)
 light_energy = 1.2
 omni_range = 2.2
 omni_attenuation = 1.6
-
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2000000003]
-transform = Transform3D(0.81915206, -0.3837976, 0.42625037, 0, 0.7431448, 0.6691306, -0.57357645, -0.5481197, 0.6087486, 0, 4, 0)
-visible = false
-light_color = Color(1, 0.94, 0.84, 1)
-light_energy = 1.15
-light_angular_distance = 0.5
-shadow_enabled = true
-shadow_bias = 0.03
-shadow_blur = 2.0
-directional_shadow_max_distance = 25.0
 
 [node name="Interaction" type="Node3D" parent="." unique_id=617701959]
 visible = false

@@ -1,0 +1,219 @@
+[gd_scene format=3 uid="uid://dampgvn3wmt6a"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.32, 0.48, 0.78, 1)
+sky_horizon_color = Color(1, 0.82, 0.58, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.2, 0.3, 0.16, 1)
+ground_horizon_color = Color(0.85, 0.78, 0.55, 1)
+ground_curve = 0.04
+sun_angle_max = 25.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("Sky_mat")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Env_golden"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_color = Color(0.45, 0.5, 0.8, 1)
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_white = 6.0
+ssr_enabled = true
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 1.8
+ssao_detail = 0.0
+ssao_sharpness = 0.8
+ssil_enabled = true
+ssil_radius = 4.0
+ssil_intensity = 1.2
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_cascades = 5
+sdfgi_min_cell_size = 0.4
+sdfgi_energy = 1.2
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.6
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(1, 0.82, 0.62, 1)
+fog_sun_scatter = 0.35
+fog_density = 0.006
+fog_aerial_perspective = 0.5
+fog_sky_affect = 0.35
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.01
+volumetric_fog_albedo = Color(1, 0.96, 0.86, 1)
+volumetric_fog_emission_energy = 0.0
+volumetric_fog_gi_inject = 0.0
+volumetric_fog_anisotropy = 0.7
+volumetric_fog_length = 45.0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.15
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.38, 0.5, 0.2, 1)
+metallic_specular = 0.0
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector2(400, 400)
+
+[sub_resource type="Shader" id="Shader_ray"]
+code = "shader_type spatial;
+render_mode blend_add, unshaded, cull_disabled, depth_draw_never, fog_disabled;
+
+uniform vec4 tint : source_color = vec4(1.0, 0.82, 0.5, 1.0);
+uniform float strength : hint_range(0.0, 1.0) = 0.22;
+uniform float phase = 0.0;
+
+void fragment() {
+	float edge = smoothstep(0.0, 1.0, 1.0 - abs(UV.x * 2.0 - 1.0));
+	float fade = sin(UV.y * 3.14159);
+	float near = smoothstep(2.0, 8.0, length(VERTEX));
+	float flick = 0.88 + 0.12 * sin(TIME * 0.6 + phase);
+	ALBEDO = tint.rgb;
+	ALPHA = edge * fade * near * strength * flick;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_ray1"]
+render_priority = 0
+shader = SubResource("Shader_ray")
+shader_parameter/tint = Color(1, 0.82, 0.5, 1)
+shader_parameter/strength = 0.22
+shader_parameter/phase = 0.0
+
+[sub_resource type="QuadMesh" id="Mesh_ray1"]
+material = SubResource("ShaderMat_ray1")
+size = Vector2(6, 34)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_ray2"]
+render_priority = 0
+shader = SubResource("Shader_ray")
+shader_parameter/tint = Color(1, 0.78, 0.45, 1)
+shader_parameter/strength = 0.16
+shader_parameter/phase = 2.0
+
+[sub_resource type="QuadMesh" id="Mesh_ray2"]
+material = SubResource("ShaderMat_ray2")
+size = Vector2(4, 30)
+
+[sub_resource type="Gradient" id="Grad_halo"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.8, 0.45, 1, 1, 0.8, 0.45, 0.35, 1, 0.8, 0.45, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_halo"]
+gradient = SubResource("Grad_halo")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_halo"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(1, 1, 1, 0.9)
+albedo_texture = SubResource("GradTex_halo")
+disable_receive_shadows = true
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="Mesh_halo"]
+material = SubResource("Mat_halo")
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="Shader" id="Shader_post"]
+code = "shader_type canvas_item;
+
+uniform float vignette_strength : hint_range(0.0, 1.0) = 0.28;
+uniform vec3 vignette_color : source_color = vec3(0.08, 0.04, 0.06);
+
+void fragment() {
+	float d = length((UV - vec2(0.5)) * vec2(1.0, 0.85));
+	float vig = smoothstep(0.3, 1.0, d) * vignette_strength;
+	COLOR = vec4(vignette_color, vig);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_post"]
+shader = SubResource("Shader_post")
+shader_parameter/vignette_strength = 0.28
+shader_parameter/vignette_color = Color(0.08, 0.04, 0.06, 1)
+
+[node name="Atmosphere" type="Node3D" unique_id=358273657]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=623708527]
+environment = SubResource("Env_golden")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=744847352]
+transform = Transform3D(-0.76604, -0.21985, 0.60402, 0, 0.93969, 0.34202, -0.64279, 0.262, -0.71983, 0, 0, 0)
+light_color = Color(0.87058824, 0.8, 0.78431374, 1)
+light_energy = 2.0
+light_specular = 0.3
+shadow_enabled = true
+shadow_normal_bias = 1.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 30.0
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=13449084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("Mesh_ground")
+
+[node name="Rays" type="Node3D" parent="." unique_id=1864719961]
+
+[node name="Ray1" type="MeshInstance3D" parent="Rays" unique_id=1066511790]
+transform = Transform3D(0.2199, -0.604, -0.766, -0.9398, -0.342, 0, -0.262, 0.7198, -0.643, 6, 6, 30)
+cast_shadow = 0
+mesh = SubResource("Mesh_ray1")
+
+[node name="Ray2" type="MeshInstance3D" parent="Rays" unique_id=742431333]
+transform = Transform3D(0.2199, -0.604, -0.766, -0.9398, -0.342, 0, -0.262, 0.7198, -0.643, -8, 6, 28)
+cast_shadow = 0
+mesh = SubResource("Mesh_ray2")
+
+[node name="Halos" type="Node3D" parent="." unique_id=270444887]
+
+[node name="H_GateMain_L" type="MeshInstance3D" parent="Halos" unique_id=1774704737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 2.98, 35.8)
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="H_GateMain_R" type="MeshInstance3D" parent="Halos" unique_id=35548078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 2.98, 35.8)
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="H_GateRiver" type="MeshInstance3D" parent="Halos" unique_id=1150226210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 3.2, -16.5)
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="H_GateFarm" type="MeshInstance3D" parent="Halos" unique_id=292981057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, 17)
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="H_GateForest" type="MeshInstance3D" parent="Halos" unique_id=635973568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.8, 3.2, -22)
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="PostFX" type="CanvasLayer" parent="." unique_id=1819255595]
+layer = 10
+
+[node name="Vignette" type="ColorRect" parent="PostFX" unique_id=866846802]
+material = SubResource("ShaderMat_post")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

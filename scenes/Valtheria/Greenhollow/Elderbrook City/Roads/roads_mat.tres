@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://ov2wkl18x03q" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads_opaque.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://b83snalt8eonn" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads_albedo.res" id="2_albedo"]
+[ext_resource type="Texture2D" uid="uid://nit03as0opud" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads_normal.res" id="3_normal"]
+[ext_resource type="Texture2D" uid="uid://bkj02j6il15o1" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads_rough.res" id="4_rough"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/atlas_albedo = ExtResource("2_albedo")
+shader_parameter/atlas_normal = ExtResource("3_normal")
+shader_parameter/atlas_rough = ExtResource("4_rough")
+shader_parameter/tile_m = Vector4(4, 4, 1.6, 1)
+shader_parameter/pad_px = 8.0
+shader_parameter/cell_px = 512.0
+shader_parameter/max_lod_texels = 8.0
+shader_parameter/normal_strength = 1.0
+shader_parameter/rough_mul = 1.0
+shader_parameter/specular_dirt = 0.15
+shader_parameter/specular_cobble = 0.35
+shader_parameter/ao_amount = 0.6
+shader_parameter/tint_dirt = Color(1, 1, 1, 1)
+shader_parameter/tint_cobble = Color(1, 1, 1, 1)
+shader_parameter/variation = 0.18
+shader_parameter/dirt_warp = 0.35
+shader_parameter/edge_contrast = 2.0
+shader_parameter/edge_noise = 0.6
+shader_parameter/dropout_cell = 0.45

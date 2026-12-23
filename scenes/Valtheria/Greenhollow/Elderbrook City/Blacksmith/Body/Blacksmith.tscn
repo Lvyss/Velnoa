@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://midi2mg8g8u1"]
 
-[ext_resource type="Material" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_mat.tres" id="1_2pq0u"]
+[ext_resource type="Material" uid="uid://domsbdgdtrkpo" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_mat.tres" id="1_2pq0u"]
 [ext_resource type="ArrayMesh" uid="uid://dyywp1qmahbv0" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_body.res" id="1_tv3bw"]
 [ext_resource type="ArrayMesh" uid="uid://df5w8xiuqnul" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Sword/sword_test.res" id="2_2pq0u"]
 [ext_resource type="ArrayMesh" uid="uid://br5bam5jag86e" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Armor/armor_test.res" id="3_h7wy2"]
+[ext_resource type="Material" uid="uid://c2mpobetrnxm0" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Armor/armor_mat.tres" id="4_h7wy2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mogmi"]
 size = Vector3(7.3, 0.18, 4)
@@ -35,7 +36,6 @@ omni_range = 3.5
 
 [node name="LanternLight" type="OmniLight3D" parent="." unique_id=1704928821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.24, 1.67, 0.32)
-visible = false
 light_color = Color(1, 0.72, 0.32, 1)
 light_energy = 1.2
 shadow_enabled = true
@@ -64,20 +64,16 @@ shape = SubResource("BoxShape3D_ranj1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 0.55, -1.74)
 shape = SubResource("BoxShape3D_0hebt")
 
-[node name="PreviewSun" type="DirectionalLight3D" parent="." unique_id=1275026557]
-transform = Transform3D(0.90630776, 0.29883623, -0.29883623, 0, 0.70710677, 0.70710677, 0.42261827, -0.6408563, 0.6408563, 0, 0, 0)
-visible = false
-light_color = Color(1, 0.95, 0.86, 1)
-shadow_enabled = true
-
 [node name="SwordTest" type="MeshInstance3D" parent="." unique_id=6979680]
 transform = Transform3D(0.13052624, 0.15509616, -0.9792385, 0, 0.98768836, 0.15643448, 0.9914448, -0.020418804, 0.12891926, 2.89, 1.08, -0.6)
 mesh = ExtResource("2_2pq0u")
 
 [node name="ArmorTest" type="MeshInstance3D" parent="." unique_id=1579233752]
 transform = Transform3D(0.78260815, 0.043424428, -0.62099826, 0, 0.9975641, 0.06975647, 0.62251467, -0.054591984, 0.78070176, 2.625, 0.645, 0.32)
+material_override = ExtResource("4_h7wy2")
 mesh = ExtResource("3_h7wy2")
 
 [node name="ArmorTest2" type="MeshInstance3D" parent="." unique_id=1894845760]
 transform = Transform3D(0.38268343, 0.064446576, -0.921629, 0, 0.9975641, 0.06975647, 0.9238795, -0.026694644, 0.38175124, 2.575, 0.585, 1.085)
+material_override = ExtResource("4_h7wy2")
 mesh = ExtResource("3_h7wy2")

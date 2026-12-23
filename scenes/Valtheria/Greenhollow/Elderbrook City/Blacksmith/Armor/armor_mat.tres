@@ -9,6 +9,7 @@ albedo_texture = ExtResource("1_cm6ij")
 metallic = 1.0
 metallic_texture = ExtResource("2_onvrs")
 metallic_texture_channel = 2
+roughness = 0.5
 roughness_texture = ExtResource("2_onvrs")
 roughness_texture_channel = 1
 normal_enabled = true

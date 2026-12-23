@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dpe6xiogv1eyk"]
 
+[ext_resource type="Material" uid="uid://domsbdgdtrkpo" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_mat.tres" id="1_y60qt"]
 [ext_resource type="ArrayMesh" uid="uid://d3xwwgeu2pc77" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_interior_makanan.res" id="2_0uucw"]
 [ext_resource type="ArrayMesh" uid="uid://dq6u3rkxrkkbg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_exterior_makanan.res" id="3_h55fd"]
 [ext_resource type="ArrayMesh" uid="uid://cnbr4gkbsf7ny" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_kasir.res" id="4_h55fd"]
@@ -9,6 +10,7 @@
 [node name="Toserba_Blockout" type="Node3D" unique_id=147853746]
 
 [node name="Bangunan" type="MeshInstance3D" parent="." unique_id=1044672956]
+material_override = ExtResource("1_y60qt")
 mesh = ExtResource("33_8oc1n")
 
 [node name="Props_BahanMakanan" type="Node3D" parent="." unique_id=721389839]

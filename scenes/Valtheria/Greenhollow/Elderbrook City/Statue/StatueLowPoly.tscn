@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dumpbdgpky2wp"]
+
+[ext_resource type="ArrayMesh" uid="uid://cgh6pklo1fhds" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue_lowpoly.res" id="1"]
+[ext_resource type="Material" uid="uid://cg8hiix104fk8" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue_lowpoly_mat.tres" id="2"]
+
+[node name="StatueLowPoly" type="Node3D" unique_id=1185646704]
+
+[node name="StatueMesh" type="MeshInstance3D" parent="." unique_id=1020534459]
+material_override = ExtResource("2")
+mesh = ExtResource("1")
+surface_material_override/0 = ExtResource("2")

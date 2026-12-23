@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://di502t1u0yboe"]
+
+[ext_resource type="PackedScene" uid="uid://ob5e0pnfssgu" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Elderbrook.tscn" id="1_elder"]
+
+[sub_resource type="StandardMaterial3D" id="MatGrass"]
+albedo_color = Color(0.3, 0.45, 0.22, 1)
+
+[sub_resource type="PlaneMesh" id="MeshGround"]
+material = SubResource("MatGrass")
+size = Vector2(600, 600)
+
+[sub_resource type="BoxShape3D" id="ShapeGround"]
+size = Vector3(600, 1, 600)
+
+[node name="Greenhollow" type="Node3D" unique_id=258528363]
+
+[node name="Terrain" type="StaticBody3D" parent="." unique_id=637239891]
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain" unique_id=826727459]
+mesh = SubResource("MeshGround")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain" unique_id=414186351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ShapeGround")
+
+[node name="Elderbrook" parent="." unique_id=1215485077 instance=ExtResource("1_elder")]
+
+[node name="Nature" type="Node3D" parent="." unique_id=2015937398]
+
+[node name="GravenmawDungeon" type="Node3D" parent="." unique_id=788958899]

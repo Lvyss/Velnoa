@@ -1,32 +1,12 @@
 [gd_scene format=3 uid="uid://mx56jxynxt4x"]
 
 [ext_resource type="ArrayMesh" uid="uid://bk77ah5qlckbx" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/inn_mesh.res" id="1_1auln"]
-
-[sub_resource type="Environment" id="Environment_gg6ri"]
-background_mode = 1
-background_color = Color(0.72, 0.78, 0.85, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.78, 0.85, 1)
-ambient_light_energy = 0.6
+[ext_resource type="Material" uid="uid://domsbdgdtrkpo" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_mat.tres" id="1_pucgo"]
 
 [node name="Inn" type="Node3D" unique_id=767402897]
 
 [node name="Bangunan" type="MeshInstance3D" parent="." unique_id=1629784474]
+material_override = ExtResource("1_pucgo")
 mesh = ExtResource("1_1auln")
 
 [node name="Preview" type="Node3D" parent="." unique_id=465904804]
-
-[node name="PreviewEnv" type="WorldEnvironment" parent="Preview" unique_id=2114683125]
-environment = SubResource("Environment_gg6ri")
-
-[node name="PreviewSun" type="DirectionalLight3D" parent="Preview" unique_id=606990562]
-transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
-light_energy = 1.3
-shadow_enabled = true
-
-[node name="PreviewCam" type="Camera3D" parent="Preview" unique_id=1653808162]
-transform = Transform3D(0.77395725, -0.18141899, 0.6066937, 0, 0.95808184, 0.28649426, -0.6332378, -0.2217343, 0.7415145, 18, 13, 24)
-current = true
-fov = 60.0
-near = 0.1
-far = 250.0

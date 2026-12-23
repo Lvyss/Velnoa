@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://big42vwpdvpb0"]
 
+[ext_resource type="Material" uid="uid://domsbdgdtrkpo" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/blacksmith_atlas_mat.tres" id="1_2l30e"]
 [ext_resource type="ArrayMesh" uid="uid://cknxy31fn07mf" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/potion_shop_body.res" id="1_an7kd"]
 
 [node name="PotionShop" type="MeshInstance3D" unique_id=422340213]
+material_override = ExtResource("1_2l30e")
 mesh = ExtResource("1_an7kd")
