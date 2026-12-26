@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://di502t1u0yboe"]
+
+[ext_resource type="PackedScene" uid="uid://ob5e0pnfssgu" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Elderbrook.tscn" id="1_elder"]
+[ext_resource type="PackedScene" uid="uid://cmma15uhxh0ex" path="res://scenes/Valtheria/Greenhollow/Terrain/GreenhollowTerrain.tscn" id="2_terrain"]
+[ext_resource type="Script" uid="uid://dgh8ja3m58exh" path="res://scenes/Valtheria/Greenhollow/Terrain/shadows/day_night_cycle.gd" id="3_daynight"]
+[ext_resource type="PackedScene" uid="uid://563vnj6dih34" path="res://core/Player/Player.tscn" id="5_ciktq"]
+[ext_resource type="Material" uid="uid://oxsap67gbo0p" path="res://scenes/Valtheria/Greenhollow/Terrain/shadows/valtheria_sky_mat.tres" id="6_skymat"]
+
+[sub_resource type="Sky" id="Sky_gh"]
+sky_material = ExtResource("6_skymat")
+radiance_size = 1
+
+[sub_resource type="Environment" id="Environment_gh"]
+background_mode = 2
+sky = SubResource("Sky_gh")
+ambient_light_source = 3
+ambient_light_energy = 0.4748225
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 0.9418528
+tonemap_white = 6.0
+glow_intensity = 0.35
+glow_bloom = 0.06
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76741123, 0.5289091, 0.3844675, 1)
+fog_light_energy = 0.7
+fog_sun_scatter = 0.20888312
+fog_density = 0.80888313
+fog_aerial_perspective = 0.25
+fog_sky_affect = 0.18
+fog_depth_begin = 77.63463
+fog_depth_end = 767.0822
+adjustment_enabled = true
+adjustment_contrast = 1.0781472
+adjustment_saturation = 1.0962944
+
+[sub_resource type="Shader" id="Shader_vig"]
+code = "shader_type canvas_item;
+uniform float strength : hint_range(0.0, 1.0) = 0.22;
+uniform vec3 tint : source_color = vec3(0.05, 0.04, 0.08);
+void fragment() {
+	float d = length((UV - vec2(0.5)) * vec2(1.0, 0.86));
+	float v = smoothstep(0.38, 1.02, d) * strength;
+	COLOR = vec4(tint, v);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_vig"]
+shader = SubResource("Shader_vig")
+shader_parameter/strength = 0.22
+shader_parameter/tint = Color(0.05, 0.04, 0.08, 1)
+
+[node name="Greenhollow" type="Node3D" unique_id=258528363]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1948273610]
+environment = SubResource("Environment_gh")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1005969674]
+transform = Transform3D(-0.39032528, 0.3680045, -0.8439306, 0, 0.91664135, 0.39971074, 0.92067707, 0.15601721, -0.35778826, 0, 120, 0)
+light_color = Color(0.98370564, 0.6281731, 0.3355844, 1)
+light_energy = 1.4207618
+light_specular = 0.35
+shadow_bias = 0.08
+shadow_normal_bias = 2.4
+shadow_blur = 1.25
+directional_shadow_mode = 1
+directional_shadow_fade_start = 0.78
+directional_shadow_max_distance = 75.0
+script = ExtResource("3_daynight")
+
+[node name="CinemaVignette" type="CanvasLayer" parent="." unique_id=412788615]
+layer = 8
+visible = false
+
+[node name="Rect" type="ColorRect" parent="CinemaVignette" unique_id=1064085100]
+material = SubResource("ShaderMat_vig")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Terrain" parent="." unique_id=637239891 instance=ExtResource("2_terrain")]
+
+[node name="Elderbrook" parent="." unique_id=1215485077 instance=ExtResource("1_elder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.84, 10, 82.37148)
+
+[node name="Nature" type="Node3D" parent="." unique_id=2015937398]
+
+[node name="GravenmawDungeon" type="Node3D" parent="." unique_id=788958899]
+
+[node name="Player" parent="." unique_id=646027125 instance=ExtResource("5_ciktq")]
+transform = Transform3D(0.6117839, 0, -0.7910249, 0, 1, 0, 0.7910249, 0, 0.6117839, 2.972351, 9.945427, 92.774414)

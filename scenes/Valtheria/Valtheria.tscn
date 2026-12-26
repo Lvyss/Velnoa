@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ccppthr8o1hqr"]
+
+[ext_resource type="PackedScene" uid="uid://di502t1u0yboe" path="res://scenes/Valtheria/Greenhollow/Greenhollow.tscn" id="1_green"]
+[ext_resource type="Script" uid="uid://dg6ai2ukbveur" path="res://core/Debug/DebugOverlay.gd" id="3_yle47"]
+
+[node name="Valtheria" type="Node3D" unique_id=1816474781]
+
+[node name="Greenhollow" parent="." unique_id=934199291 instance=ExtResource("1_green")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1458, 0, 640)
+
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1048115479]
+script = ExtResource("3_yle47")
