@@ -1,0 +1,13 @@
+# Godot cache
+.godot/
+.import/
+*.import        ← INI YANG KURANG
+
+# Build / export
+exe/
+**/exe/
+build/
+*.exe
+*.pck
+*.zip
+export_presets.cfg

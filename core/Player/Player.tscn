@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://563vnj6dih34"]
+
+[ext_resource type="Script" uid="uid://b2ym2kldm2psp" path="res://core/Player/Player.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bs0frbivyrkym" path="res://core/Player/South/frame_000.png" id="2_5n27d"]
+[ext_resource type="Texture2D" uid="uid://cwt7booxq45yf" path="res://core/Player/South/frame_001.png" id="3_n66dm"]
+[ext_resource type="Texture2D" uid="uid://d3fo35qhk8yiq" path="res://core/Player/South/frame_002.png" id="4_msxei"]
+[ext_resource type="Texture2D" uid="uid://0rbef8fdonqu" path="res://core/Player/South/frame_003.png" id="5_42idv"]
+[ext_resource type="Texture2D" uid="uid://dvt8gtstivsgk" path="res://core/Player/South/frame_004.png" id="6_cl1jy"]
+[ext_resource type="Texture2D" uid="uid://sapjfoyk16i" path="res://core/Player/South/frame_005.png" id="7_8vela"]
+[ext_resource type="Texture2D" uid="uid://b25023cgwuu6i" path="res://core/Player/South/frame_006.png" id="8_leimu"]
+[ext_resource type="Texture2D" uid="uid://diqijg36ph1xb" path="res://core/Player/South/frame_007.png" id="9_oa05w"]
+[ext_resource type="Texture2D" uid="uid://c2582i4r4di43" path="res://core/Player/South/frame_008.png" id="10_abby4"]
+[ext_resource type="Texture2D" uid="uid://c1darp7iowl86" path="res://core/Player/South/frame_009.png" id="11_2dwsr"]
+[ext_resource type="Texture2D" uid="uid://b4rtloxs1h82y" path="res://core/Player/South/frame_010.png" id="12_c670b"]
+[ext_resource type="Texture2D" uid="uid://dxnxa33161p26" path="res://core/Player/South/frame_011.png" id="13_5mjn1"]
+[ext_resource type="Texture2D" uid="uid://bkl84ywhqul3y" path="res://core/Player/South/frame_012.png" id="14_eskmb"]
+[ext_resource type="Texture2D" uid="uid://dssms422rx870" path="res://core/Player/South/frame_013.png" id="15_agmmm"]
+[ext_resource type="Texture2D" uid="uid://dkixms7jwteat" path="res://core/Player/South/frame_014.png" id="16_ahjgy"]
+[ext_resource type="Texture2D" uid="uid://c7qygnvpxt5ym" path="res://core/Player/South/frame_015.png" id="17_vhjsk"]
+[ext_resource type="Texture2D" uid="uid://c8fp5w7p36bqr" path="res://core/Player/South/frame_016.png" id="18_1cuw7"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_1"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_a4roe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_5n27d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_n66dm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_msxei")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_42idv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_cl1jy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_8vela")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_leimu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_oa05w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_abby4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_2dwsr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_c670b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_5mjn1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_eskmb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_agmmm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_ahjgy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_vhjsk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_1cuw7")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="Player" type="CharacterBody3D" unique_id=646027125]
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1496975447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("Capsule_1")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1035307166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=1926856950]
+spring_length = 3.5
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=463979577]
+near = 0.15
+far = 2500.0
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="." unique_id=1911198806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+pixel_size = 0.0145
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = SubResource("SpriteFrames_a4roe")
+frame_progress = 0.20045048
