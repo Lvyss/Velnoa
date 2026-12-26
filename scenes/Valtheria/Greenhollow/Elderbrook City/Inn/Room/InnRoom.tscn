@@ -1,0 +1,187 @@
+[gd_scene format=3 uid="uid://c8d0ax6jxvflt"]
+
+[ext_resource type="ArrayMesh" uid="uid://c08ke7y2m0hgj" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/Room/inn_room_shell_mesh.res" id="1_tjpc4"]
+[ext_resource type="Material" uid="uid://cwgr64fhtnoql" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/materials/mat_wood_warm.tres" id="2_s3ctv"]
+[ext_resource type="ArrayMesh" uid="uid://bt1rjbyn5repa" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/Room/inn_room_props_mesh.res" id="3_4vyou"]
+[ext_resource type="ArrayMesh" uid="uid://b2ec2mrjeddpu" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/Room/variant_1_tanaman_mesh.res" id="4_xajka"]
+[ext_resource type="ArrayMesh" uid="uid://c3qeiqnidf7n4" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/Room/variant_2_buku_mesh.res" id="5_b2k4l"]
+[ext_resource type="ArrayMesh" uid="uid://c3nhmf5ma27t" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/Room/variant_3_armchair_mesh.res" id="6_ifw5s"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tjpc4"]
+material = ExtResource("2_s3ctv")
+size = Vector3(1.24, 2.25, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s3ctv"]
+size = Vector3(5.2, 0.2, 5.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4vyou"]
+size = Vector3(2.6, 0.2, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xajka"]
+size = Vector3(1.98, 3.05, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b2k4l"]
+size = Vector3(1.98, 3.05, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ifw5s"]
+size = Vector3(0.3, 3.05, 5.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kv2wy"]
+size = Vector3(0.3, 3.05, 5.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cg3lp"]
+size = Vector3(1.3, 3.05, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ks37e"]
+size = Vector3(1.3, 3.05, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xmodi"]
+size = Vector3(0.3, 3.05, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2y327"]
+size = Vector3(0.3, 3.05, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_20wa4"]
+size = Vector3(3.2, 3.05, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wtwmh"]
+size = Vector3(2, 0.72, 1.88)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2ax86"]
+size = Vector3(0.56, 0.6, 0.54)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kr5i1"]
+size = Vector3(0.56, 0.6, 0.54)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l6ax3"]
+size = Vector3(1.62, 2.2, 0.68)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xfqj4"]
+size = Vector3(1.32, 0.62, 0.64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cunao"]
+size = Vector3(1.6, 0.8, 0.64)
+
+[node name="InnRoom" type="Node3D" unique_id=1134495424]
+
+[node name="RoomShell" type="MeshInstance3D" parent="." unique_id=581818484]
+mesh = ExtResource("1_tjpc4")
+
+[node name="PortalDoorGroup" type="Node3D" parent="." unique_id=1770928348]
+
+[node name="PortalDoor" type="MeshInstance3D" parent="PortalDoorGroup" unique_id=844247382 groups=["inn_portal_doors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -3.05)
+mesh = SubResource("BoxMesh_tjpc4")
+
+[node name="PortalAnchor" type="Marker3D" parent="PortalDoorGroup" unique_id=133095848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.55)
+
+[node name="Props" type="MeshInstance3D" parent="." unique_id=529267222]
+cast_shadow = 0
+mesh = ExtResource("3_4vyou")
+
+[node name="Variants" type="Node3D" parent="." unique_id=916174752]
+
+[node name="Variant_1_Tanaman" type="MeshInstance3D" parent="Variants" unique_id=1023268084]
+cast_shadow = 0
+mesh = ExtResource("4_xajka")
+
+[node name="Variant_2_Buku" type="MeshInstance3D" parent="Variants" unique_id=577626603]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("5_b2k4l")
+
+[node name="Variant_3_Armchair" type="MeshInstance3D" parent="Variants" unique_id=533824746]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("6_ifw5s")
+
+[node name="InteriorLights" type="Node3D" parent="." unique_id=241072141]
+
+[node name="Light_Center" type="OmniLight3D" parent="InteriorLights" unique_id=935381681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+light_color = Color(1, 0.8, 0.52, 1)
+light_energy = 1.35
+omni_range = 10.0
+
+[node name="Light_Window" type="OmniLight3D" parent="InteriorLights" unique_id=586097230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 3.15)
+light_color = Color(1, 0.78, 0.44, 1)
+light_energy = 1.05
+omni_range = 6.5
+
+[node name="Light_Bed" type="OmniLight3D" parent="InteriorLights" unique_id=89703500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.55, 0)
+light_color = Color(1, 0.74, 0.4, 1)
+light_energy = 0.7
+omni_range = 4.8
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=994489491]
+
+[node name="Floor" type="CollisionShape3D" parent="Collision" unique_id=1422120513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_s3ctv")
+
+[node name="FloorDormer" type="CollisionShape3D" parent="Collision" unique_id=514646388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 3.225)
+shape = SubResource("BoxShape3D_4vyou")
+
+[node name="WallN_L" type="CollisionShape3D" parent="Collision" unique_id=163460000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.61, 1.525, -3.05)
+shape = SubResource("BoxShape3D_xajka")
+
+[node name="WallN_R" type="CollisionShape3D" parent="Collision" unique_id=316754939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.61, 1.525, -3.05)
+shape = SubResource("BoxShape3D_b2k4l")
+
+[node name="WallW" type="CollisionShape3D" parent="Collision" unique_id=231761345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 1.525, 0)
+shape = SubResource("BoxShape3D_ifw5s")
+
+[node name="WallE" type="CollisionShape3D" parent="Collision" unique_id=613158351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 1.525, 0)
+shape = SubResource("BoxShape3D_kv2wy")
+
+[node name="WallS_L" type="CollisionShape3D" parent="Collision" unique_id=619485078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.525, 3.05)
+shape = SubResource("BoxShape3D_cg3lp")
+
+[node name="WallS_R" type="CollisionShape3D" parent="Collision" unique_id=255345064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 1.525, 3.05)
+shape = SubResource("BoxShape3D_ks37e")
+
+[node name="DormerW" type="CollisionShape3D" parent="Collision" unique_id=618398647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.525, 3.225)
+shape = SubResource("BoxShape3D_xmodi")
+
+[node name="DormerE" type="CollisionShape3D" parent="Collision" unique_id=2109469093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.525, 3.225)
+shape = SubResource("BoxShape3D_2y327")
+
+[node name="DormerS" type="CollisionShape3D" parent="Collision" unique_id=1451262615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.525, 3.7)
+shape = SubResource("BoxShape3D_20wa4")
+
+[node name="Col_Bed" type="CollisionShape3D" parent="Collision" unique_id=676301149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.36, 0)
+shape = SubResource("BoxShape3D_wtwmh")
+
+[node name="Col_Nightstand_L" type="CollisionShape3D" parent="Collision" unique_id=458838892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.24, 0.3, -1.26)
+shape = SubResource("BoxShape3D_2ax86")
+
+[node name="Col_Nightstand_R" type="CollisionShape3D" parent="Collision" unique_id=441635358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.24, 0.3, 1.26)
+shape = SubResource("BoxShape3D_kr5i1")
+
+[node name="Col_Wardrobe" type="CollisionShape3D" parent="Collision" unique_id=1379234603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 1.1, -2.54)
+shape = SubResource("BoxShape3D_l6ax3")
+
+[node name="Col_Chest" type="CollisionShape3D" parent="Collision" unique_id=325497225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 0.31, -2.52)
+shape = SubResource("BoxShape3D_xfqj4")
+
+[node name="Col_Desk" type="CollisionShape3D" parent="Collision" unique_id=911583904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 3.14)
+shape = SubResource("BoxShape3D_cunao")

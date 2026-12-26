@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://byq4gdl7xitbi"]
+
+[resource]
+resource_name = "guild_emblem_red"
+albedo_color = Color(0.64, 0.1, 0.11, 1)
+roughness = 0.58

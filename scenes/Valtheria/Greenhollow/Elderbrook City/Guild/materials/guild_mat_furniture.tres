@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://lb48jpcaw7do"]
+
+[ext_resource type="Texture2D" uid="uid://cbpbhvceqrqtt" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_furniture_albedo.res" id="1_lbqsp"]
+[ext_resource type="Texture2D" uid="uid://c2ibftf2ku6tk" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_furniture_normal.res" id="2_3gbd7"]
+[ext_resource type="Texture2D" uid="uid://dilmutprd1jpx" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_furniture_ao.res" id="2_gk74i"]
+[ext_resource type="Texture2D" uid="uid://c4bh1fshfn3dm" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_furniture_roughness.res" id="3_gk74i"]
+
+[resource]
+resource_name = "guild_furniture"
+albedo_texture = ExtResource("1_lbqsp")
+metallic_specular = 0.35
+roughness_texture = ExtResource("3_gk74i")
+normal_enabled = true
+normal_texture = ExtResource("2_3gbd7")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = ExtResource("2_gk74i")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+texture_filter = 5

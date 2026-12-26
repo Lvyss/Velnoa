@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c43kc62sicyg5"]
+
+[ext_resource type="Texture2D" uid="uid://drw6isrd8sgr2" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_plaster_albedo.res" id="1_tekxk"]
+[ext_resource type="Texture2D" uid="uid://c2n07kvu0q7mr" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_plaster_normal.res" id="2_c7nh0"]
+[ext_resource type="Texture2D" uid="uid://dqpa5qeqgpkw2" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_plaster_orm.res" id="2_tekxk"]
+
+[resource]
+resource_name = "potion_plaster"
+albedo_texture = ExtResource("1_tekxk")
+metallic_texture = ExtResource("2_tekxk")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_tekxk")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_c7nh0")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("2_tekxk")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5

@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://crefcqfp1wowb"]
+
+[ext_resource type="Texture2D" uid="uid://cayxpnus2srsg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_glass_albedo.res" id="1_u5g7a"]
+[ext_resource type="Texture2D" uid="uid://chq77pkwmlply" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_glass_ao.res" id="2_ylowe"]
+[ext_resource type="Texture2D" uid="uid://cdowdpeiqjci2" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_glass_normal.res" id="3_d1m7y"]
+[ext_resource type="Texture2D" uid="uid://b1xshdhbbdi23" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_glass_roughness.res" id="4_8hyuo"]
+
+[resource]
+resource_name = "guild_lantern_glass"
+albedo_texture = ExtResource("1_u5g7a")
+metallic_specular = 0.35
+roughness_texture = ExtResource("4_8hyuo")
+emission_enabled = true
+emission = Color(1, 0.72, 0.28, 1)
+emission_energy_multiplier = 2.2
+emission_texture = ExtResource("1_u5g7a")
+normal_enabled = true
+normal_texture = ExtResource("3_d1m7y")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = ExtResource("2_ylowe")
+texture_filter = 5

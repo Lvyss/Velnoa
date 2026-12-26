@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://dpe6xiogv1eyk"]
+
+[ext_resource type="ArrayMesh" uid="uid://d3xwwgeu2pc77" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_interior_makanan.res" id="2_0uucw"]
+[ext_resource type="ArrayMesh" uid="uid://dj0mxkdtnw0ct" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_dinding_detail.res" id="2_3v6da"]
+[ext_resource type="ArrayMesh" uid="uid://dq6u3rkxrkkbg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_exterior_makanan.res" id="3_h55fd"]
+[ext_resource type="ArrayMesh" uid="uid://cnbr4gkbsf7ny" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_kasir.res" id="4_h55fd"]
+[ext_resource type="ArrayMesh" uid="uid://bca4wn02j8q7b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_senjata.res" id="5_6qxh6"]
+[ext_resource type="ArrayMesh" uid="uid://x1868oq3j38l" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_bengkel.res" id="6_y60qt"]
+[ext_resource type="ArrayMesh" uid="uid://br5bam5jag86e" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/Armor/armor_test.res" id="7_b2dqh"]
+[ext_resource type="ArrayMesh" uid="uid://dd0cu5qltr3ac" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_tanah.res" id="8_3v6da"]
+[ext_resource type="ArrayMesh" uid="uid://bft7neb1kn8px" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_mesh.res" id="33_8oc1n"]
+
+[node name="Toserba_Blockout" type="Node3D" unique_id=1443561232]
+
+[node name="Bangunan" type="MeshInstance3D" parent="." unique_id=192162269]
+mesh = ExtResource("33_8oc1n")
+
+[node name="Dinding_Detail" type="MeshInstance3D" parent="." unique_id=321204616]
+mesh = ExtResource("2_3v6da")
+
+[node name="Props_BahanMakanan" type="Node3D" parent="." unique_id=1125827389]
+
+[node name="Props_Interior" type="MeshInstance3D" parent="Props_BahanMakanan" unique_id=446523068]
+mesh = ExtResource("2_0uucw")
+
+[node name="Props_Exterior" type="MeshInstance3D" parent="Props_BahanMakanan" unique_id=535152728]
+mesh = ExtResource("3_h55fd")
+
+[node name="Props_Kasir" type="MeshInstance3D" parent="." unique_id=1957202608]
+mesh = ExtResource("4_h55fd")
+
+[node name="Props_Senjata" type="MeshInstance3D" parent="." unique_id=1775649457]
+mesh = ExtResource("5_6qxh6")
+
+[node name="Props_Zirah" type="Node3D" parent="." unique_id=1058085501]
+
+[node name="Zirah_1" type="MeshInstance3D" parent="Props_Zirah" unique_id=120498247]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 3.74, 0.8, -4.03)
+mesh = ExtResource("7_b2dqh")
+
+[node name="Zirah_2" type="MeshInstance3D" parent="Props_Zirah" unique_id=1642665044]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 4.56, 0.8, -4.03)
+mesh = ExtResource("7_b2dqh")
+
+[node name="Props_Bengkel" type="MeshInstance3D" parent="." unique_id=1606897788]
+mesh = ExtResource("6_y60qt")
+
+[node name="Props_Tanah" type="MeshInstance3D" parent="." unique_id=1787212953]
+mesh = ExtResource("8_3v6da")

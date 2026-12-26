@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cdpp8f0y6tdup"]
+
+[ext_resource type="Texture2D" uid="uid://h1vupaw5befh" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/walls_masonry_albedo.png" id="1_alb"]
+[ext_resource type="Texture2D" uid="uid://bkau8ug3lfnnj" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/walls_masonry_normal.png" id="2_nrm"]
+[ext_resource type="Texture2D" uid="uid://djy7ebns81yv0" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/walls_masonry_roughness.png" id="3_rgh"]
+[ext_resource type="Texture2D" uid="uid://ci36mx66ja06x" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/walls_masonry_height.png" id="4_hgt"]
+
+[resource]
+resource_name = "walls_masonry"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_alb")
+metallic = 1.0
+metallic_texture = ExtResource("3_rgh")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("3_rgh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1.55
+normal_texture = ExtResource("2_nrm")
+ao_enabled = true
+ao_light_affect = 0.72
+ao_texture = ExtResource("3_rgh")
+heightmap_enabled = true
+heightmap_scale = 2.65
+heightmap_texture = ExtResource("4_hgt")

@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cqxaywhvsx7x7"]
+
+[resource]
+resource_name = "guild_grip_blue"
+albedo_color = Color(0.14, 0.21, 0.36, 1)
+roughness = 0.72

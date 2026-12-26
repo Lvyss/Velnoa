@@ -1,0 +1,236 @@
+[gd_scene format=3 uid="uid://cpt208w80nwgs"]
+
+[ext_resource type="ArrayMesh" uid="uid://dpqrvb14fkbfs" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/inn_phase6_textured_mesh.res" id="1_62vhi"]
+[ext_resource type="Texture2D" uid="uid://c45ex5ktag8h2" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_wood_warm_albedo.png" id="2_sqg3k"]
+[ext_resource type="Texture2D" uid="uid://by8t2sk2h0jb" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_wood_warm_ao.png" id="3_t4knu"]
+[ext_resource type="Texture2D" uid="uid://c6hr6tafqt0be" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_wood_warm_normal.png" id="4_lca11"]
+[ext_resource type="Texture2D" uid="uid://cy85niucqol6w" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_wood_warm_rough.png" id="5_0ej3n"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sqg3k"]
+albedo_color = Color(0.4, 0.46, 0.28, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_t4knu"]
+material = SubResource("StandardMaterial3D_sqg3k")
+size = Vector3(32, 0.16, 27)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2cscu"]
+resource_name = "Mat_Wood_Warm"
+albedo_texture = ExtResource("2_sqg3k")
+roughness_texture = ExtResource("5_0ej3n")
+normal_enabled = true
+normal_texture = ExtResource("4_lca11")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("3_t4knu")
+
+[sub_resource type="BoxMesh" id="BoxMesh_lca11"]
+material = SubResource("StandardMaterial3D_2cscu")
+size = Vector3(1.24, 2.25, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ej3n"]
+material = SubResource("StandardMaterial3D_2cscu")
+size = Vector3(1.24, 2.25, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mkoi4"]
+material = SubResource("StandardMaterial3D_2cscu")
+size = Vector3(1.24, 2.25, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lnrvq"]
+size = Vector3(24, 0.4, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ecwcn"]
+size = Vector3(24.3, 0.24, 3.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_86f82"]
+size = Vector3(24.84, 0.2, 0.87)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4ao2k"]
+size = Vector3(19.17, 0.2, 1.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ic7eg"]
+size = Vector3(0.87, 0.2, 3.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jfbw5"]
+size = Vector3(22.27, 0.2, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a6nna"]
+size = Vector3(24.84, 0.2, 12.67)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lrmjd"]
+size = Vector3(1.7, 0.18, 2.9369674)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bbl70"]
+size = Vector3(1.7, 0.22, 1.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j5nlp"]
+size = Vector3(3.6712093, 0.18, 1.7)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p0425"]
+sky_top_color = Color(0.35, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.75, 0.82, 0.9, 1)
+ground_bottom_color = Color(0.25, 0.3, 0.28, 1)
+ground_horizon_color = Color(0.55, 0.6, 0.62, 1)
+
+[sub_resource type="Sky" id="Sky_dsvut"]
+sky_material = SubResource("ProceduralSkyMaterial_p0425")
+
+[sub_resource type="Environment" id="Environment_y8hi0"]
+background_mode = 2
+sky = SubResource("Sky_dsvut")
+ambient_light_source = 3
+ambient_light_color = Color(0.7, 0.75, 0.85, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+
+[node name="Inn_Phase6" type="Node3D" unique_id=927359830]
+
+[node name="Bangunan" type="MeshInstance3D" parent="." unique_id=166752102]
+mesh = ExtResource("1_62vhi")
+
+[node name="RefGround_HapusSaatIntegrasi" type="MeshInstance3D" parent="." unique_id=1508008048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 1.5)
+mesh = SubResource("BoxMesh_t4knu")
+
+[node name="PortalDoors" type="Node3D" parent="." unique_id=630759812]
+
+[node name="PortalDoor_1" type="MeshInstance3D" parent="PortalDoors" unique_id=1971929790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 4.825, -3)
+mesh = SubResource("BoxMesh_lca11")
+
+[node name="PortalAnchor_1" type="Marker3D" parent="PortalDoors" unique_id=926847531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 3.7, -3.4)
+
+[node name="PortalDoor_2" type="MeshInstance3D" parent="PortalDoors" unique_id=429973249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.825, -3)
+mesh = SubResource("BoxMesh_0ej3n")
+
+[node name="PortalAnchor_2" type="Marker3D" parent="PortalDoors" unique_id=1012944039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -3.4)
+
+[node name="PortalDoor_3" type="MeshInstance3D" parent="PortalDoors" unique_id=1573968615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 4.825, -3)
+mesh = SubResource("BoxMesh_mkoi4")
+
+[node name="PortalAnchor_3" type="Marker3D" parent="PortalDoors" unique_id=1425236796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 3.7, -3.4)
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=873374537]
+
+[node name="FloorL1" type="CollisionShape3D" parent="Collision" unique_id=151599697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+shape = SubResource("BoxShape3D_lnrvq")
+
+[node name="FloorPorch" type="CollisionShape3D" parent="Collision" unique_id=1997963569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.725)
+shape = SubResource("BoxShape3D_ecwcn")
+
+[node name="FloorL2_North" type="CollisionShape3D" parent="Collision" unique_id=501741681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -7.985)
+shape = SubResource("BoxShape3D_86f82")
+
+[node name="FloorL2_East" type="CollisionShape3D" parent="Collision" unique_id=1359911778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.835, 3.6, -6.7)
+shape = SubResource("BoxShape3D_4ao2k")
+
+[node name="FloorL2_West" type="CollisionShape3D" parent="Collision" unique_id=1467418115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.985, 3.6, -5.9)
+shape = SubResource("BoxShape3D_ic7eg")
+
+[node name="FloorL2_Mid" type="CollisionShape3D" parent="Collision" unique_id=99186364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.285, 3.6, -5.05)
+shape = SubResource("BoxShape3D_jfbw5")
+
+[node name="FloorL2_Front" type="CollisionShape3D" parent="Collision" unique_id=979456899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 2.085)
+shape = SubResource("BoxShape3D_a6nna")
+
+[node name="StairRamp_1" type="CollisionShape3D" parent="Collision" unique_id=111308322]
+transform = Transform3D(1, 0, 0, 0, 0.8444084, -0.53569996, 0, 0.53569996, 0.8444084, -10.7, 0.88666666, -4.61)
+shape = SubResource("BoxShape3D_lrmjd")
+
+[node name="StairLanding" type="CollisionShape3D" parent="Collision" unique_id=2149419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 1.6233333, -6.7)
+shape = SubResource("BoxShape3D_bbl70")
+
+[node name="StairRamp_2" type="CollisionShape3D" parent="Collision" unique_id=466151523]
+transform = Transform3D(0.8444084, -0.53569996, 0, 0.53569996, 0.8444084, 0, 0, 0, 1, -8.3, 2.6566668, -6.7)
+shape = SubResource("BoxShape3D_j5nlp")
+
+[node name="Preview" type="Node3D" parent="." unique_id=556210144]
+
+[node name="PreviewEnv" type="WorldEnvironment" parent="Preview" unique_id=1815476307]
+environment = SubResource("Environment_y8hi0")
+
+[node name="PreviewSun" type="DirectionalLight3D" parent="Preview" unique_id=1455395478]
+transform = Transform3D(0.81915206, 0.38379756, -0.42625037, 0, 0.7431448, 0.6691306, 0.57357645, -0.5481197, 0.6087486, 0, 0, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Preview_IntLight_L1_A" type="OmniLight3D" parent="Preview" unique_id=1851775578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, 2)
+light_color = Color(1, 0.82, 0.56, 1)
+light_energy = 1.6
+omni_range = 14.0
+
+[node name="Preview_IntLight_L1_B" type="OmniLight3D" parent="Preview" unique_id=1591216172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, 1)
+light_color = Color(1, 0.82, 0.56, 1)
+light_energy = 1.4
+omni_range = 14.0
+
+[node name="Preview_IntLight_L2_Hall" type="OmniLight3D" parent="Preview" unique_id=1966769072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -5.6)
+light_color = Color(1, 0.82, 0.56, 1)
+light_energy = 1.6
+omni_range = 16.0
+
+[node name="Cam_3Q" type="Camera3D" parent="Preview" unique_id=979379152]
+transform = Transform3D(0.7808688, -0.15853646, 0.60424334, 0, 0.9672613, 0.25378218, -0.624695, -0.1981706, 0.7553042, 20, 13, 26)
+current = true
+fov = 50.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Front" type="Camera3D" parent="Preview" unique_id=1378424049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 34)
+fov = 40.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Back" type="Camera3D" parent="Preview" unique_id=1614791411]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 5.2, -34)
+fov = 40.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Left" type="Camera3D" parent="Preview" unique_id=320492691]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -32, 5.2, 0)
+fov = 40.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Right" type="Camera3D" parent="Preview" unique_id=168715219]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32, 5.2, 0)
+fov = 40.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Top" type="Camera3D" parent="Preview" unique_id=354238223]
+transform = Transform3D(-1, 0, 0, 0, -0.00026315788, 1, 0, 1, 0.00026315788, 0, 38, 0.01)
+fov = 45.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Lobby_L1" type="Camera3D" parent="Preview" unique_id=1498480043]
+transform = Transform3D(0.8335922, -0.008320621, 0.55231774, 0, 0.99988663, 0.0150632085, -0.5523804, -0.012556572, 0.8334977, -4, 2, 2.8)
+fov = 68.0
+near = 0.1
+far = 250.0
+
+[node name="Cam_Hallway_L2" type="Camera3D" parent="Preview" unique_id=1182757889]
+transform = Transform3D(-0.26962993, 0.03706447, -0.9622505, 0, 0.99925905, 0.038489982, 0.96296406, 0.010378052, -0.26943013, -4.5, 5.35, -5.2)
+fov = 68.0
+near = 0.1
+far = 250.0

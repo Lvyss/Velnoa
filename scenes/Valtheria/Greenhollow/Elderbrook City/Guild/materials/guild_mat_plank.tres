@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://wehgf03jfb4c"]
+
+[ext_resource type="Texture2D" uid="uid://db4x8sitm4hhw" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_plank_albedo.res" id="1_oi7ch"]
+[ext_resource type="Texture2D" uid="uid://jl7bwsfq3qpr" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_plank_ao.res" id="2_37fwh"]
+[ext_resource type="Texture2D" uid="uid://bpt00b0x4hit8" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_plank_normal.res" id="2_ptrdn"]
+[ext_resource type="Texture2D" uid="uid://b85i1of12linb" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_plank_roughness.res" id="3_37fwh"]
+
+[resource]
+resource_name = "guild_plank"
+albedo_texture = ExtResource("1_oi7ch")
+metallic_specular = 0.35
+roughness_texture = ExtResource("3_37fwh")
+normal_enabled = true
+normal_texture = ExtResource("2_ptrdn")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = ExtResource("2_37fwh")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5

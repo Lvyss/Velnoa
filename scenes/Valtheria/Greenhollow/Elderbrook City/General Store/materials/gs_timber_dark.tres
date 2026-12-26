@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ds471ukhkyw5x"]
+
+[ext_resource type="Texture2D" uid="uid://bgmso3g4cafcr" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_timber_dark_albedo.png" id="1_st7ke"]
+[ext_resource type="Texture2D" uid="uid://0r7nd2hgia3b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_timber_dark_ao.png" id="2_2kf3u"]
+[ext_resource type="Texture2D" uid="uid://ck3yqx2tarys7" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_timber_dark_normal.png" id="3_6sbom"]
+[ext_resource type="Texture2D" uid="uid://bl6rubk4e4fqb" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_timber_dark_rough.png" id="4_14g07"]
+
+[resource]
+resource_name = "GS_Timber_Dark"
+albedo_texture = ExtResource("1_st7ke")
+roughness_texture = ExtResource("4_14g07")
+normal_enabled = true
+normal_texture = ExtResource("3_6sbom")
+ao_enabled = true
+ao_light_affect = 0.5
+ao_texture = ExtResource("2_2kf3u")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 6.0

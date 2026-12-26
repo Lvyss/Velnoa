@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cg8hiix104fk8"]
+
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue_lowpoly_albedo.png" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue_lowpoly_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/statue_lowpoly_rough.png" id="3"]
+
+[resource]
+albedo_color = Color(0.95, 0.92, 0.85, 1)
+albedo_texture = ExtResource("1")
+metallic_specular = 0.46
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.88
+normal_texture = ExtResource("2")
+texture_filter = 5

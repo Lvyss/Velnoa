@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bdrm7n83ly30j"]
+
+[resource]
+resource_name = "guild_book_gold"
+albedo_color = Color(0.64, 0.47, 0.18, 1)
+roughness = 0.76

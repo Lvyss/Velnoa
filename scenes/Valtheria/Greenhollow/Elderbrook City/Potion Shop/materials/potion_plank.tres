@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b2nmiyvib3x0g"]
+
+[ext_resource type="Texture2D" uid="uid://dkjm80rqob748" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_plank_albedo.res" id="1_k84go"]
+[ext_resource type="Texture2D" uid="uid://cq4r5s7k6dt5l" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_plank_normal.res" id="2_71xhc"]
+[ext_resource type="Texture2D" uid="uid://dw4jvimkemo1n" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_plank_orm.res" id="2_k84go"]
+
+[resource]
+resource_name = "potion_plank"
+albedo_texture = ExtResource("1_k84go")
+metallic_texture = ExtResource("2_k84go")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_k84go")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_71xhc")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("2_k84go")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5

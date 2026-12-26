@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ln2ghnnjlatu"]
+
+[ext_resource type="Texture2D" uid="uid://bultjuuj5hlwc" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_stone_floor_albedo.res" id="1_a7guv"]
+[ext_resource type="Texture2D" uid="uid://c7u1sxhwqaoj6" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_stone_floor_ao.res" id="2_6a8qt"]
+[ext_resource type="Texture2D" uid="uid://q8vyjdrnwb2r" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_stone_floor_normal.res" id="3_j7263"]
+[ext_resource type="Texture2D" uid="uid://bvgdqcws4xex0" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_stone_floor_roughness.res" id="4_r3hdw"]
+
+[resource]
+resource_name = "guild_stone_floor"
+albedo_texture = ExtResource("1_a7guv")
+metallic_specular = 0.35
+roughness_texture = ExtResource("4_r3hdw")
+normal_enabled = true
+normal_texture = ExtResource("3_j7263")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = ExtResource("2_6a8qt")
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+texture_filter = 5

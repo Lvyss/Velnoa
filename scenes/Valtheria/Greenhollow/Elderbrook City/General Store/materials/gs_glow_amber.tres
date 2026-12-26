@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b8tlxayl3v4xq"]
+
+[ext_resource type="Texture2D" uid="uid://cu5ohhw0kyglf" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_glow_amber_albedo.png" id="1_ydp88"]
+[ext_resource type="Texture2D" uid="uid://cgobxxt6mka3b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_glow_amber_ao.png" id="2_e3b6v"]
+[ext_resource type="Texture2D" uid="uid://b0v2gobktsv5" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_glow_amber_normal.png" id="3_7v0ih"]
+[ext_resource type="Texture2D" uid="uid://1v4qrf7tlh7k" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_glow_amber_rough.png" id="4_o6g27"]
+
+[resource]
+resource_name = "GS_Glow_Amber"
+albedo_texture = ExtResource("1_ydp88")
+roughness_texture = ExtResource("4_o6g27")
+emission_enabled = true
+emission = Color(1, 0.78, 0.42, 1)
+emission_energy_multiplier = 2.2
+emission_texture = ExtResource("1_ydp88")
+normal_enabled = true
+normal_texture = ExtResource("3_7v0ih")
+ao_enabled = true
+ao_light_affect = 0.5
+ao_texture = ExtResource("2_e3b6v")
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0

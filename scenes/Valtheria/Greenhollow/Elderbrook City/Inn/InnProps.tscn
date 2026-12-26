@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dphkxjx5wya2p"]
+
+[ext_resource type="ArrayMesh" uid="uid://d1nblibqkppls" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/inn_props_mesh.res" id="1_n160j"]
+
+[node name="Props" type="Node3D" unique_id=1439782842]
+
+[node name="PropsMesh" type="MeshInstance3D" parent="." unique_id=353821383]
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 5.0
+mesh = ExtResource("1_n160j")
+
+[node name="Lantern_FrontL" type="OmniLight3D" parent="." unique_id=1698778028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.55, 2.15, 11.5)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 1.1
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 12.0
+omni_range = 10.0
+
+[node name="Lantern_FrontR" type="OmniLight3D" parent="." unique_id=385853199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.55, 2.15, 11.5)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 1.1
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 12.0
+omni_range = 10.0
+
+[node name="Lantern_DoorL" type="OmniLight3D" parent="." unique_id=2061388938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 2.35, 8.4)
+light_color = Color(1, 0.72, 0.34, 1)
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 12.0
+omni_range = 8.0
+
+[node name="Lantern_DoorR" type="OmniLight3D" parent="." unique_id=377764554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 2.35, 8.4)
+light_color = Color(1, 0.72, 0.34, 1)
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 12.0
+omni_range = 8.0

@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bvf653ykseuak"]
+
+[ext_resource type="Texture2D" uid="uid://cyd6m5c1qyeas" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_roof_albedo.res" id="1_us4ag"]
+[ext_resource type="Texture2D" uid="uid://bcmhf1t6i08j5" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_roof_normal.res" id="2_ol343"]
+[ext_resource type="Texture2D" uid="uid://4cqr5fb8kpsi" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_roof_roughness.res" id="3_am3b8"]
+
+[resource]
+resource_name = "guild_roof"
+albedo_texture = ExtResource("1_us4ag")
+metallic_specular = 0.35
+roughness_texture = ExtResource("3_am3b8")
+normal_enabled = true
+normal_texture = ExtResource("2_ol343")
+texture_filter = 5

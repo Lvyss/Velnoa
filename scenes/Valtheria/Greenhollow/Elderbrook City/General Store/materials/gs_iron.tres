@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b81lh7yrje1mv"]
+
+[ext_resource type="Texture2D" uid="uid://bco5oekafg5db" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_iron_albedo.png" id="1_ybt1l"]
+[ext_resource type="Texture2D" uid="uid://uwbsl37fnubb" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_iron_ao.png" id="2_5wm3n"]
+[ext_resource type="Texture2D" uid="uid://ckkgd47x7kggs" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_iron_normal.png" id="3_7uk0w"]
+[ext_resource type="Texture2D" uid="uid://ciqyx6lbaf7x6" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_iron_rough.png" id="4_ik6ow"]
+
+[resource]
+resource_name = "GS_Iron"
+albedo_texture = ExtResource("1_ybt1l")
+metallic = 0.8
+roughness_texture = ExtResource("4_ik6ow")
+normal_enabled = true
+normal_texture = ExtResource("3_7uk0w")
+ao_enabled = true
+ao_light_affect = 0.5
+ao_texture = ExtResource("2_5wm3n")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 5.0

@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bglqa8yresq5w"]
+
+[ext_resource type="Texture2D" uid="uid://rt0t1q6ts2sg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_steel_bright_albedo.res" id="1_x7sxl"]
+[ext_resource type="Texture2D" uid="uid://brdd8geu8fone" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_steel_bright_ao.res" id="2_3uemr"]
+[ext_resource type="Texture2D" uid="uid://cdf4k1kgsmavi" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_steel_bright_roughness.res" id="3_vxc0h"]
+[ext_resource type="Texture2D" uid="uid://f4ircrwmdbp7" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_steel_bright_normal.res" id="4_w2qn6"]
+
+[resource]
+resource_name = "guild_steel_bright"
+albedo_texture = ExtResource("1_x7sxl")
+metallic = 0.55
+metallic_specular = 0.55
+roughness_texture = ExtResource("3_vxc0h")
+normal_enabled = true
+normal_texture = ExtResource("4_w2qn6")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = ExtResource("2_3uemr")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5

@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cx4tfeoidckn4"]
+
+[ext_resource type="Texture2D" uid="uid://c5a1xph3pjnnf" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_sack_albedo.res" id="1_0ot8m"]
+[ext_resource type="Texture2D" uid="uid://1fskrgren0tg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_sack_orm.res" id="2_0ot8m"]
+[ext_resource type="Texture2D" uid="uid://bk3ctf75l5ap3" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_sack_normal.res" id="2_utika"]
+
+[resource]
+resource_name = "potion_sack"
+albedo_texture = ExtResource("1_0ot8m")
+metallic_texture = ExtResource("2_0ot8m")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_0ot8m")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_utika")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("2_0ot8m")
+texture_filter = 5

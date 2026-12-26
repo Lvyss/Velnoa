@@ -1,0 +1,44 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b2vikaix4yo6i"]
+
+[ext_resource type="Shader" uid="uid://bdmhg4wes8ede" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://dpxyn20vbxi7m" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_dirt_albedo.png" id="5_da"]
+[ext_resource type="Texture2D" uid="uid://p4tdlla4xqdn" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_dirt_normal.png" id="6_dn"]
+[ext_resource type="Texture2D" uid="uid://d08dfv8ncikip" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_dirt_hr.png" id="7_dh"]
+[ext_resource type="Texture2D" uid="uid://dq430lah5mvsv" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/cobble_albedo.png" id="8_ca"]
+[ext_resource type="Texture2D" uid="uid://l73bveo8kk1r" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/cobble_normal.png" id="9_cn"]
+[ext_resource type="Texture2D" uid="uid://b2sadihgrpn81" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/cobble_height_rough.png" id="10_ch"]
+[ext_resource type="Texture2D" uid="uid://dy2whe3g4y571" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/roads_mask.png" id="11_mask"]
+[ext_resource type="Texture2D" uid="uid://cst6877dgabp7" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/plaza_albedo.png" id="12_pa"]
+[ext_resource type="Texture2D" uid="uid://b4g0kjx0pfbo5" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/plaza_normal.png" id="13_pn"]
+[ext_resource type="Texture2D" uid="uid://k53kan5cn0hs" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/plaza_height_rough.png" id="14_ph"]
+[ext_resource type="Texture2D" uid="uid://ddiarcx005t6p" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_noise_lut.png" id="15_lut"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/mask_tex = ExtResource("11_mask")
+shader_parameter/noise_lut = ExtResource("15_lut")
+shader_parameter/dirt_albedo = ExtResource("5_da")
+shader_parameter/dirt_normal = ExtResource("6_dn")
+shader_parameter/dirt_hr = ExtResource("7_dh")
+shader_parameter/cobble_albedo = ExtResource("8_ca")
+shader_parameter/cobble_normal = ExtResource("9_cn")
+shader_parameter/cobble_hr = ExtResource("10_ch")
+shader_parameter/plaza_albedo = ExtResource("12_pa")
+shader_parameter/plaza_normal = ExtResource("13_pn")
+shader_parameter/plaza_hr = ExtResource("14_ph")
+shader_parameter/dirt_tile_m = 4.6
+shader_parameter/cobble_tile_m = 2.0
+shader_parameter/plaza_center = Vector2(0, 4.6)
+shader_parameter/plaza_radius = 8.6
+shader_parameter/plaza_tex_half = 10.0
+shader_parameter/warp_strength = 0.18
+shader_parameter/macro_variation = 0.12
+shader_parameter/dirt_edge_noise = 1.35
+shader_parameter/cobble_edge_noise = 0.62
+shader_parameter/blend_depth_cobble = 0.045
+shader_parameter/normal_strength = 1.32
+shader_parameter/parallax_depth = 0.032
+shader_parameter/ao_strength = 0.58
+shader_parameter/tint_dirt = Color(1, 1, 1, 1)
+shader_parameter/tint_cobble = Color(1.16, 1.13, 1.06, 1)

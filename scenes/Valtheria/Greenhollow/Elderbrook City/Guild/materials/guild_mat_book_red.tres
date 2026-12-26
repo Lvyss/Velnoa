@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dggsoorw0an2x"]
+
+[resource]
+resource_name = "guild_book_red"
+albedo_color = Color(0.52, 0.14, 0.13, 1)
+roughness = 0.78

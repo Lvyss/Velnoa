@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://mx56jxynxt4x"]
+
+[ext_resource type="ArrayMesh" uid="uid://bk77ah5qlckbx" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/inn_mesh.res" id="1_1auln"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gg6ri"]
+size = Vector3(24, 1, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pucgo"]
+size = Vector3(22, 0.4, 3.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5jt36"]
+size = Vector3(24.7, 0.3, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1auln"]
+size = Vector3(24.7, 0.3, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kylla"]
+size = Vector3(1.75, 0.3, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ug6p"]
+size = Vector3(18.95, 0.3, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aaued"]
+size = Vector3(5.315073, 0.2, 1.8)
+
+[sub_resource type="Environment" id="Environment_edwmm"]
+background_mode = 1
+background_color = Color(0.74, 0.82, 0.9, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.82, 0.88, 1)
+ambient_light_energy = 0.78
+tonemap_mode = 2
+
+[node name="Inn" type="Node3D" unique_id=1010820847]
+
+[node name="Bangunan" type="MeshInstance3D" parent="." unique_id=678888554]
+mesh = ExtResource("1_1auln")
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1428139159]
+
+[node name="@CollisionShape3D@21707" type="CollisionShape3D" parent="Collision" unique_id=1244832094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+shape = SubResource("BoxShape3D_gg6ri")
+
+[node name="@CollisionShape3D@21708" type="CollisionShape3D" parent="Collision" unique_id=1788244936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 9.7)
+shape = SubResource("BoxShape3D_pucgo")
+
+[node name="@CollisionShape3D@21709" type="CollisionShape3D" parent="Collision" unique_id=909797583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 1.9)
+shape = SubResource("BoxShape3D_5jt36")
+
+[node name="@CollisionShape3D@21710" type="CollisionShape3D" parent="Collision" unique_id=949611079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -7.875)
+shape = SubResource("BoxShape3D_1auln")
+
+[node name="@CollisionShape3D@21711" type="CollisionShape3D" parent="Collision" unique_id=1564758755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.475, 3.5, -6.5)
+shape = SubResource("BoxShape3D_kylla")
+
+[node name="@CollisionShape3D@21712" type="CollisionShape3D" parent="Collision" unique_id=2080957035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.875, 3.5, -6.5)
+shape = SubResource("BoxShape3D_7ug6p")
+
+[node name="@CollisionShape3D@21713" type="CollisionShape3D" parent="Collision" unique_id=1318717064]
+transform = Transform3D(0.7525767, -0.6585046, 0, 0.6585046, 0.7525767, 0, 0, 0, 1, -8.6, 1.85, -6.5)
+shape = SubResource("BoxShape3D_aaued")
+
+[node name="Preview" type="Node3D" parent="." unique_id=1767703057]
+
+[node name="PreviewEnv" type="WorldEnvironment" parent="Preview" unique_id=299882386]
+environment = SubResource("Environment_edwmm")
+
+[node name="PreviewSun" type="DirectionalLight3D" parent="Preview" unique_id=817872030]
+transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="PreviewCam" type="Camera3D" parent="Preview" unique_id=166178696]
+transform = Transform3D(0.77096176, -0.1801894, 0.6108599, 0, 0.9591422, 0.28292456, -0.6368814, -0.21812402, 0.73946196, 19, 13, 25)
+current = true
+fov = 60.0
+near = 0.1
+far = 250.0

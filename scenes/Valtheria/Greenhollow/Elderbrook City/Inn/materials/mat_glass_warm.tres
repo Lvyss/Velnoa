@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://sygb6qkh1o1y"]
+
+[ext_resource type="Texture2D" uid="uid://b7x6anamtohsw" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_glass_warm_albedo.png" id="1_wkbfu"]
+[ext_resource type="Texture2D" uid="uid://baj0kx1yeclag" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_glass_warm_ao.png" id="2_n35y2"]
+[ext_resource type="Texture2D" uid="uid://i1rbf17a2gqd" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_glass_warm_normal.png" id="3_qhvpi"]
+[ext_resource type="Texture2D" uid="uid://b602uxemstwam" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/textures/mat_glass_warm_rough.png" id="4_sc6py"]
+
+[resource]
+resource_name = "Mat_Glass_Warm"
+albedo_texture = ExtResource("1_wkbfu")
+roughness_texture = ExtResource("4_sc6py")
+emission_enabled = true
+emission = Color(1, 0.78, 0.4, 1)
+emission_energy_multiplier = 0.75
+emission_texture = ExtResource("1_wkbfu")
+normal_enabled = true
+normal_texture = ExtResource("3_qhvpi")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("2_n35y2")
+uv1_scale = Vector3(1.6, 1.6, 1.6)

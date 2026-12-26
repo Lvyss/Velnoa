@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cho2w0dhd14xo"]
+
+[ext_resource type="Texture2D" uid="uid://bsfcq7i3pyxix" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_wicker_burlap_albedo.png" id="1_au60f"]
+[ext_resource type="Texture2D" uid="uid://kryohu8iudhc" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_wicker_burlap_ao.png" id="2_517eg"]
+[ext_resource type="Texture2D" uid="uid://c88cg2dc1qy3e" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_wicker_burlap_normal.png" id="3_8buc6"]
+[ext_resource type="Texture2D" uid="uid://jxj5kipfeyt8" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_wicker_burlap_rough.png" id="4_k5dyy"]
+
+[resource]
+resource_name = "GS_Wicker_Burlap"
+albedo_texture = ExtResource("1_au60f")
+roughness_texture = ExtResource("4_k5dyy")
+normal_enabled = true
+normal_texture = ExtResource("3_8buc6")
+ao_enabled = true
+ao_light_affect = 0.5
+ao_texture = ExtResource("2_517eg")
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 5.0

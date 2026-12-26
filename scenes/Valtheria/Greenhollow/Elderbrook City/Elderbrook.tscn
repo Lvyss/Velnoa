@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://ob5e0pnfssgu"]
+
+[ext_resource type="PackedScene" uid="uid://btxtfmy1uq1b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Food Stall/Body/Food Stall.tscn" id="1_86vpn"]
+[ext_resource type="Script" uid="uid://dg6ai2ukbveur" path="res://core/Debug/DebugOverlay.gd" id="1_rb4ep"]
+[ext_resource type="PackedScene" uid="uid://t6cjle1yem3y" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/GeneralStore_Textured.tscn" id="2_tlxbs"]
+[ext_resource type="PackedScene" uid="uid://midi2mg8g8u1" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Blacksmith/Body/Blacksmith.tscn" id="3_gn6gs"]
+[ext_resource type="PackedScene" uid="uid://cwhen0lomsafy" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Inn/Inn.tscn" id="3_wwm1j"]
+[ext_resource type="PackedScene" uid="uid://c0h0aeobsrvcp" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/guild_scene.tscn" id="6_symbu"]
+[ext_resource type="PackedScene" uid="uid://cwrm4ayi7211b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/potions_shop.tscn" id="7_vjsyy"]
+[ext_resource type="PackedScene" uid="uid://dnaalf70fxsb7" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Walls/Walls.tscn" id="9_8ye1i"]
+[ext_resource type="PackedScene" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Roads/Roads.tscn" id="11_l0vc5"]
+[ext_resource type="PackedScene" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Statue/StatueLowPoly.tscn" id="12_tlxbs"]
+[ext_resource type="Script" uid="uid://ny4wb7khbvbx" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/elderbrook_lod_setup.gd" id="13_lod"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/elderbrook_shadows.res" id="14_shd"]
+
+[node name="Elderbrook" type="Node3D" unique_id=857804232]
+script = ExtResource("13_lod")
+
+[node name="Buildings" type="Node3D" parent="." unique_id=823821547]
+
+[node name="GeneralStore" parent="Buildings" unique_id=1443561232 instance=ExtResource("2_tlxbs")]
+transform = Transform3D(-0.6435126, 0, -0.7654355, 0, 1, 0, 0.7654355, 0, -0.6435126, 12.212117, 0, 19.141367)
+visible = false
+
+[node name="Inn" parent="Buildings" unique_id=170890982 instance=ExtResource("3_wwm1j")]
+transform = Transform3D(0.7012093, 0, -0.7129555, 0, 1, 0, 0.7129555, 0, 0.7012093, 23.012508, 0, -12.919474)
+visible = false
+
+[node name="Food Stall" parent="Buildings" unique_id=1476286584 instance=ExtResource("1_86vpn")]
+transform = Transform3D(-5.4639237e-08, 0, -1.25, 0, 1.25, 0, 1.25, 0, -5.4639237e-08, 23.578531, 0, 11.641324)
+script = null
+
+[node name="Blacksmith" parent="Buildings" unique_id=1040761410 instance=ExtResource("3_gn6gs")]
+transform = Transform3D(0.45925194, 0, 1.4279662, 0, 1.5, 0, -1.4279662, 0, 0.45925194, -23.387362, -0.19499809, 3.8638916)
+
+[node name="AdventurersGuild" parent="Buildings" unique_id=725046251 instance=ExtResource("6_symbu")]
+transform = Transform3D(0.9896292, 0, 0.14364551, 0, 1, 0, -0.14364551, 0, 0.9896292, -9.213143, 0, -16.697794)
+visible = false
+
+[node name="PotionsShop" parent="Buildings" unique_id=1384280913 instance=ExtResource("7_vjsyy")]
+transform = Transform3D(-0.76836485, 0, 0.640012, 0, 1, 0, -0.640012, 0, -0.76836485, -12.868084, 0, 19.223177)
+visible = false
+
+[node name="Props" type="Node3D" parent="." unique_id=1931841262]
+visible = false
+
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1070696802]
+script = ExtResource("1_rb4ep")
+
+[node name="Walls" parent="." unique_id=1093306996 instance=ExtResource("9_8ye1i")]
+
+[node name="Roads" parent="." unique_id=335955408 instance=ExtResource("11_l0vc5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+
+[node name="StatueLowPoly" parent="." unique_id=1980877024 instance=ExtResource("12_tlxbs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.6)
+
+[node name="PlanarShadows" type="MeshInstance3D" parent="." unique_id=1652048391]
+cast_shadow = 0
+extra_cull_margin = 32.0
+visibility_range_end = 360.0
+mesh = ExtResource("14_shd")

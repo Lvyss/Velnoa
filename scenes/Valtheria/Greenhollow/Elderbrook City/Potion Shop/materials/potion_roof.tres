@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bkvc1oky1edui"]
+
+[ext_resource type="Texture2D" uid="uid://cu4pyxdgaiark" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_roof_albedo.res" id="1_niskx"]
+[ext_resource type="Texture2D" uid="uid://cbk28cp56ii7i" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_roof_normal.res" id="2_e1h1t"]
+[ext_resource type="Texture2D" uid="uid://bmsd8p6rm5eic" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_roof_orm.res" id="2_niskx"]
+
+[resource]
+resource_name = "potion_roof"
+albedo_texture = ExtResource("1_niskx")
+metallic_texture = ExtResource("2_niskx")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_niskx")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_e1h1t")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("2_niskx")
+texture_filter = 5

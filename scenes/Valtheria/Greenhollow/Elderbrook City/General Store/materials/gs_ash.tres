@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://hcmgwdysnbxp"]
+
+[ext_resource type="Texture2D" uid="uid://bpppiauwmhw4x" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_ash_albedo.png" id="1_jotke"]
+[ext_resource type="Texture2D" uid="uid://cv6uf4jfflqw3" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_ash_ao.png" id="2_gtlyb"]
+[ext_resource type="Texture2D" uid="uid://db2n30pv13yvj" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_ash_normal.png" id="3_u2d7n"]
+[ext_resource type="Texture2D" uid="uid://k8x0ltlu4g10" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_ash_rough.png" id="4_r5mya"]
+
+[resource]
+resource_name = "GS_Ash"
+albedo_texture = ExtResource("1_jotke")
+roughness_texture = ExtResource("4_r5mya")
+normal_enabled = true
+normal_texture = ExtResource("3_u2d7n")
+ao_enabled = true
+ao_light_affect = 0.5
+ao_texture = ExtResource("2_gtlyb")
+uv1_scale = Vector3(1.8, 1.8, 1.8)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0

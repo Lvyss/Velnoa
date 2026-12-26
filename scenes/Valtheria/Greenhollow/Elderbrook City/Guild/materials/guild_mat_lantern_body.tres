@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://co83pqesqgfui"]
+
+[ext_resource type="Texture2D" uid="uid://c7m3qljpovkfe" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_body_albedo.res" id="1_1m0fx"]
+[ext_resource type="Texture2D" uid="uid://bktfxbeyrxauo" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_body_ao.res" id="2_e7gka"]
+[ext_resource type="Texture2D" uid="uid://ca7kh84c7iq63" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_body_normal.res" id="3_tkujy"]
+[ext_resource type="Texture2D" uid="uid://cdcpgbayn2ll7" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/materials/Textures/guild_lantern_body_roughness.res" id="4_bxpfc"]
+
+[resource]
+resource_name = "guild_lantern_body"
+albedo_texture = ExtResource("1_1m0fx")
+metallic = 0.35
+metallic_specular = 0.55
+roughness_texture = ExtResource("4_bxpfc")
+normal_enabled = true
+normal_texture = ExtResource("3_tkujy")
+ao_enabled = true
+ao_light_affect = 0.45
+ao_texture = ExtResource("2_e7gka")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5

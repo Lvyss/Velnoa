@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b6bpqu0iyua1t"]
+
+[ext_resource type="Texture2D" uid="uid://d257kjmgrxbwg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Guild/weapon_rack/guild_weapon_atlas.png" id="1_4uwgy"]
+
+[resource]
+albedo_texture = ExtResource("1_4uwgy")
+metallic = 0.15
+roughness = 0.86
+texture_filter = 5

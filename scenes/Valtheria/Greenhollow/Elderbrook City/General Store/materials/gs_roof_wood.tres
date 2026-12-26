@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b7pdb0lthv03h"]
+
+[ext_resource type="Texture2D" uid="uid://de4pkw7k6cqbt" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_roof_wood_albedo.png" id="1_bc1ne"]
+[ext_resource type="Texture2D" uid="uid://cm8ta48ujxa36" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_roof_wood_ao.png" id="2_lqihp"]
+[ext_resource type="Texture2D" uid="uid://bwr8yugcevdf" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_roof_wood_normal.png" id="3_xobs8"]
+[ext_resource type="Texture2D" uid="uid://b3fc78tijod6" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/textures/gs_roof_wood_rough.png" id="4_4k52t"]
+
+[resource]
+resource_name = "GS_Roof_Wood"
+albedo_texture = ExtResource("1_bc1ne")
+roughness_texture = ExtResource("4_4k52t")
+normal_enabled = true
+normal_texture = ExtResource("3_xobs8")
+ao_enabled = true
+ao_light_affect = 0.5
+ao_texture = ExtResource("2_lqihp")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 5.0

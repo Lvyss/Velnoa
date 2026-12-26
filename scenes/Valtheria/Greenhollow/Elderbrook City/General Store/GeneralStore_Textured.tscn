@@ -1,0 +1,164 @@
+[gd_scene format=3 uid="uid://t6cjle1yem3y"]
+
+[ext_resource type="ArrayMesh" uid="uid://4213mkmi6d6v" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_textured_mesh.res" id="1_m4bj5"]
+[ext_resource type="Material" uid="uid://df126u3ja5s3g" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_stone_dark.tres" id="2_m4bj5"]
+[ext_resource type="Material" uid="uid://rd8f1fohfk2" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_wood_plank.tres" id="3_hatso"]
+[ext_resource type="Material" uid="uid://bgupvdv78ou70" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_stone.tres" id="4_xuhu5"]
+[ext_resource type="Material" uid="uid://ds471ukhkyw5x" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_timber_dark.tres" id="5_kglig"]
+[ext_resource type="Material" uid="uid://cldnbyp7iapgr" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_roof_thatch.tres" id="6_0j4t7"]
+[ext_resource type="Material" uid="uid://b7pdb0lthv03h" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_roof_wood.tres" id="7_hatso"]
+[ext_resource type="ArrayMesh" uid="uid://dj0mxkdtnw0ct" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_dinding_detail.res" id="7_oeqo4"]
+[ext_resource type="Material" uid="uid://b81lh7yrje1mv" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_iron.tres" id="8_qxa55"]
+[ext_resource type="ArrayMesh" uid="uid://d3xwwgeu2pc77" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_interior_makanan.res" id="9_n4nqf"]
+[ext_resource type="Material" uid="uid://58yu4qlblqgv" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_wood_light.tres" id="10_8th6g"]
+[ext_resource type="Material" uid="uid://dh3ect137ngat" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_terracotta.tres" id="11_shka2"]
+[ext_resource type="Material" uid="uid://cho2w0dhd14xo" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_wicker_burlap.tres" id="12_s4e75"]
+[ext_resource type="Material" uid="uid://cxbq2aa2leyvl" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_food_warm.tres" id="13_y2pj6"]
+[ext_resource type="Material" uid="uid://ctob8uihjwcj1" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_glass_water.tres" id="14_b5ps2"]
+[ext_resource type="Material" uid="uid://5in3lq6rwjrx" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_herb_green.tres" id="15_lth1v"]
+[ext_resource type="Material" uid="uid://hcmgwdysnbxp" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_ash.tres" id="16_k87ge"]
+[ext_resource type="Material" uid="uid://b8tlxayl3v4xq" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_glow_amber.tres" id="17_7488n"]
+[ext_resource type="Material" uid="uid://nklcxmkxmqml" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_paper.tres" id="18_kqud5"]
+[ext_resource type="Material" uid="uid://5l2qx4yylj71" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_cloth_red.tres" id="19_jhdob"]
+[ext_resource type="ArrayMesh" uid="uid://dq6u3rkxrkkbg" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_exterior_makanan.res" id="20_kltlk"]
+[ext_resource type="ArrayMesh" uid="uid://cnbr4gkbsf7ny" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_kasir.res" id="21_64eed"]
+[ext_resource type="Material" uid="uid://bephikqg5hbyb" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_leather.tres" id="22_1hvus"]
+[ext_resource type="Material" uid="uid://c04nq1n5qpexj" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/materials/gs_gold.tres" id="23_jnon5"]
+[ext_resource type="ArrayMesh" uid="uid://bca4wn02j8q7b" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_senjata.res" id="24_65rlg"]
+[ext_resource type="ArrayMesh" uid="uid://br5bam5jag86e" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/Armor/armor_test.res" id="25_6rpnx"]
+[ext_resource type="ArrayMesh" uid="uid://x1868oq3j38l" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_bengkel.res" id="26_122ig"]
+[ext_resource type="ArrayMesh" uid="uid://dd0cu5qltr3ac" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/General Store/general_store_props_tanah.res" id="27_v3yhy"]
+
+[node name="GeneralStore" type="Node3D" unique_id=1443561232]
+
+[node name="Bangunan" type="MeshInstance3D" parent="." unique_id=192162269]
+mesh = ExtResource("1_m4bj5")
+surface_material_override/0 = ExtResource("2_m4bj5")
+surface_material_override/1 = ExtResource("3_hatso")
+surface_material_override/2 = ExtResource("4_xuhu5")
+surface_material_override/3 = ExtResource("3_hatso")
+surface_material_override/4 = ExtResource("2_m4bj5")
+surface_material_override/5 = ExtResource("5_kglig")
+surface_material_override/6 = ExtResource("6_0j4t7")
+surface_material_override/7 = ExtResource("7_hatso")
+
+[node name="Dinding_Detail" type="MeshInstance3D" parent="." unique_id=321204616]
+mesh = ExtResource("7_oeqo4")
+surface_material_override/0 = ExtResource("4_xuhu5")
+surface_material_override/1 = ExtResource("5_kglig")
+surface_material_override/2 = ExtResource("5_kglig")
+surface_material_override/3 = ExtResource("8_qxa55")
+surface_material_override/4 = ExtResource("4_xuhu5")
+
+[node name="Props_BahanMakanan" type="Node3D" parent="." unique_id=1125827389]
+
+[node name="Props_Interior" type="MeshInstance3D" parent="Props_BahanMakanan" unique_id=446523068]
+mesh = ExtResource("9_n4nqf")
+surface_material_override/0 = ExtResource("10_8th6g")
+surface_material_override/1 = ExtResource("11_shka2")
+surface_material_override/2 = ExtResource("12_s4e75")
+surface_material_override/3 = ExtResource("13_y2pj6")
+surface_material_override/4 = ExtResource("14_b5ps2")
+surface_material_override/5 = ExtResource("8_qxa55")
+surface_material_override/6 = ExtResource("12_s4e75")
+surface_material_override/7 = ExtResource("15_lth1v")
+surface_material_override/8 = ExtResource("4_xuhu5")
+surface_material_override/9 = ExtResource("8_qxa55")
+surface_material_override/10 = ExtResource("5_kglig")
+surface_material_override/11 = ExtResource("16_k87ge")
+surface_material_override/12 = ExtResource("17_7488n")
+surface_material_override/13 = ExtResource("18_kqud5")
+surface_material_override/14 = ExtResource("10_8th6g")
+surface_material_override/15 = ExtResource("10_8th6g")
+surface_material_override/16 = ExtResource("19_jhdob")
+surface_material_override/17 = ExtResource("12_s4e75")
+surface_material_override/18 = ExtResource("10_8th6g")
+surface_material_override/19 = ExtResource("10_8th6g")
+
+[node name="Props_Exterior" type="MeshInstance3D" parent="Props_BahanMakanan" unique_id=535152728]
+mesh = ExtResource("20_kltlk")
+surface_material_override/0 = ExtResource("10_8th6g")
+surface_material_override/1 = ExtResource("13_y2pj6")
+surface_material_override/2 = ExtResource("10_8th6g")
+surface_material_override/3 = ExtResource("19_jhdob")
+surface_material_override/4 = ExtResource("12_s4e75")
+surface_material_override/5 = ExtResource("14_b5ps2")
+surface_material_override/6 = ExtResource("8_qxa55")
+surface_material_override/7 = ExtResource("10_8th6g")
+surface_material_override/8 = ExtResource("8_qxa55")
+surface_material_override/9 = ExtResource("10_8th6g")
+surface_material_override/10 = ExtResource("4_xuhu5")
+surface_material_override/11 = ExtResource("14_b5ps2")
+surface_material_override/12 = ExtResource("18_kqud5")
+surface_material_override/13 = ExtResource("17_7488n")
+surface_material_override/14 = ExtResource("10_8th6g")
+surface_material_override/15 = ExtResource("19_jhdob")
+surface_material_override/16 = ExtResource("5_kglig")
+surface_material_override/17 = ExtResource("12_s4e75")
+
+[node name="Props_Kasir" type="MeshInstance3D" parent="." unique_id=1957202608]
+mesh = ExtResource("21_64eed")
+surface_material_override/0 = ExtResource("10_8th6g")
+surface_material_override/1 = ExtResource("8_qxa55")
+surface_material_override/2 = ExtResource("10_8th6g")
+surface_material_override/3 = ExtResource("19_jhdob")
+surface_material_override/4 = ExtResource("10_8th6g")
+surface_material_override/5 = ExtResource("12_s4e75")
+surface_material_override/6 = ExtResource("22_1hvus")
+surface_material_override/7 = ExtResource("18_kqud5")
+surface_material_override/8 = ExtResource("16_k87ge")
+surface_material_override/9 = ExtResource("18_kqud5")
+surface_material_override/10 = ExtResource("17_7488n")
+surface_material_override/11 = ExtResource("23_jnon5")
+surface_material_override/12 = ExtResource("14_b5ps2")
+surface_material_override/13 = ExtResource("18_kqud5")
+
+[node name="Props_Senjata" type="MeshInstance3D" parent="." unique_id=1775649457]
+mesh = ExtResource("24_65rlg")
+surface_material_override/0 = ExtResource("10_8th6g")
+surface_material_override/1 = ExtResource("12_s4e75")
+surface_material_override/2 = ExtResource("8_qxa55")
+surface_material_override/3 = ExtResource("22_1hvus")
+surface_material_override/4 = ExtResource("10_8th6g")
+surface_material_override/5 = ExtResource("19_jhdob")
+surface_material_override/6 = ExtResource("19_jhdob")
+surface_material_override/7 = ExtResource("10_8th6g")
+surface_material_override/8 = ExtResource("19_jhdob")
+surface_material_override/9 = ExtResource("10_8th6g")
+
+[node name="Props_Zirah" type="Node3D" parent="." unique_id=1058085501]
+
+[node name="Zirah_1" type="MeshInstance3D" parent="Props_Zirah" unique_id=120498247]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 3.74, 0.8, -4.03)
+mesh = ExtResource("25_6rpnx")
+
+[node name="Zirah_2" type="MeshInstance3D" parent="Props_Zirah" unique_id=1642665044]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 4.56, 0.8, -4.03)
+mesh = ExtResource("25_6rpnx")
+
+[node name="Props_Bengkel" type="MeshInstance3D" parent="." unique_id=1606897788]
+mesh = ExtResource("26_122ig")
+surface_material_override/0 = ExtResource("12_s4e75")
+surface_material_override/1 = ExtResource("13_y2pj6")
+surface_material_override/2 = ExtResource("12_s4e75")
+surface_material_override/3 = ExtResource("10_8th6g")
+surface_material_override/4 = ExtResource("8_qxa55")
+surface_material_override/5 = ExtResource("10_8th6g")
+surface_material_override/6 = ExtResource("10_8th6g")
+surface_material_override/7 = ExtResource("10_8th6g")
+surface_material_override/8 = ExtResource("19_jhdob")
+surface_material_override/9 = ExtResource("10_8th6g")
+surface_material_override/10 = ExtResource("22_1hvus")
+surface_material_override/11 = ExtResource("12_s4e75")
+surface_material_override/12 = ExtResource("5_kglig")
+surface_material_override/13 = ExtResource("14_b5ps2")
+surface_material_override/14 = ExtResource("4_xuhu5")
+surface_material_override/15 = ExtResource("5_kglig")
+surface_material_override/16 = ExtResource("14_b5ps2")
+surface_material_override/17 = ExtResource("18_kqud5")
+surface_material_override/18 = ExtResource("17_7488n")
+
+[node name="Props_Tanah" type="MeshInstance3D" parent="." unique_id=1787212953]
+mesh = ExtResource("27_v3yhy")
+surface_material_override/0 = ExtResource("2_m4bj5")
+surface_material_override/1 = ExtResource("2_m4bj5")

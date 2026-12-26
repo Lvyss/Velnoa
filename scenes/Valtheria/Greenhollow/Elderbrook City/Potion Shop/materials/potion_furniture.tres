@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b0oxcqb0xow2p"]
+
+[ext_resource type="Texture2D" uid="uid://ylgqwu3tanyb" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_furniture_albedo.res" id="1_0a3dh"]
+[ext_resource type="Texture2D" uid="uid://csiuaydpjmya" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_furniture_orm.res" id="2_0a3dh"]
+[ext_resource type="Texture2D" uid="uid://d1w4pyn5ifjob" path="res://scenes/Valtheria/Greenhollow/Elderbrook City/Potion Shop/materials/Textures/potion_furniture_normal.res" id="2_6oro3"]
+
+[resource]
+resource_name = "potion_furniture"
+albedo_texture = ExtResource("1_0a3dh")
+metallic_texture = ExtResource("2_0a3dh")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_0a3dh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_6oro3")
+ao_enabled = true
+ao_light_affect = 0.55
+ao_texture = ExtResource("2_0a3dh")
+uv1_scale = Vector3(0.7, 0.7, 0.7)
+texture_filter = 5
