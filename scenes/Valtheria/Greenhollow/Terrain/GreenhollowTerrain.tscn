@@ -1,0 +1,752 @@
+[gd_scene format=3 uid="uid://cmma15uhxh0ex"]
+
+[ext_resource type="Script" uid="uid://ciwi3xcfwbrli" path="res://scenes/Valtheria/Greenhollow/Terrain/greenhollow_chunk_streamer.gd" id="1_gju5m"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_0_lod0.res" id="2_83bt0"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_0_lod1.res" id="3_ttbmd"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_0_lod2.res" id="4_50vuy"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_0_lod3.res" id="5_qqp8p"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_0_col.res" id="6_guvxm"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_0_lod0.res" id="7_w26m6"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_0_lod1.res" id="8_lcx7c"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_0_lod2.res" id="9_owd1q"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_0_lod3.res" id="10_r7xf6"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_0_col.res" id="11_q0tyl"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_0_lod0.res" id="12_11hgx"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_0_lod1.res" id="13_b0nl1"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_0_lod2.res" id="14_7f5wn"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_0_lod3.res" id="15_5rrgs"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_0_col.res" id="16_wfl8d"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_0_lod0.res" id="17_g7jaq"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_0_lod1.res" id="18_4c8xc"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_0_lod2.res" id="19_acudf"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_0_lod3.res" id="20_4ojdl"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_0_col.res" id="21_sr8fu"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_1_lod0.res" id="22_4ggsu"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_1_lod1.res" id="23_rnx8w"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_1_lod2.res" id="24_tbh8e"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_1_lod3.res" id="25_qkmtl"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_1_col.res" id="26_b3hik"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_1_lod0.res" id="27_knj7w"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_1_lod1.res" id="28_a4ql2"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_1_lod2.res" id="29_sx861"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_1_lod3.res" id="30_fldwi"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_1_col.res" id="31_71ndn"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_1_lod0.res" id="32_ig3kx"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_1_lod1.res" id="33_vp0p4"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_1_lod2.res" id="34_ypeu4"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_1_lod3.res" id="35_lla1t"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_1_col.res" id="36_gnp5b"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_1_lod0.res" id="37_e1cvu"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_1_lod1.res" id="38_pnjpu"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_1_lod2.res" id="39_4os7q"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_1_lod3.res" id="40_wgun3"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_1_col.res" id="41_nxw5p"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_1_lod0.res" id="42_m6gfy"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_1_lod1.res" id="43_pft3m"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_1_lod2.res" id="44_8dl8t"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_1_lod3.res" id="45_e6tyf"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_1_col.res" id="46_w2n55"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_2_lod0.res" id="47_l1p7i"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_2_lod1.res" id="48_dv8xh"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_2_lod2.res" id="49_oclm0"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_2_lod3.res" id="50_kyqkx"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_2_col.res" id="51_l52sh"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_2_lod0.res" id="52_j66ja"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_2_lod1.res" id="53_srdkd"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_2_lod2.res" id="54_gmqt7"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_2_lod3.res" id="55_iaa0y"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_2_col.res" id="56_r5k3g"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_2_lod0.res" id="57_bljrs"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_2_lod1.res" id="58_xoc20"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_2_lod2.res" id="59_rp68k"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_2_lod3.res" id="60_tf3a7"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_2_col.res" id="61_m7o78"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_2_lod0.res" id="62_d8s14"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_2_lod1.res" id="63_2imns"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_2_lod2.res" id="64_g4yoa"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_2_lod3.res" id="65_ej0hi"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_2_col.res" id="66_jwx0n"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_2_lod0.res" id="67_h206i"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_2_lod1.res" id="68_1mvj0"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_2_lod2.res" id="69_iw6g2"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_2_lod3.res" id="70_uted5"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_2_col.res" id="71_sivaa"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_3_lod0.res" id="72_8bwgk"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_3_lod1.res" id="73_5stai"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_3_lod2.res" id="74_6p51a"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_3_lod3.res" id="75_64e1a"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_0_3_col.res" id="76_rnlsg"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_3_lod0.res" id="77_kwbkk"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_3_lod1.res" id="78_6qpga"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_3_lod2.res" id="79_mgqnv"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_3_lod3.res" id="80_n6qbs"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_1_3_col.res" id="81_0vd6p"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_3_lod0.res" id="82_n84bi"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_3_lod1.res" id="83_fveeb"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_3_lod2.res" id="84_bntpl"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_3_lod3.res" id="85_153vh"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_2_3_col.res" id="86_bwngr"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_3_lod0.res" id="87_4f7qr"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_3_lod1.res" id="88_8apjb"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_3_lod2.res" id="89_qe7o7"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_3_lod3.res" id="90_2333i"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_3_3_col.res" id="91_3b2b7"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_3_lod0.res" id="92_xygei"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_3_lod1.res" id="93_ormxb"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_3_lod2.res" id="94_e8dxt"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_3_lod3.res" id="95_60ks2"]
+[ext_resource type="Shape3D" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/chunk_4_3_col.res" id="96_812mr"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_0_0.res" id="97_si0gd"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_1_0.res" id="98_pt0db"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_2_0.res" id="99_0nwyr"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_3_0.res" id="100_878ae"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_0_1.res" id="101_q4m51"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_1_1.res" id="102_qipk4"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_2_1.res" id="103_jhael"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_4_1.res" id="104_xllxj"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_0_2.res" id="105_gcqq2"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_2_2.res" id="106_sx1lt"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_3_2.res" id="107_urqjn"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_4_2.res" id="108_snf2y"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_0_3.res" id="109_ufbwj"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_1_3.res" id="110_smhoo"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_2_3.res" id="111_4n3rb"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_3_3.res" id="112_l1mr7"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_in_4_3.res" id="113_kyaao"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/ocean_horizon.res" id="114_6nnj4"]
+[ext_resource type="ArrayMesh" path="res://scenes/Valtheria/Greenhollow/Terrain/chunks/river_water.res" id="115_7bshl"]
+
+[node name="GreenhollowTerrain" type="Node3D" unique_id=33044542]
+script = ExtResource("1_gju5m")
+
+[node name="Chunks" type="Node3D" parent="." unique_id=928525126]
+
+[node name="Chunk_0_0" type="StaticBody3D" parent="Chunks" unique_id=246132457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -512, 0, -384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_0_0" unique_id=376339777]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("2_83bt0")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_0_0" unique_id=1951629954]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("3_ttbmd")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_0_0" unique_id=1515681500]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("4_50vuy")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_0_0" unique_id=1888425896]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("5_qqp8p")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_0_0" unique_id=1672726745]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("6_guvxm")
+
+[node name="Chunk_1_0" type="StaticBody3D" parent="Chunks" unique_id=472841305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -256, 0, -384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_1_0" unique_id=1776802878]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("7_w26m6")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_1_0" unique_id=1028671147]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("8_lcx7c")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_1_0" unique_id=955796408]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("9_owd1q")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_1_0" unique_id=903357231]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("10_r7xf6")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_1_0" unique_id=1167802768]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("11_q0tyl")
+
+[node name="Chunk_2_0" type="StaticBody3D" parent="Chunks" unique_id=1832229909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_2_0" unique_id=1386804817]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("12_11hgx")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_2_0" unique_id=1431942060]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("13_b0nl1")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_2_0" unique_id=1665575459]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("14_7f5wn")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_2_0" unique_id=65188830]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("15_5rrgs")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_2_0" unique_id=1730658342]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("16_wfl8d")
+
+[node name="Chunk_3_0" type="StaticBody3D" parent="Chunks" unique_id=268005685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, -384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_3_0" unique_id=1378309720]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("17_g7jaq")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_3_0" unique_id=992152840]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("18_4c8xc")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_3_0" unique_id=1281401853]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("19_acudf")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_3_0" unique_id=1360745576]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("20_4ojdl")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_3_0" unique_id=1142757583]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("21_sr8fu")
+
+[node name="Chunk_0_1" type="StaticBody3D" parent="Chunks" unique_id=901892084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -512, 0, -128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_0_1" unique_id=568735390]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("22_4ggsu")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_0_1" unique_id=1188993387]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("23_rnx8w")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_0_1" unique_id=756121941]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("24_tbh8e")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_0_1" unique_id=451142784]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("25_qkmtl")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_0_1" unique_id=678435644]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("26_b3hik")
+
+[node name="Chunk_1_1" type="StaticBody3D" parent="Chunks" unique_id=253699709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -256, 0, -128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_1_1" unique_id=1025086386]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("27_knj7w")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_1_1" unique_id=1331606750]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("28_a4ql2")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_1_1" unique_id=31642757]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("29_sx861")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_1_1" unique_id=866373865]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("30_fldwi")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_1_1" unique_id=80562285]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("31_71ndn")
+
+[node name="Chunk_2_1" type="StaticBody3D" parent="Chunks" unique_id=1973932843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_2_1" unique_id=1167419026]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("32_ig3kx")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_2_1" unique_id=913494852]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("33_vp0p4")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_2_1" unique_id=1333822183]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("34_ypeu4")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_2_1" unique_id=1477270670]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("35_lla1t")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_2_1" unique_id=509326834]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("36_gnp5b")
+
+[node name="Chunk_3_1" type="StaticBody3D" parent="Chunks" unique_id=499255830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, -128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_3_1" unique_id=1304577171]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("37_e1cvu")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_3_1" unique_id=2117839538]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("38_pnjpu")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_3_1" unique_id=176016519]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("39_4os7q")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_3_1" unique_id=1661169844]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("40_wgun3")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_3_1" unique_id=1220078778]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("41_nxw5p")
+
+[node name="Chunk_4_1" type="StaticBody3D" parent="Chunks" unique_id=1211645950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 512, 0, -128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_4_1" unique_id=1954324264]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("42_m6gfy")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_4_1" unique_id=1152191588]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("43_pft3m")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_4_1" unique_id=865421761]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("44_8dl8t")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_4_1" unique_id=1923551776]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("45_e6tyf")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_4_1" unique_id=429009505]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("46_w2n55")
+
+[node name="Chunk_0_2" type="StaticBody3D" parent="Chunks" unique_id=763498573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -512, 0, 128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_0_2" unique_id=548050277]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("47_l1p7i")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_0_2" unique_id=326507893]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("48_dv8xh")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_0_2" unique_id=1767890283]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("49_oclm0")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_0_2" unique_id=2029722376]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("50_kyqkx")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_0_2" unique_id=1018433797]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("51_l52sh")
+
+[node name="Chunk_1_2" type="StaticBody3D" parent="Chunks" unique_id=2029348373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -256, 0, 128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_1_2" unique_id=302968952]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("52_j66ja")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_1_2" unique_id=1419935837]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("53_srdkd")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_1_2" unique_id=551466657]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("54_gmqt7")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_1_2" unique_id=2083728116]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("55_iaa0y")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_1_2" unique_id=2004022022]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("56_r5k3g")
+
+[node name="Chunk_2_2" type="StaticBody3D" parent="Chunks" unique_id=22100278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_2_2" unique_id=1354738112]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("57_bljrs")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_2_2" unique_id=714664001]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("58_xoc20")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_2_2" unique_id=1120469682]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("59_rp68k")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_2_2" unique_id=623454825]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("60_tf3a7")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_2_2" unique_id=1712495746]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("61_m7o78")
+
+[node name="Chunk_3_2" type="StaticBody3D" parent="Chunks" unique_id=700322779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_3_2" unique_id=1847387291]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("62_d8s14")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_3_2" unique_id=236579414]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("63_2imns")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_3_2" unique_id=1152005329]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("64_g4yoa")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_3_2" unique_id=40311880]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("65_ej0hi")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_3_2" unique_id=1663528191]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("66_jwx0n")
+
+[node name="Chunk_4_2" type="StaticBody3D" parent="Chunks" unique_id=1441058050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 512, 0, 128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_4_2" unique_id=1474263073]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("67_h206i")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_4_2" unique_id=384669752]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("68_1mvj0")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_4_2" unique_id=1508866023]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("69_iw6g2")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_4_2" unique_id=755143689]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("70_uted5")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_4_2" unique_id=2120276865]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("71_sivaa")
+
+[node name="Chunk_0_3" type="StaticBody3D" parent="Chunks" unique_id=1957787335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -512, 0, 384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_0_3" unique_id=1500765931]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("72_8bwgk")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_0_3" unique_id=1220384327]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("73_5stai")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_0_3" unique_id=1101566369]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("74_6p51a")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_0_3" unique_id=489751283]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("75_64e1a")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_0_3" unique_id=946954717]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("76_rnlsg")
+
+[node name="Chunk_1_3" type="StaticBody3D" parent="Chunks" unique_id=890460909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -256, 0, 384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_1_3" unique_id=951036567]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("77_kwbkk")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_1_3" unique_id=471043755]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("78_6qpga")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_1_3" unique_id=1298608756]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("79_mgqnv")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_1_3" unique_id=2033621550]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("80_n6qbs")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_1_3" unique_id=1840128614]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("81_0vd6p")
+
+[node name="Chunk_2_3" type="StaticBody3D" parent="Chunks" unique_id=1698034827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_2_3" unique_id=1595861612]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("82_n84bi")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_2_3" unique_id=1713538520]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("83_fveeb")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_2_3" unique_id=749013460]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("84_bntpl")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_2_3" unique_id=978826392]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("85_153vh")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_2_3" unique_id=581321265]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("86_bwngr")
+
+[node name="Chunk_3_3" type="StaticBody3D" parent="Chunks" unique_id=2097492793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_3_3" unique_id=2126363073]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("87_4f7qr")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_3_3" unique_id=299993960]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("88_8apjb")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_3_3" unique_id=1029599181]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("89_qe7o7")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_3_3" unique_id=455238360]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("90_2333i")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_3_3" unique_id=215782451]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("91_3b2b7")
+
+[node name="Chunk_4_3" type="StaticBody3D" parent="Chunks" unique_id=1953421222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 512, 0, 384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Chunks/Chunk_4_3" unique_id=1191203099]
+cast_shadow = 0
+visibility_range_end = 250.0
+mesh = ExtResource("92_xygei")
+
+[node name="Mesh_LOD1" type="MeshInstance3D" parent="Chunks/Chunk_4_3" unique_id=244191812]
+cast_shadow = 0
+visibility_range_begin = 250.0
+visibility_range_end = 440.0
+mesh = ExtResource("93_ormxb")
+
+[node name="Mesh_LOD2" type="MeshInstance3D" parent="Chunks/Chunk_4_3" unique_id=326792866]
+cast_shadow = 0
+visibility_range_begin = 440.0
+visibility_range_end = 720.0
+mesh = ExtResource("94_e8dxt")
+
+[node name="Mesh_LOD3" type="MeshInstance3D" parent="Chunks/Chunk_4_3" unique_id=1308024019]
+cast_shadow = 0
+visibility_range_begin = 720.0
+mesh = ExtResource("95_60ks2")
+
+[node name="Collision" type="CollisionShape3D" parent="Chunks/Chunk_4_3" unique_id=410045135]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
+shape = ExtResource("96_812mr")
+
+[node name="Ocean" type="Node3D" parent="." unique_id=1417832593]
+
+[node name="Ocean_0_0" type="MeshInstance3D" parent="Ocean" unique_id=98569247]
+cast_shadow = 0
+mesh = ExtResource("97_si0gd")
+
+[node name="Ocean_1_0" type="MeshInstance3D" parent="Ocean" unique_id=1947346550]
+cast_shadow = 0
+mesh = ExtResource("98_pt0db")
+
+[node name="Ocean_2_0" type="MeshInstance3D" parent="Ocean" unique_id=1773543354]
+cast_shadow = 0
+mesh = ExtResource("99_0nwyr")
+
+[node name="Ocean_3_0" type="MeshInstance3D" parent="Ocean" unique_id=2108366565]
+cast_shadow = 0
+mesh = ExtResource("100_878ae")
+
+[node name="Ocean_0_1" type="MeshInstance3D" parent="Ocean" unique_id=524053927]
+cast_shadow = 0
+mesh = ExtResource("101_q4m51")
+
+[node name="Ocean_1_1" type="MeshInstance3D" parent="Ocean" unique_id=2583357]
+cast_shadow = 0
+mesh = ExtResource("102_qipk4")
+
+[node name="Ocean_2_1" type="MeshInstance3D" parent="Ocean" unique_id=499150574]
+cast_shadow = 0
+mesh = ExtResource("103_jhael")
+
+[node name="Ocean_4_1" type="MeshInstance3D" parent="Ocean" unique_id=461447398]
+cast_shadow = 0
+mesh = ExtResource("104_xllxj")
+
+[node name="Ocean_0_2" type="MeshInstance3D" parent="Ocean" unique_id=1124374981]
+cast_shadow = 0
+mesh = ExtResource("105_gcqq2")
+
+[node name="Ocean_2_2" type="MeshInstance3D" parent="Ocean" unique_id=993979715]
+cast_shadow = 0
+mesh = ExtResource("106_sx1lt")
+
+[node name="Ocean_3_2" type="MeshInstance3D" parent="Ocean" unique_id=1972520928]
+cast_shadow = 0
+mesh = ExtResource("107_urqjn")
+
+[node name="Ocean_4_2" type="MeshInstance3D" parent="Ocean" unique_id=880523478]
+cast_shadow = 0
+mesh = ExtResource("108_snf2y")
+
+[node name="Ocean_0_3" type="MeshInstance3D" parent="Ocean" unique_id=1572276412]
+cast_shadow = 0
+mesh = ExtResource("109_ufbwj")
+
+[node name="Ocean_1_3" type="MeshInstance3D" parent="Ocean" unique_id=1888393534]
+cast_shadow = 0
+mesh = ExtResource("110_smhoo")
+
+[node name="Ocean_2_3" type="MeshInstance3D" parent="Ocean" unique_id=1827311328]
+cast_shadow = 0
+mesh = ExtResource("111_4n3rb")
+
+[node name="Ocean_3_3" type="MeshInstance3D" parent="Ocean" unique_id=1078223076]
+cast_shadow = 0
+mesh = ExtResource("112_l1mr7")
+
+[node name="Ocean_4_3" type="MeshInstance3D" parent="Ocean" unique_id=28554147]
+cast_shadow = 0
+mesh = ExtResource("113_kyaao")
+
+[node name="OceanHorizon" type="MeshInstance3D" parent="Ocean" unique_id=1856040571]
+cast_shadow = 0
+mesh = ExtResource("114_6nnj4")
+
+[node name="RiverWater" type="MeshInstance3D" parent="." unique_id=1678341318]
+cast_shadow = 0
+visibility_range_end = 700.0
+mesh = ExtResource("115_7bshl")

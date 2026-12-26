@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/Valtheria/Greenhollow/Terrain/greenhollow_terrain_far.gdshader" id="1_fsh"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/source/greenhollow_splatmap.png" id="2_splat"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_noise_lut.png" id="3_lut"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fsh")
+shader_parameter/splat_tex = ExtResource("2_splat")
+shader_parameter/noise_lut = ExtResource("3_lut")
+shader_parameter/rock_slope_start = 0.81
+shader_parameter/rock_slope_full = 0.71
+shader_parameter/ao_strength = 0.5

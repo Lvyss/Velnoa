@@ -1,0 +1,44 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/Valtheria/Greenhollow/Terrain/greenhollow_terrain.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/source/greenhollow_splatmap.png" id="2_splat"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_noise_lut.png" id="3_lut"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_grass_albedo.png" id="4_ga"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_grass_normal.png" id="5_gn"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_grass_hr.png" id="6_gh"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_dirt_albedo.png" id="7_da"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_dirt_normal.png" id="8_dn"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_dirt_hr.png" id="9_dh"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_sand_albedo.png" id="10_sa"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_sand_normal.png" id="11_sn"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_sand_hr.png" id="12_sh"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_rock_albedo.png" id="13_ra"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_rock_normal.png" id="14_rn"]
+[ext_resource type="Texture2D" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_rock_hr.png" id="15_rh"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_sh")
+shader_parameter/splat_tex = ExtResource("2_splat")
+shader_parameter/noise_lut = ExtResource("3_lut")
+shader_parameter/grass_albedo = ExtResource("4_ga")
+shader_parameter/grass_normal = ExtResource("5_gn")
+shader_parameter/grass_hr = ExtResource("6_gh")
+shader_parameter/dirt_albedo = ExtResource("7_da")
+shader_parameter/dirt_normal = ExtResource("8_dn")
+shader_parameter/dirt_hr = ExtResource("9_dh")
+shader_parameter/sand_albedo = ExtResource("10_sa")
+shader_parameter/sand_normal = ExtResource("11_sn")
+shader_parameter/sand_hr = ExtResource("12_sh")
+shader_parameter/rock_albedo = ExtResource("13_ra")
+shader_parameter/rock_normal = ExtResource("14_rn")
+shader_parameter/rock_hr = ExtResource("15_rh")
+shader_parameter/grass_tile_m = 4.6
+shader_parameter/dirt_tile_m = 4.6
+shader_parameter/sand_tile_m = 5.0
+shader_parameter/rock_tile_m = 5.4
+shader_parameter/rock_slope_start = 0.81
+shader_parameter/rock_slope_full = 0.71
+shader_parameter/normal_strength = 1.05
+shader_parameter/ao_strength = 0.5
+shader_parameter/blend_depth = 0.16

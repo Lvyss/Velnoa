@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/Valtheria/Greenhollow/Terrain/shadows/planar_shadow.gdshader" id="1_psh"]
+
+[resource]
+render_priority = 2
+shader = ExtResource("1_psh")
+shader_parameter/ground_offset = 0.055
+shader_parameter/min_sun_y = 0.3
+shader_parameter/max_shadow_len = 26.0
+shader_parameter/fade_begin_m = 220.0
+shader_parameter/fade_end_m = 360.0

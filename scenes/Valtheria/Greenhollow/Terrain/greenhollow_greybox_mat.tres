@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/Valtheria/Greenhollow/Terrain/greenhollow_greybox.gdshader" id="1_tlcqa"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tlcqa")
+shader_parameter/col_seabed = null
+shader_parameter/col_beach = null
+shader_parameter/col_land_low = null
+shader_parameter/col_land_high = null
+shader_parameter/col_steep = null
+shader_parameter/chunk_size = 256.0
+shader_parameter/contour_step = 2.0
+shader_parameter/show_chunk_grid = true
+shader_parameter/show_contours = true

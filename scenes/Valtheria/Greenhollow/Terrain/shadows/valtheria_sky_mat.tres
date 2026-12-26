@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://oxsap67gbo0p"]
+
+[ext_resource type="Shader" uid="uid://bcito2tx6gigh" path="res://scenes/Valtheria/Greenhollow/Terrain/shadows/valtheria_sky.gdshader" id="1_sky"]
+[ext_resource type="Texture2D" uid="uid://bmw2vk65kaurd" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/cloud_shape_lut.png" id="2_clut"]
+[ext_resource type="Texture2D" uid="uid://ddiarcx005t6p" path="res://scenes/Valtheria/Greenhollow/Terrain/textures/terrain_noise_lut.png" id="3_nlut"]
+
+[resource]
+shader = ExtResource("1_sky")
+shader_parameter/cloud_lut = ExtResource("2_clut")
+shader_parameter/noise_lut = ExtResource("3_nlut")
+shader_parameter/sky_top_col = Color(0.15, 0.21, 0.44, 1)
+shader_parameter/sky_horizon_col = Color(0.84, 0.46, 0.28, 1)
+shader_parameter/ground_col = Color(0.13, 0.11, 0.18, 1)
+shader_parameter/sun_disc_col = Color(1, 0.72, 0.38, 1)
+shader_parameter/cloud_lit_col = Color(0.98, 0.56, 0.22, 1)
+shader_parameter/cloud_fire_col = Color(0.98, 0.36, 0.14, 1)
+shader_parameter/cloud_shadow_col = Color(0.28, 0.23, 0.39, 1)
+shader_parameter/cloud_ambient_col = Color(0.5, 0.36, 0.48, 1)
+shader_parameter/cloud_coverage = 0.56
+shader_parameter/cumulus_weight = 0.78
+shader_parameter/strato_weight = 0.55
+shader_parameter/cirrus_weight = 0.65
+shader_parameter/cloud_density = 1.45
+shader_parameter/cloud_speed = 0.0042
+shader_parameter/cloud_seed = Vector2(0.13, 0.47)
+shader_parameter/sun_halo_strength = 0.75
+shader_parameter/night_amount = 0.0
+shader_parameter/sky_energy = 0.86
